@@ -39,11 +39,7 @@ import { promptSiteAction } from "../core/site-dialog.js";
     const error = document.getElementById("localListingError");
     const session = parseStorage("rocarvioLocalSession", null);
     const ownsListing = (candidate) => {
-        const ownerEmail = normalizeEmail(candidate.ownerEmail || candidate.email);
-        return Boolean(
-            (candidate.ownerUid && session?.uid === candidate.ownerUid)
-            || (ownerEmail && ownerEmail === normalizeEmail(session?.email))
-        );
+        return Boolean(candidate.ownerUid && session?.uid === candidate.ownerUid);
     };
     if (!listing || (!listing.demo && !isPublicListing(listing) && !ownsListing(listing))) {
         error.hidden = false;

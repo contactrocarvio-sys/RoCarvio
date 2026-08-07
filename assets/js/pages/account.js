@@ -853,7 +853,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             ? window.RoCarvioListings
             : storedListings;
         return (Array.isArray(source) ? source : [])
-            .filter((listing) => normalizeEmail(listing.ownerEmail || listing.email) === normalizeEmail(profile.email));
+            .filter((listing) => listing.ownerUid === profile.uid);
     };
     let expiryArchiveTimer = null;
     const scheduleExpiryArchive = () => {
@@ -980,17 +980,17 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             document.getElementById("dealerPhoneUsage").textContent =
                 `Telefon afișat: ${phoneReveals.toLocaleString("ro-RO")}`;
         }
-        const promotionsRemaining = Math.max(0, limits.promotions - (subscription.promotionsUsed || 0));
+        const includedPromotions = Number(limits.promotions) || 0;
         document.getElementById("dealerPromotionsUsage").textContent =
-            limits.promotions ? `${promotionsRemaining} din ${limits.promotions}` : "Fără pachet";
+            includedPromotions ? `${includedPromotions} incluse / validare manuală` : "Fără pachet";
         document.getElementById("dealerPromotionsProgress").style.width =
-            limits.promotions
-                ? `${Math.min(100, promotionsRemaining / limits.promotions * 100)}%`
-                : "0%";
+            "0%";
         document.getElementById("dealerPromotionCenterCount").textContent =
-            `${promotionsRemaining} ${promotionsRemaining === 1 ? "promovare disponibilă" : "promovări disponibile"}`;
-        document.getElementById("dealerPromotionCenterHint").textContent = limits.promotions
-            ? `${dealerPlanNames[subscription.plan] || subscription.plan} · fiecare promovare este valabilă 30 de zile`
+            includedPromotions
+                ? `${includedPromotions} promovări incluse, cu validare manuală`
+                : "Fără promovări incluse";
+        document.getElementById("dealerPromotionCenterHint").textContent = includedPromotions
+            ? `${dealerPlanNames[subscription.plan] || subscription.plan} · cererile sunt validate înainte de activare`
             : "Activează un pachet dealer pentru promovări incluse";
         document.getElementById("dealerChooseListing").textContent = activeListings
             ? "Alege mașina din stoc"
@@ -1644,26 +1644,27 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         scheduleExpiryArchive();
     });
 
-    const activatePromotion = async (listingId, durationDays, includedInDealerPlan = false) => {
+    const requestPromotion = async (listingId, durationDays, requestType) => {
         const target = readListings().find((item) => String(item.id) === String(listingId));
         if (!target) return false;
-        const promotionEnd = Date.now() + durationDays * DAY;
-        const firebaseApi = window.RoCarvioFirebase || await waitForListingsApi();
-        await firebaseApi.updateListingStatus(target.id, {
-            status: "Activ",
-            promotedUntil: new Date(promotionEnd).toISOString(),
-            expiresAt: new Date(Math.max(listingExpiry(target), promotionEnd)).toISOString(),
-            promotionDemo: true,
-            promotionPlanDays: durationDays,
-            promotedAt: new Date().toISOString()
+        const user = firebaseAuth.currentUser;
+        if (!user) throw new Error("Sesiunea Firebase nu este activă.");
+        const requestId = `${user.uid}__${target.id}`;
+        await setDoc(doc(firebaseDb, "promotionRequests", requestId), {
+            ownerUid: user.uid,
+            ownerEmail: user.email,
+            listingId: target.id,
+            requestType,
+            requestedDays: durationDays,
+            status: "pending",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
         });
         const feedback = document.getElementById("accountActionFeedback");
         feedback.hidden = false;
-        feedback.textContent = includedInDealerPlan
-            ? "Promovarea inclusă în abonamentul dealer a fost activată pentru 30 de zile."
-            : `Pachetul de promovare pentru ${durationDays} zile a fost activat.`;
-        renderListings();
-        renderDealerPanel();
+        feedback.textContent = requestType === "dealer-included"
+            ? "Cererea pentru promovarea inclusă a fost trimisă. Activarea este făcută numai după validarea administratorului."
+            : "Cererea de promovare a fost trimisă. Promovarea nu este activă până la validarea plății de către administrator.";
         return true;
     };
 
@@ -1682,21 +1683,13 @@ import { confirmSiteAction } from "../core/site-dialog.js";
                 });
                 return;
             }
-            const subscription = currentDealerEntitlement();
-            const limits = dealerPlanLimits[subscription.plan] || dealerPlanLimits["Fără pachet"];
-            const remaining = Math.max(0, limits.promotions - (subscription.promotionsUsed || 0));
-            if (remaining > 0) {
-                void activatePromotion(listingId, 30, true).then((activated) => {
-                    if (!activated) return;
-                    subscription.promotionsUsed = (subscription.promotionsUsed || 0) + 1;
-                }).catch((error) => {
-                    console.error("RoCarvio dealer promotion:", error);
-                    const feedback = document.getElementById("accountActionFeedback");
-                    feedback.hidden = false;
-                    feedback.textContent = listingActionErrorMessage(error);
-                });
-                return;
-            }
+            void requestPromotion(listingId, 30, "dealer-included").catch((error) => {
+                console.error("RoCarvio dealer promotion request:", error);
+                const feedback = document.getElementById("accountActionFeedback");
+                feedback.hidden = false;
+                feedback.textContent = listingActionErrorMessage(error);
+            });
+            return;
         }
         pendingPromotionListingId = listingId;
         promotionForm.reset();
@@ -1724,7 +1717,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
     promotionModal.addEventListener("click", (event) => {
         if (event.target === promotionModal) closePromotionModal();
     });
-    promotionForm.addEventListener("submit", (event) => {
+    promotionForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (!pendingPromotionListingId) return;
         const selectedPlan = promotionForm.querySelector('input[name="promotionPlan"]:checked');
@@ -1732,23 +1725,15 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         const durationDays = Number(selectedPlan.value);
         const plan = individualPromotionPlans[durationDays];
         if (!plan) return;
-        const pendingPromotion = {
-            listingId: pendingPromotionListingId,
-            ownerEmail: profile.email,
-            plan: plan.name,
-            durationDays,
-            price: plan.price,
-            currency: "RON",
-            status: "awaiting_payment",
-            createdAt: new Date().toISOString(),
-        };
-        localStorage.setItem("rocarvioPendingPromotion", JSON.stringify(pendingPromotion));
-        const feedback = document.getElementById("accountActionFeedback");
-        feedback.hidden = false;
-        feedback.textContent =
-            `Ai selectat pachetul ${plan.name}: ${durationDays} zile pentru ${plan.price} lei. ` +
-            "Plata online va fi disponibilă la lansare; promovarea nu a fost încă activată.";
-        closePromotionModal();
+        try {
+            await requestPromotion(pendingPromotionListingId, durationDays, "paid");
+            closePromotionModal();
+        } catch (error) {
+            console.error("RoCarvio promotion request:", error);
+            const feedback = document.getElementById("accountActionFeedback");
+            feedback.hidden = false;
+            feedback.textContent = listingActionErrorMessage(error);
+        }
     });
     renderListings();
     void persistExpiredOwnedListings();
@@ -2024,7 +2009,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         const ownerName = `${firstName} ${lastName}`.trim();
         const listings = JSON.parse(localStorage.getItem("rocarvioLocalListings") || "[]");
         listings.forEach((listing) => {
-            if (listing.ownerEmail === profile.email) listing.ownerName = ownerName;
+            if (listing.ownerUid === profile.uid) listing.ownerName = ownerName;
         });
         localStorage.setItem("rocarvioLocalListings", JSON.stringify(listings));
         const messages = JSON.parse(localStorage.getItem("rocarvioMessages") || "[]");
@@ -2103,7 +2088,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
 
     document.getElementById("exportAccountData").addEventListener("click", () => {
         const listings = JSON.parse(localStorage.getItem("rocarvioLocalListings") || "[]")
-            .filter((listing) => listing.ownerEmail === profile.email);
+            .filter((listing) => listing.ownerUid === profile.uid);
         const messages = JSON.parse(localStorage.getItem("rocarvioMessages") || "[]")
             .filter((message) => message.sellerEmail === profile.email || message.buyerEmail === profile.email);
         const reviews = JSON.parse(localStorage.getItem("rocarvioSellerReviews") || "[]")
@@ -2201,16 +2186,10 @@ import { confirmSiteAction } from "../core/site-dialog.js";
                 )
             );
 
-            const ownListingSnapshots = await Promise.all([
-                getDocs(query(
-                    collection(firebaseDb, "listings"),
-                    where("ownerUid", "==", user.uid)
-                )),
-                getDocs(query(
-                    collection(firebaseDb, "listings"),
-                    where("ownerEmail", "==", user.email)
-                ))
-            ]);
+            const ownListingSnapshots = [await getDocs(query(
+                collection(firebaseDb, "listings"),
+                where("ownerUid", "==", user.uid)
+            ))];
             const ownListingIds = new Set();
             ownListingSnapshots.forEach((snapshot) => snapshot.docs.forEach((listing) => {
                 ownListingIds.add(listing.id);

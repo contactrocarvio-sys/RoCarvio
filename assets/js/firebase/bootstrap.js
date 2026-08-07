@@ -103,13 +103,6 @@ const loadListings = async (user) => {
             where("ownerUid", "==", user.uid),
             limit(100)
         ));
-        if (user.email) {
-            queries.push(query(
-                collection(firebaseDb, "listings"),
-                where("ownerEmail", "==", user.email),
-                limit(100)
-            ));
-        }
     }
     const snapshots = await Promise.all(queries.map((reference) => getQuerySnapshot(reference)));
     const listings = new Map();

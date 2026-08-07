@@ -34,45 +34,7 @@
         listings = [];
         messages = [];
     }
-    const orphanEmails = [...new Set(listings
-        .filter((item) => item.exitReason !== "account_deleted")
-        .map((item) => item.ownerEmail)
-        .filter((email) => email && !email.endsWith("@local.invalid")))]
-        .filter((email) => !profiles.some((item) => item.email === email));
-    orphanEmails.forEach((email) => {
-        const listing = listings.find((item) => item.ownerEmail === email);
-        const message = messages.find((item) => item.sellerEmail === email && item.sellerName);
-        const recoveredName = listing?.ownerName || message?.sellerName ||
-            email.split("@")[0].replace(/[._-]+/g, " ");
-        const parts = recoveredName.trim().split(/\s+/);
-        profiles.push({
-            firstName: parts[0] ? parts[0][0].toUpperCase() + parts[0].slice(1) : "Utilizator",
-            lastName: parts.slice(1).join(" "),
-            email,
-            accountType: "normal",
-            createdAt: listing?.createdAt || new Date().toISOString(),
-            localDemo: true,
-            recovered: true,
-        });
-    });
     localStorage.setItem("rocarvioLocalProfiles", JSON.stringify(profiles));
-    if (orphanEmails.length) {
-        let records = {};
-        try {
-            records = JSON.parse(localStorage.getItem("rocarvioProfilePhotos") || "{}");
-        } catch {
-            records = {};
-        }
-        const legacyPhoto = localStorage.getItem("rocarvioProfilePhoto");
-        if (legacyPhoto && !Object.keys(records).length) {
-            records[orphanEmails[0]] = {
-                data: legacyPhoto,
-                settings: JSON.parse(localStorage.getItem("rocarvioProfilePhotoSettings") || "null") ||
-                    { zoom: 1, x: 0, y: 0 },
-            };
-            localStorage.setItem("rocarvioProfilePhotos", JSON.stringify(records));
-        }
-    }
     const profile = profiles.find((item) => item.email === session?.email) || legacyProfile;
     const isLoggedIn = Boolean(profile && session && profile.email === session.email);
 

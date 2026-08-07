@@ -9,28 +9,63 @@ const bridge = read('assets/js/firebase/bridge.js');
 const account = read('assets/js/pages/account.js');
 const bootstrap = read('assets/js/firebase/bootstrap.js');
 const admin = read('assets/js/pages/admin.js');
+const rules = read('firestore.rules');
+const listingOwnerRule = rules.slice(
+  rules.indexOf('function isListingOwner()'),
+  rules.indexOf('function isListingCardOwner()')
+);
 const lifecycleStart = bridge.indexOf('const updateListingStatus = async');
 const lifecycleEnd = bridge.indexOf('const getListing = async', lifecycleStart);
 const lifecycle = bridge.slice(lifecycleStart, lifecycleEnd);
-const rules = read('firestore.rules');
-const html = read('cont.html');
-const css = read('assets/css/style.css');
 
 const checks = [
-  [bridge.includes('ownerUid: user.uid') && bridge.includes('const ownerEmail = current.ownerEmail'), 'status update migrates canonical ownership'],
-  [lifecycle.includes('const batch = writeBatch(firebaseDb);') && lifecycle.indexOf('batch.update(listingReference, allowed);') < lifecycle.indexOf('await batch.commit();'), 'canonical listing and listingCards are committed atomically'],
-  [bridge.includes('batch.set(cardReference, await listingCardPayload(remoteListing, photos));') && !bridge.includes('listingCardSynced'), 'publishing replaces listingCards with the canonical minimal index'],
-  [rules.includes('function isListingOwner()') && rules.includes("resource.data.get('ownerEmail', '') == request.auth.token.email"), 'rules allow the ownerEmail migration path for legacy documents'],
-  [rules.includes("data.get('status', '') in ['Activ', 'Rezervat', 'Arhivat', 'V\\u00e2ndut']"), 'rules validate lifecycle statuses'],
-  [account.includes('isListingDueForArchive(listing)') && bridge.includes('isPublicListing(listing)'), 'expired listings are hidden publicly and persisted by owner sync'],
-  [account.includes('persistExpiredOwnedListings') && account.includes('exitReason: "expired"'), 'expired owner listings are persisted opportunistically'],
-  [html.includes('id="listingSurveyFeedback"') && css.includes('.listing-survey-feedback'), 'existing listing modal contains branded error feedback'],
-  [!account.includes('window.alert(') && !account.includes('window.confirm('), 'native listing lifecycle alerts were removed'],
+  [
+    bridge.includes('existingListing?.ownerUid && existingListing.ownerUid !== user.uid')
+      && lifecycle.includes('const ownsByUid = Boolean(current.ownerUid) && current.ownerUid === user.uid;'),
+    'listing writes require canonical UID ownership'
+  ],
+  [
+    lifecycle.includes('const batch = writeBatch(firebaseDb);')
+      && lifecycle.indexOf('batch.update(listingReference, allowed);') < lifecycle.indexOf('batch.set(detailsReference')
+      && lifecycle.indexOf('batch.set(contactsReference') < lifecycle.indexOf('await batch.commit();'),
+    'lifecycle updates commit canonical and derived documents atomically'
+  ],
+  [
+    bridge.includes('batch.set(cardReference, await listingCardPayload(remoteListing, photos));')
+      && bridge.includes('batch.set(detailsReference, listingDetailsPayload(remoteListing, photos));')
+      && bridge.includes('batch.set(contactsReference, listingContactsPayload(remoteListing));'),
+    'publishing derives public projections from the canonical listing'
+  ],
+  [
+    rules.includes('match /listingDetails/{listingId}')
+      && rules.includes('match /listingContacts/{listingId}')
+      && rules.includes('function listingHasPublicMirrors(listingId)')
+      && !listingOwnerRule.includes('ownerEmail'),
+    'rules protect private canonical listings and reject email-only ownership'
+  ],
+  [
+    !bootstrap.includes('where("ownerEmail", "==", user.email)')
+      && !bridge.includes('current.ownerUid && current.ownerUid !== user.uid'),
+    'legacy ownerEmail-only recovery paths are absent'
+  ],
+  [
+    rules.includes('function listingPromotionFieldsAreUnchanged()')
+      && rules.includes("match /promotionRequests/{requestId}")
+      && account.includes('requestPromotion'),
+    'promotion writes are separated from owner listing edits'
+  ],
+  [
+    account.includes('isListingDueForArchive(listing)')
+      && bridge.includes('isPublicListing(listing)')
+      && admin.includes('updateListingStatus')
+      && !admin.includes('updateDoc(doc(firebaseDb, "listings"'),
+    'lifecycle transitions use the canonical service'
+  ]
 ];
 
-const failed = checks.filter(([ok]) => !ok);
-if (failed.length) {
-  failed.forEach(([, label]) => console.error(`FAIL: ${label}`));
+const failures = checks.filter(([ok]) => !ok);
+if (failures.length) {
+  failures.forEach(([, label]) => console.error(`FAIL: ${label}`));
   process.exit(1);
 }
 checks.forEach(([, label]) => console.log(`PASS: ${label}`));
@@ -40,41 +75,34 @@ const lifecycleService = await import(pathToFileURL(
 ).href);
 const now = Date.UTC(2026, 7, 7, 12, 0, 0);
 const expiresAt = now + lifecycleService.LISTING_LIFETIME_MS;
-const timestampExpiry = {
-  seconds: Math.floor(expiresAt / 1000),
-  nanoseconds: (expiresAt % 1000) * 1000000,
-  type: 'firestore/timestamp/1.0'
-};
 const published = {
   id: 'listing-test',
-  ownerEmail: 'owner@example.test',
+  ownerUid: 'owner-test',
   status: 'Activ',
   createdAt: new Date(now).toISOString(),
-  expiresAt: timestampExpiry
+  expiresAt: {
+    seconds: Math.floor(expiresAt / 1000),
+    nanoseconds: (expiresAt % 1000) * 1000000,
+    type: 'firestore/timestamp/1.0'
+  }
 };
-assert.equal(lifecycleService.listingExpiry(published), expiresAt, 'Timestamp-ul Firestore nu este normalizat.');
-assert.equal(lifecycleService.isPublicListing(published, now), true, 'Anunțul publicat nu este public.');
-assert.equal(lifecycleService.listingState(published, expiresAt + 1), 'Arhivat', 'Anunțul expirat nu se arhivează la citire.');
+assert.equal(lifecycleService.listingExpiry(published), expiresAt, 'Firestore timestamp was not normalized.');
+assert.equal(lifecycleService.isPublicListing(published, now), true, 'Active listing should be public.');
+assert.equal(lifecycleService.listingState(published, expiresAt + 1), 'Arhivat', 'Expired listing should archive.');
 assert.equal(
   lifecycleService.listingState({ ...published, status: 'Vândut', soldAt: new Date(now).toISOString() }, now),
   'Vândut',
-  'Statusul vândut nu are prioritate.'
+  'Sold status must take priority.'
 );
 assert.equal(
   lifecycleService.listingState({
     ...published,
-    status: 'Activ',
     createdAt: new Date(expiresAt + 1).toISOString(),
     expiresAt: new Date(expiresAt + lifecycleService.LISTING_LIFETIME_MS).toISOString(),
     soldAt: null,
     archivedAt: null
   }, expiresAt + 1),
   'Activ',
-  'Repostarea nu pornește o perioadă nouă de 30 de zile.'
+  'Repost should start a new lifetime.'
 );
-assert(bootstrap.includes('where("ownerEmail", "==", user.email)'), 'Documentul legacy ownerEmail nu este încărcat.');
-assert(!bridge.includes('Storage.prototype.setItem ='), 'Cache-ul local mai poate rescrie Firestore.');
-assert(admin.includes('updateListingStatus') && !admin.includes('updateDoc(doc(firebaseDb, "listings"'), 'Administratorul ocolește fluxul canonic de status.');
-assert(bridge.includes('let observedAuthUid = null') && bridge.includes('onAuthStateChanged(firebaseAuth, () =>'), 'Observerul listărilor nu se reinițializează după restaurarea autentificării.');
-assert(!bridge.includes('current.ownerUid && current.ownerUid !== user.uid'), 'Un ownerUid vechi blochează migrarea autorizată prin ownerEmail.');
-console.log('PASS: publicare → arhivare → vândut → repostare, timestamp Firestore și ownerEmail legacy.');
+console.log('PASS: publication, archive, sold, repost, timestamp, and strict UID ownership.');

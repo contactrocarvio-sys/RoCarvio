@@ -59,12 +59,18 @@ const cachePublicProfile = (profile) => {
 
 try {
     if (listingId) {
-        const snapshot = await getDoc(doc(firebaseDb, "listings", String(listingId)));
-        if (snapshot.exists()) {
-            const remoteListing = normalizeListing(snapshot.data(), snapshot.id);
+        const [detailsSnapshot, contactsSnapshot] = await Promise.all([
+            getDoc(doc(firebaseDb, "listingDetails", String(listingId))),
+            getDoc(doc(firebaseDb, "listingContacts", String(listingId)))
+        ]);
+        if (detailsSnapshot.exists()) {
+            const remoteListing = normalizeListing({
+                ...detailsSnapshot.data(),
+                ...(contactsSnapshot.exists() ? contactsSnapshot.data() : {})
+            }, detailsSnapshot.id);
             if (!remoteListing.photos.length) {
                 const cachedListing = readCachedListings()
-                    .find((item) => String(item.id) === String(snapshot.id));
+                    .find((item) => String(item.id) === String(detailsSnapshot.id));
                 remoteListing.photos = listingPhotoSources(cachedListing || {});
             }
             cacheListing(remoteListing);
@@ -83,7 +89,7 @@ try {
         }
     }
 } catch (error) {
-    console.warn("RoCarvio: anunțul nu a putut fi citit momentan din Firebase; se folosește cache-ul local.", error);
+    console.error("RoCarvio Firestore listing detail:", error);
 }
 
 try {

@@ -12,10 +12,7 @@ service cloud.firestore {
 
     function isListingOwner() {
       return signedIn()
-        && (
-          resource.data.get('ownerUid', '') == request.auth.uid
-          || resource.data.get('ownerEmail', '') == request.auth.token.email
-        );
+        && resource.data.get('ownerUid', '') == request.auth.uid;
     }
 
     function isListingCardOwner() {
@@ -153,6 +150,45 @@ service cloud.firestore {
       return data.get('status', '') in ['Activ', 'Rezervat', 'Arhivat', 'V\u00e2ndut'];
     }
 
+    function listingHasOnlyCanonicalFields(data) {
+      return data.keys().hasOnly([
+        'id', 'ownerUid', 'ownerEmail', 'ownerName', 'email', 'phone',
+        'title', 'brand', 'model', 'year', 'mileage', 'fuel', 'transmission',
+        'power', 'engineCapacity', 'emissionStandard', 'body', 'color', 'vin',
+        'equipment', 'otherEquipment', 'tuning', 'price', 'currency',
+        'county', 'city', 'description', 'photos', 'mainPhoto', 'mainPhotoIndex',
+        'status', 'createdAt', 'updatedAt', 'firebaseUpdatedAt', 'expiresAt',
+        'archivedAt', 'soldAt', 'exitReason', 'renewedAt',
+        'promotedUntil', 'promotedAt', 'promotionDemo', 'promotionPlan',
+        'promotionPlanDays', 'promotionGrantedBy'
+      ]);
+    }
+
+    function listingIdentityIsUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'id', 'ownerUid', 'ownerEmail', 'createdAt'
+      ]);
+    }
+
+    function listingPromotionFieldsAreUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'promotedUntil', 'promotedAt', 'promotionDemo', 'promotionPlan',
+        'promotionPlanDays', 'promotionGrantedBy'
+      ]);
+    }
+
+    function listingPromotionFieldsAreNeutralOnCreate() {
+      return request.resource.data.get('promotedUntil', null) == null
+        && !request.resource.data.keys().hasAny([
+          'promotedAt', 'promotionDemo', 'promotionPlan', 'promotionPlanDays',
+          'promotionGrantedBy'
+        ]);
+    }
+
+    function isPublicListing(data) {
+      return data.get('status', '') in ['Activ', 'Rezervat'];
+    }
+
     function listingCardHasOnlyPublicFields(data) {
       return data.keys().hasOnly([
         'id', 'ownerUid', 'ownerName',
@@ -172,6 +208,23 @@ service cloud.firestore {
         'price', 'currency', 'county', 'city',
         'status', 'createdAt', 'updatedAt', 'expiresAt',
         'promotedUntil', 'mainPhoto', 'photoCount'
+      ]);
+    }
+
+    function listingDetailsHasOnlyPublicFields(data) {
+      return data.keys().hasOnly([
+        'id', 'ownerUid', 'ownerName', 'title', 'brand', 'model', 'year',
+        'mileage', 'fuel', 'transmission', 'power', 'engineCapacity',
+        'emissionStandard', 'body', 'color', 'vin', 'equipment',
+        'otherEquipment', 'tuning', 'price', 'currency', 'county', 'city',
+        'description', 'photos', 'mainPhoto', 'mainPhotoIndex', 'status',
+        'createdAt', 'updatedAt', 'expiresAt', 'promotedUntil'
+      ]);
+    }
+
+    function listingContactsHasOnlyContactFields(data) {
+      return data.keys().hasOnly([
+        'ownerUid', 'status', 'phone', 'email', 'updatedAt'
       ]);
     }
 
@@ -222,6 +275,114 @@ service cloud.firestore {
           request.resource.data.get('expiresAt', '')
         )
         && card.get('promotedUntil', null) == request.resource.data.get('promotedUntil', null);
+    }
+
+    function listingDetailsMirrorListing(listingId) {
+      let listing = getAfter(
+        /databases/$(database)/documents/listings/$(listingId)
+      ).data;
+      return request.resource.data.get('id', '') == listing.get('id', '')
+        && request.resource.data.get('ownerUid', '') == listing.get('ownerUid', '')
+        && request.resource.data.get('ownerName', '') == listing.get('ownerName', '')
+        && request.resource.data.get('title', '') == listing.get('title', '')
+        && request.resource.data.get('brand', '') == listing.get('brand', '')
+        && request.resource.data.get('model', '') == listing.get('model', '')
+        && request.resource.data.get('year', 0) == listing.get('year', 0)
+        && request.resource.data.get('mileage', 0) == listing.get('mileage', 0)
+        && request.resource.data.get('fuel', '') == listing.get('fuel', '')
+        && request.resource.data.get('transmission', '') == listing.get('transmission', '')
+        && request.resource.data.get('power', 0) == listing.get('power', 0)
+        && request.resource.data.get('engineCapacity', null) == listing.get('engineCapacity', null)
+        && request.resource.data.get('emissionStandard', '') == listing.get('emissionStandard', '')
+        && request.resource.data.get('body', '') == listing.get('body', '')
+        && request.resource.data.get('color', '') == listing.get('color', '')
+        && request.resource.data.get('vin', '') == listing.get('vin', '')
+        && request.resource.data.get('equipment', []) == listing.get('equipment', [])
+        && request.resource.data.get('otherEquipment', '') == listing.get('otherEquipment', '')
+        && request.resource.data.get('tuning', null) == listing.get('tuning', null)
+        && request.resource.data.get('price', 0) == listing.get('price', 0)
+        && request.resource.data.get('currency', '') == listing.get('currency', '')
+        && request.resource.data.get('county', '') == listing.get('county', '')
+        && request.resource.data.get('city', '') == listing.get('city', '')
+        && request.resource.data.get('description', '') == listing.get('description', '')
+        && request.resource.data.get('photos', []) == listing.get('photos', [])
+        && request.resource.data.get('mainPhoto', '') == listing.get('mainPhoto', '')
+        && request.resource.data.get('mainPhotoIndex', 0) == listing.get('mainPhotoIndex', 0)
+        && request.resource.data.get('status', '') == listing.get('status', '')
+        && sameCardLifecycleValue(request.resource.data.get('createdAt', ''), listing.get('createdAt', ''))
+        && sameCardLifecycleValue(request.resource.data.get('updatedAt', ''), listing.get('updatedAt', ''))
+        && sameCardLifecycleValue(request.resource.data.get('expiresAt', ''), listing.get('expiresAt', ''))
+        && request.resource.data.get('promotedUntil', null) == listing.get('promotedUntil', null);
+    }
+
+    function listingContactsMirrorListing(listingId) {
+      let listing = getAfter(
+        /databases/$(database)/documents/listings/$(listingId)
+      ).data;
+      return request.resource.data.get('ownerUid', '') == listing.get('ownerUid', '')
+        && request.resource.data.get('status', '') == listing.get('status', '')
+        && request.resource.data.get('phone', '') == listing.get('phone', '')
+        && request.resource.data.get('email', '') == listing.get('email', '')
+        && sameCardLifecycleValue(request.resource.data.get('updatedAt', ''), listing.get('updatedAt', ''));
+    }
+
+    function listingHasDetailsMirror(listingId) {
+      let details = getAfter(
+        /databases/$(database)/documents/listingDetails/$(listingId)
+      ).data;
+      return details.get('ownerUid', '') == request.resource.data.get('ownerUid', '')
+        && details.get('status', '') == request.resource.data.get('status', '')
+        && details.get('updatedAt', '') == request.resource.data.get('updatedAt', '')
+        && details.get('promotedUntil', null) == request.resource.data.get('promotedUntil', null);
+    }
+
+    function listingHasContactsMirror(listingId) {
+      let contacts = getAfter(
+        /databases/$(database)/documents/listingContacts/$(listingId)
+      ).data;
+      return contacts.get('ownerUid', '') == request.resource.data.get('ownerUid', '')
+        && contacts.get('status', '') == request.resource.data.get('status', '')
+        && contacts.get('phone', '') == request.resource.data.get('phone', '')
+        && contacts.get('email', '') == request.resource.data.get('email', '')
+        && contacts.get('updatedAt', '') == request.resource.data.get('updatedAt', '');
+    }
+
+    function listingHasPublicMirrors(listingId) {
+      return listingHasCardMirror(listingId)
+        && listingHasDetailsMirror(listingId)
+        && listingHasContactsMirror(listingId);
+    }
+
+    function promotionRequestHasOnlyFields(data) {
+      return data.keys().hasOnly([
+        'ownerUid', 'ownerEmail', 'listingId', 'requestType', 'requestedDays',
+        'status', 'createdAt', 'updatedAt', 'reviewedAt', 'reviewedBy'
+      ]);
+    }
+
+    function promotionRequestIsValidForOwner() {
+      let listing = get(
+        /databases/$(database)/documents/listings/$(request.resource.data.listingId)
+      ).data;
+      let owner = get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+      return request.resource.data.get('ownerUid', '') == request.auth.uid
+        && request.resource.data.get('ownerEmail', '') == request.auth.token.email
+        && request.resource.data.get('listingId', '') is string
+        && request.resource.data.listingId.size() > 0
+        && listing.get('ownerUid', '') == request.auth.uid
+        && (
+          request.resource.data.get('requestType', '') == 'paid'
+          || (
+            request.resource.data.get('requestType', '') == 'dealer-included'
+            && owner.get('accountType', '') == 'dealer'
+            && owner.get('dealerPlan', '') in ['Start', 'Pro', 'Business']
+          )
+        )
+        && request.resource.data.get('requestedDays', 0) in [7, 15, 30]
+        && request.resource.data.get('status', '') == 'pending'
+        && !request.resource.data.keys().hasAny(['reviewedAt', 'reviewedBy']);
     }
 
     function isParticipant(data) {
@@ -321,25 +482,23 @@ service cloud.firestore {
     }
 
     match /listings/{listingId} {
-      allow read: if isAdmin()
-        || resource.data.get('status', '') in ['Activ', 'Rezervat']
-        || isListingOwner();
+      allow read: if isAdmin() || isListingOwner();
 
       allow create: if signedIn()
         && request.resource.data.get('ownerUid', '') == request.auth.uid
+        && request.resource.data.get('ownerEmail', '') == request.auth.token.email
+        && request.resource.data.get('id', '') == listingId
         && listingStatusIsValid(request.resource.data)
         && request.resource.data.status in ['Activ', 'Rezervat', 'Arhivat']
-        && listingHasCardMirror(listingId);
+        && listingHasOnlyCanonicalFields(request.resource.data)
+        && listingPromotionFieldsAreNeutralOnCreate()
+        && listingHasPublicMirrors(listingId);
 
-      allow update: if (
-        isAdmin()
-        || (
-          isListingOwner()
-          && request.resource.data.get('ownerUid', '') == request.auth.uid
-          && request.resource.data.get('ownerEmail', '') == resource.data.get('ownerEmail', '')
-          && listingStatusIsValid(request.resource.data)
-        )
-      ) && listingHasCardMirror(listingId);
+      allow update: if listingHasOnlyCanonicalFields(request.resource.data)
+        && listingIdentityIsUnchanged()
+        && listingStatusIsValid(request.resource.data)
+        && (isAdmin() || (isListingOwner() && listingPromotionFieldsAreUnchanged()))
+        && listingHasPublicMirrors(listingId);
 
       allow delete: if isAdmin() || isListingOwner();
     }
@@ -366,6 +525,71 @@ service cloud.firestore {
       ) && listingCardMirrorsListing(listingId);
 
       allow delete: if isAdmin() || isListingCardOwner();
+    }
+
+    match /listingDetails/{listingId} {
+      allow get: if isAdmin()
+        || isListingCardOwner()
+        || isPublicListing(resource.data);
+      allow list: if false;
+
+      allow create: if signedIn()
+        && request.resource.data.get('ownerUid', '') == request.auth.uid
+        && listingDetailsHasOnlyPublicFields(request.resource.data)
+        && listingDetailsMirrorListing(listingId);
+
+      allow update: if listingDetailsHasOnlyPublicFields(request.resource.data)
+        && (isAdmin() || isListingCardOwner())
+        && listingDetailsMirrorListing(listingId);
+
+      allow delete: if isAdmin() || isListingCardOwner();
+    }
+
+    match /listingContacts/{listingId} {
+      allow get: if isAdmin()
+        || isListingCardOwner()
+        || isPublicListing(resource.data);
+      allow list: if false;
+
+      allow create: if signedIn()
+        && request.resource.data.get('ownerUid', '') == request.auth.uid
+        && listingContactsHasOnlyContactFields(request.resource.data)
+        && listingContactsMirrorListing(listingId);
+
+      allow update: if listingContactsHasOnlyContactFields(request.resource.data)
+        && (isAdmin() || isListingCardOwner())
+        && listingContactsMirrorListing(listingId);
+
+      allow delete: if isAdmin() || isListingCardOwner();
+    }
+
+    match /promotionRequests/{requestId} {
+      allow get: if isAdmin()
+        || (signedIn() && resource.data.get('ownerUid', '') == request.auth.uid);
+      allow list: if isAdmin();
+
+      allow create: if signedIn()
+        && promotionRequestHasOnlyFields(request.resource.data)
+        && promotionRequestIsValidForOwner();
+
+      allow update: if promotionRequestHasOnlyFields(request.resource.data)
+        && request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
+        && request.resource.data.get('ownerEmail', '') == resource.data.get('ownerEmail', '')
+        && request.resource.data.get('listingId', '') == resource.data.get('listingId', '')
+        && request.resource.data.get('requestType', '') == resource.data.get('requestType', '')
+        && request.resource.data.get('requestedDays', 0) == resource.data.get('requestedDays', 0)
+        && (
+          (isAdmin() && request.resource.data.get('status', '') in ['pending', 'approved', 'rejected'])
+          || (
+            signedIn()
+            && resource.data.get('ownerUid', '') == request.auth.uid
+            && resource.data.get('status', '') == 'pending'
+            && promotionRequestIsValidForOwner()
+          )
+        );
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.get('ownerUid', '') == request.auth.uid);
     }
 
     match /favorites/{userId} {

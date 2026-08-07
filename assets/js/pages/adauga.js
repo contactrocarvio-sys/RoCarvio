@@ -57,7 +57,7 @@ import { LISTING_LIFETIME_MS } from "../services/listing-lifecycle.js";
     }
     const editedListing = editListingId
         ? allStoredListings.find((listing) =>
-            listing.id === editListingId && listing.ownerEmail === profile.email)
+            listing.id === editListingId && listing.ownerUid === profile.uid)
         : null;
     // ID-ul unui anunț nou se generează o singură dată pentru această pagină.
     // Astfel, o reluare după o eroare parțială nu poate crea copii ale aceluiași anunț.

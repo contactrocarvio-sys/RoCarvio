@@ -2,7 +2,6 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/f
 import {
     collection,
     doc,
-    deleteDoc,
     getDoc,
     getDocs,
     limit,
@@ -21,6 +20,8 @@ import { isPublicListing, normalizeListingTimestamps } from "../services/listing
 
 const LISTINGS_KEY = "rocarvioLocalListings";
 const LISTING_CARDS_COLLECTION = "listingCards";
+const LISTING_DETAILS_COLLECTION = "listingDetails";
+const LISTING_CONTACTS_COLLECTION = "listingContacts";
 const PUBLIC_LISTING_LIMIT = 60;
 const OWN_LISTING_LIMIT = 100;
 const LAST_REMOTE_SIGNATURE_KEY = "rocarvioFirebaseListingsSignature";
@@ -425,6 +426,29 @@ const createListingThumbnail = async (source) => {
     return compactPhotoForFirestore(source, 22000);
 };
 
+const LISTING_EDITABLE_FIELDS = Object.freeze([
+    "ownerName", "title", "brand", "model", "year", "mileage",
+    "fuel", "transmission", "power", "engineCapacity", "emissionStandard",
+    "body", "color", "vin", "equipment", "otherEquipment", "tuning",
+    "price", "currency", "county", "city", "description", "phone"
+]);
+
+const LISTING_LIFECYCLE_FIELDS = Object.freeze([
+    "status", "createdAt", "expiresAt", "archivedAt", "soldAt",
+    "exitReason", "renewedAt"
+]);
+
+const LISTING_PROMOTION_FIELDS = Object.freeze([
+    "promotedUntil", "promotedAt", "promotionDemo", "promotionPlan",
+    "promotionPlanDays", "promotionGrantedBy"
+]);
+
+const pickListingFields = (source, fields) => Object.fromEntries(
+    fields
+        .filter((field) => Object.prototype.hasOwnProperty.call(source || {}, field))
+        .map((field) => [field, source[field]])
+);
+
 const listingCardPayload = async (listing, photos) => {
     const thumbnail = await createListingThumbnail(photos[0]);
     return {
@@ -455,6 +479,49 @@ const listingCardPayload = async (listing, photos) => {
     };
 };
 
+const listingDetailsPayload = (listing, photos) => ({
+    id: String(listing.id || ""),
+    ownerUid: String(listing.ownerUid || ""),
+    ownerName: String(listing.ownerName || ""),
+    title: String(listing.title || ""),
+    brand: String(listing.brand || ""),
+    model: String(listing.model || ""),
+    year: Number(listing.year) || 0,
+    mileage: Number(listing.mileage) || 0,
+    fuel: String(listing.fuel || ""),
+    transmission: String(listing.transmission || ""),
+    power: Number(listing.power) || 0,
+    engineCapacity: listing.engineCapacity ?? null,
+    emissionStandard: String(listing.emissionStandard || ""),
+    body: String(listing.body || ""),
+    color: String(listing.color || ""),
+    vin: String(listing.vin || ""),
+    equipment: Array.isArray(listing.equipment) ? listing.equipment : [],
+    otherEquipment: String(listing.otherEquipment || ""),
+    tuning: listing.tuning ?? null,
+    price: Number(listing.price) || 0,
+    currency: String(listing.currency || "EUR"),
+    county: String(listing.county || ""),
+    city: String(listing.city || ""),
+    description: String(listing.description || ""),
+    photos: Array.isArray(photos) ? photos : [],
+    mainPhoto: String(listing.mainPhoto || photos?.[0] || ""),
+    mainPhotoIndex: Number(listing.mainPhotoIndex) || 0,
+    status: String(listing.status || "Activ"),
+    createdAt: listing.createdAt || "",
+    updatedAt: listing.updatedAt || "",
+    expiresAt: listing.expiresAt || "",
+    promotedUntil: listing.promotedUntil || null
+});
+
+const listingContactsPayload = (listing) => ({
+    ownerUid: String(listing.ownerUid || ""),
+    status: String(listing.status || "Activ"),
+    phone: String(listing.phone || ""),
+    email: String(listing.email || ""),
+    updatedAt: listing.updatedAt || ""
+});
+
 const saveListing = async (listing) => {
     const user = await requireUser();
     if (!listing?.id) throw new Error("Anunțul nu are un identificator valid.");
@@ -468,9 +535,18 @@ const saveListing = async (listing) => {
     const photos = await prepareListingPhotos(listing);
     if (!photos.length) throw new Error("Adaugă cel puțin o fotografie.");
 
+    const listingReference = doc(firebaseDb, "listings", String(listing.id));
+    const existingSnapshot = await getDoc(listingReference);
+    const existingListing = existingSnapshot.exists()
+        ? normalizeRemoteListing({ ...existingSnapshot.data(), id: existingSnapshot.id })
+        : null;
+    if (existingListing?.ownerUid && existingListing.ownerUid !== user.uid) {
+        throw new Error("Anunțul poate fi salvat numai de proprietarul contului.");
+    }
+
     const now = new Date().toISOString();
     const remoteListing = {
-        ...listing,
+        ...pickListingFields(listing, LISTING_EDITABLE_FIELDS),
         id: String(listing.id),
         ownerUid: user.uid,
         ownerEmail: authenticatedEmail,
@@ -480,20 +556,32 @@ const saveListing = async (listing) => {
         // depinde de cache-ul browserului și rămâne aceeași pe toate dispozitivele.
         mainPhoto: photos[0],
         mainPhotoIndex: 0,
+        ...(existingListing
+            ? {
+                ...pickListingFields(existingListing, LISTING_LIFECYCLE_FIELDS),
+                ...pickListingFields(existingListing, LISTING_PROMOTION_FIELDS)
+            }
+            : {
+                status: String(listing.status || "Activ"),
+                createdAt: listing.createdAt || now,
+                expiresAt: listing.expiresAt || "",
+                promotedUntil: null
+            }),
         updatedAt: now,
         firebaseUpdatedAt: now
     };
 
     // Fotografiile comprimate sunt salvate direct în documentul Firestore,
     // exact ca înainte de introducerea Firebase Storage.
-    const listingReference = doc(firebaseDb, "listings", String(listing.id));
-
-    // Documentul complet și indexul pentru carduri reprezintă aceeași publicare.
-    // Le scriem atomic, ca un anunț nou să nu poată deveni public fără cardul lui.
+    // Documentul canonic și toate proiecțiile publice sunt o singură publicare atomică.
     const cardReference = doc(firebaseDb, LISTING_CARDS_COLLECTION, String(listing.id));
+    const detailsReference = doc(firebaseDb, LISTING_DETAILS_COLLECTION, String(listing.id));
+    const contactsReference = doc(firebaseDb, LISTING_CONTACTS_COLLECTION, String(listing.id));
     const batch = writeBatch(firebaseDb);
     batch.set(listingReference, remoteListing, { merge: true });
     batch.set(cardReference, await listingCardPayload(remoteListing, photos));
+    batch.set(detailsReference, listingDetailsPayload(remoteListing, photos));
+    batch.set(contactsReference, listingContactsPayload(remoteListing));
     await batch.commit();
 
     const savedSnapshot = await getDoc(listingReference);
@@ -531,26 +619,21 @@ export const updateListingStatus = async (listingId, changes = {}, { asAdmin = f
     const snapshot = await getDoc(listingReference);
     if (!snapshot.exists()) throw new Error("Anunțul nu mai există în Firestore.");
     const current = normalizeRemoteListing({ ...snapshot.data(), id: snapshot.id });
-    const ownerEmail = current.ownerEmail || current.email || user.email || "";
     const ownsByUid = Boolean(current.ownerUid) && current.ownerUid === user.uid;
-    const ownsByEmail = String(ownerEmail).trim().toLowerCase() === String(user.email || "").trim().toLowerCase();
     const tokenResult = asAdmin ? await user.getIdTokenResult() : null;
     const isAdmin = tokenResult?.claims?.admin === true;
     if (asAdmin && !isAdmin) throw new Error("Această actualizare necesită drepturi de administrator.");
-    if (!isAdmin && !ownsByUid && !ownsByEmail) {
+    if (!isAdmin && !ownsByUid) {
         throw new Error("Anunțul poate fi modificat numai de proprietarul contului.");
     }
     const now = new Date().toISOString();
-    if (!ownerEmail) throw new Error("Anunțul nu are proprietarul identificat corect.");
     const nextStatus = changes.status ?? current.status ?? "Activ";
     if (!["Activ", "Rezervat", "Arhivat", "Vândut"].includes(nextStatus)) {
         throw new Error("Statusul anunțului nu este valid.");
     }
     const allowed = {
-        ...(isAdmin
-            ? (current.ownerUid ? { ownerUid: current.ownerUid } : {})
-            : { ownerUid: user.uid }),
-        ownerEmail,
+        ownerUid: current.ownerUid,
+        ownerEmail: current.ownerEmail || "",
         status: nextStatus,
         ownerName: changes.ownerName ?? current.ownerName ?? "",
         archivedAt: changes.archivedAt ?? null,
@@ -558,27 +641,30 @@ export const updateListingStatus = async (listingId, changes = {}, { asAdmin = f
         exitReason: changes.exitReason ?? "",
         expiresAt: changes.expiresAt ?? current.expiresAt ?? null,
         renewedAt: changes.renewedAt ?? current.renewedAt ?? null,
-        promotedUntil: changes.promotedUntil ?? current.promotedUntil ?? null,
-        promotedAt: changes.promotedAt ?? current.promotedAt ?? null,
-        promotionDemo: changes.promotionDemo ?? current.promotionDemo ?? false,
-        promotionPlan: changes.promotionPlan ?? current.promotionPlan ?? null,
-        promotionPlanDays: changes.promotionPlanDays ?? current.promotionPlanDays ?? null,
-        promotionGrantedBy: changes.promotionGrantedBy ?? current.promotionGrantedBy ?? null,
-        createdAt: changes.createdAt ?? current.createdAt ?? now,
+        ...pickListingFields(
+            isAdmin ? changes : current,
+            LISTING_PROMOTION_FIELDS
+        ),
+        createdAt: current.createdAt ?? now,
         updatedAt: now,
         firebaseUpdatedAt: now
     };
     const cardReference = doc(firebaseDb, LISTING_CARDS_COLLECTION, id);
+    const detailsReference = doc(firebaseDb, LISTING_DETAILS_COLLECTION, id);
+    const contactsReference = doc(firebaseDb, LISTING_CONTACTS_COLLECTION, id);
     const fallbackPhotos = listingPhotoSources(current);
+    const nextListing = { ...current, ...allowed, id };
     const batch = writeBatch(firebaseDb);
     batch.update(listingReference, allowed);
     batch.set(
         cardReference,
-        await listingCardPayload({ ...current, ...allowed }, fallbackPhotos)
+        await listingCardPayload(nextListing, fallbackPhotos)
     );
+    batch.set(detailsReference, listingDetailsPayload(nextListing, fallbackPhotos));
+    batch.set(contactsReference, listingContactsPayload(nextListing));
     await batch.commit();
 
-    const updated = normalizeRemoteListing({ ...current, ...allowed, id });
+    const updated = normalizeRemoteListing(nextListing);
     const currentListings = Array.isArray(window.RoCarvioListings) ? window.RoCarvioListings : readLocalListings();
     cacheRemoteListings([updated, ...currentListings.filter((item) => String(item.id) !== id)]);
     return updated;
@@ -586,27 +672,30 @@ export const updateListingStatus = async (listingId, changes = {}, { asAdmin = f
 
 const getListing = async (listingId) => {
     if (!listingId) return null;
-    const snapshot = await getDoc(doc(firebaseDb, "listings", String(listingId)));
-    if (!snapshot.exists()) return null;
-    return normalizeRemoteListing({ ...snapshot.data(), id: snapshot.id });
+    const id = String(listingId);
+    const [detailsSnapshot, contactsSnapshot] = await Promise.all([
+        getDoc(doc(firebaseDb, LISTING_DETAILS_COLLECTION, id)),
+        getDoc(doc(firebaseDb, LISTING_CONTACTS_COLLECTION, id))
+    ]);
+    if (!detailsSnapshot.exists()) return null;
+    return normalizeRemoteListing({
+        ...detailsSnapshot.data(),
+        ...(contactsSnapshot.exists() ? contactsSnapshot.data() : {}),
+        id: detailsSnapshot.id
+    });
 };
 
 export const removeListing = async (listingId) => {
     const id = String(listingId || "");
     if (!id) throw new Error("Anunțul nu are un identificator valid.");
 
-    const user = await requireUser();
-    const token = await user.getIdToken();
-    const response = await fetch(
-        `${firestoreDocumentsUrl}/listings/${encodeURIComponent(id)}`,
-        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
-    );
-    if (!response.ok && response.status !== 404) {
-        throw new Error("Anunțul nu a putut fi șters din Firestore.");
-    }
-    await deleteDoc(doc(firebaseDb, LISTING_CARDS_COLLECTION, id)).catch((error) => {
-        if (String(error?.code || "") !== "not-found") throw error;
-    });
+    await requireUser();
+    const batch = writeBatch(firebaseDb);
+    batch.delete(doc(firebaseDb, "listings", id));
+    batch.delete(doc(firebaseDb, LISTING_CARDS_COLLECTION, id));
+    batch.delete(doc(firebaseDb, LISTING_DETAILS_COLLECTION, id));
+    batch.delete(doc(firebaseDb, LISTING_CONTACTS_COLLECTION, id));
+    await batch.commit();
 
     // Îl eliminăm imediat și din toate sursele locale. Marcajul temporar împiedică
     // un snapshot întârziat sau un cache vechi să readucă pe ecran cardul șters.
@@ -638,13 +727,6 @@ const loadListings = async () => {
                 "ownerUid", "EQUAL", user.uid, token,
                 "listings", OWN_LISTING_LIMIT
             ));
-            const ownerEmail = String(user.email || "").trim();
-            if (ownerEmail) {
-                snapshots.push(await runListingsQuery(
-                    "ownerEmail", "EQUAL", ownerEmail, token,
-                    "listings", OWN_LISTING_LIMIT
-                ));
-            }
         }
         const remoteById = new Map();
         snapshots.forEach((listings) => listings.forEach((item) => remoteById.set(item.id, item)));
@@ -718,41 +800,22 @@ const observeListings = () => {
             where("ownerUid", "==", user.uid),
             limit(OWN_LISTING_LIMIT)
         );
-        const loadLegacyOwnedListings = async () => {
-            const queries = [
-                getDocs(query(
-                    collection(firebaseDb, "listings"),
-                    where("ownerUid", "==", user.uid),
-                    limit(OWN_LISTING_LIMIT)
-                ))
-            ];
-            const ownerEmail = String(user.email || "").trim();
-            if (ownerEmail) {
-                queries.push(getDocs(query(
-                    collection(firebaseDb, "listings"),
-                    where("ownerEmail", "==", ownerEmail),
-                    limit(OWN_LISTING_LIMIT)
-                )));
-            }
-            const snapshots = await Promise.allSettled(queries);
-            const ownedById = new Map();
-            snapshots.forEach((result) => {
-                if (result.status !== "fulfilled") return;
-                result.value.docs.forEach((item) => {
-                    ownedById.set(String(item.id), normalizeRemoteListing({ ...item.data(), id: item.id }));
-                });
-            });
-            if (!ownedById.size && snapshots.every((result) => result.status === "rejected")) {
-                throw snapshots[0].reason;
-            }
-            return [...ownedById.values()];
+        const loadOwnedListings = async () => {
+            const snapshot = await getDocs(query(
+                collection(firebaseDb, "listings"),
+                where("ownerUid", "==", user.uid),
+                limit(OWN_LISTING_LIMIT)
+            ));
+            return snapshot.docs.map((item) =>
+                normalizeRemoteListing({ ...item.data(), id: item.id })
+            );
         };
 
         const mergeOwnedListings = (cards, fullListings) => {
             const merged = new Map();
             cards.forEach((listing) => merged.set(String(listing.id), listing));
             // Documentul complet este sursa canonică pentru statusurile private
-            // (Arhivat/Vândut) și înlocuiește cardul lightweight când există.
+            // (Arhivat/Vândut) și înlocuiește cardul public când există.
             fullListings.forEach((listing) => merged.set(String(listing.id), listing));
             return [...merged.values()];
         };
@@ -762,24 +825,21 @@ const observeListings = () => {
                 const cards = snapshot.docs.map((item) =>
                     normalizeRemoteListing({ ...item.data(), id: item.id })
                 );
-                let fullListings = [];
                 try {
-                    fullListings = await loadLegacyOwnedListings();
+                    remoteOwnedListings = mergeOwnedListings(cards, await loadOwnedListings());
                 } catch (error) {
-                    console.warn("RoCarvio full own listings:", error);
+                    console.error("RoCarvio Firestore own listings:", error);
+                    remoteOwnedListings = mergeOwnedListings(cards, []);
                 }
-                remoteOwnedListings = mergeOwnedListings(cards, fullListings);
                 ownedReady = true;
                 publishCombined();
             },
             async (error) => {
-                console.warn("RoCarvio listingCards proprii indisponibile; folosim listings:", error);
-                try { remoteOwnedListings = await loadLegacyOwnedListings(); }
-                catch (legacyError) {
-                    console.error("RoCarvio Firestore own listings:", legacyError);
-                    remoteOwnedListings = readLocalListings().filter((listing) =>
-                        String(listing.ownerEmail || "").toLowerCase() === String(user.email || "").toLowerCase()
-                    );
+                console.error("RoCarvio listingCards proprii:", error);
+                try { remoteOwnedListings = await loadOwnedListings(); }
+                catch (ownListingsError) {
+                    console.error("RoCarvio Firestore own listings:", ownListingsError);
+                    remoteOwnedListings = [];
                 }
                 ownedReady = true;
                 publishCombined();

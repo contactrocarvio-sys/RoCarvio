@@ -183,6 +183,7 @@ const applyAdminPromotion = async (listing, days, submit) => {
       promotionPlan: plan.name,
       promotionPlanDays: days,
       promotionGrantedBy: firebaseAuth.currentUser?.uid || "admin",
+      promotionDemo: false,
     }, { asAdmin: true });
     await loadData();
     showNotice(`Promovarea pentru ${listingName(listing)} a fost activată ${days} zile.`);
@@ -198,8 +199,11 @@ const stopAdminPromotion = async (listing, button) => {
   try {
     await updateListingStatus(listing.id, {
       promotedUntil: null,
+      promotedAt: null,
+      promotionDemo: false,
       promotionPlan: null,
-      promotionPlanDays: null
+      promotionPlanDays: null,
+      promotionGrantedBy: null
     }, { asAdmin: true });
     await loadData();
     showNotice(`Promovarea pentru ${listingName(listing)} a fost oprită.`);
