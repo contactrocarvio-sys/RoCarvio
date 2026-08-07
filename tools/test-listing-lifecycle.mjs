@@ -19,7 +19,7 @@ const css = read('assets/css/style.css');
 const checks = [
   [bridge.includes('ownerUid: user.uid') && bridge.includes('const ownerEmail = current.ownerEmail'), 'status update migrates canonical ownership'],
   [lifecycle.includes('const batch = writeBatch(firebaseDb);') && lifecycle.indexOf('batch.update(listingReference, allowed);') < lifecycle.indexOf('await batch.commit();'), 'canonical listing and listingCards are committed atomically'],
-  [bridge.includes('batch.set(cardReference, await listingCardPayload(remoteListing, photos), { merge: true });') && !bridge.includes('listingCardSynced'), 'publishing does not leave an optional stale listingCards index'],
+  [bridge.includes('batch.set(cardReference, await listingCardPayload(remoteListing, photos));') && !bridge.includes('listingCardSynced'), 'publishing replaces listingCards with the canonical minimal index'],
   [rules.includes('function isListingOwner()') && rules.includes("resource.data.get('ownerEmail', '') == request.auth.token.email"), 'rules allow the ownerEmail migration path for legacy documents'],
   [rules.includes("data.get('status', '') in ['Activ', 'Rezervat', 'Arhivat', 'V\\u00e2ndut']"), 'rules validate lifecycle statuses'],
   [account.includes('isListingDueForArchive(listing)') && bridge.includes('isPublicListing(listing)'), 'expired listings are hidden publicly and persisted by owner sync'],

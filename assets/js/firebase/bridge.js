@@ -427,14 +427,31 @@ const createListingThumbnail = async (source) => {
 
 const listingCardPayload = async (listing, photos) => {
     const thumbnail = await createListingThumbnail(photos[0]);
-    const card = minimalListingForCache({ ...listing, photos: thumbnail ? [thumbnail] : [] });
     return {
-        ...card,
-        ownerUid: listing.ownerUid,
-        ownerEmail: listing.ownerEmail,
+        id: String(listing.id || ""),
+        ownerUid: String(listing.ownerUid || ""),
+        ownerName: String(listing.ownerName || ""),
+        title: String(listing.title || ""),
+        brand: String(listing.brand || ""),
+        model: String(listing.model || ""),
+        year: Number(listing.year) || 0,
+        mileage: Number(listing.mileage) || 0,
+        fuel: String(listing.fuel || ""),
+        transmission: String(listing.transmission || ""),
+        power: Number(listing.power) || 0,
+        body: String(listing.body || ""),
+        color: String(listing.color || ""),
+        price: Number(listing.price) || 0,
+        currency: String(listing.currency || "EUR"),
+        county: String(listing.county || ""),
+        city: String(listing.city || ""),
+        status: String(listing.status || "Activ"),
+        createdAt: listing.createdAt || "",
+        updatedAt: listing.updatedAt || "",
+        expiresAt: listing.expiresAt || "",
+        promotedUntil: listing.promotedUntil || null,
         mainPhoto: thumbnail,
-        photoCount: photos.length,
-        firebaseUpdatedAt: listing.firebaseUpdatedAt || listing.updatedAt || new Date().toISOString()
+        photoCount: photos.length
     };
 };
 
@@ -476,7 +493,7 @@ const saveListing = async (listing) => {
     const cardReference = doc(firebaseDb, LISTING_CARDS_COLLECTION, String(listing.id));
     const batch = writeBatch(firebaseDb);
     batch.set(listingReference, remoteListing, { merge: true });
-    batch.set(cardReference, await listingCardPayload(remoteListing, photos), { merge: true });
+    batch.set(cardReference, await listingCardPayload(remoteListing, photos));
     await batch.commit();
 
     const savedSnapshot = await getDoc(listingReference);
@@ -552,19 +569,13 @@ export const updateListingStatus = async (listingId, changes = {}, { asAdmin = f
         firebaseUpdatedAt: now
     };
     const cardReference = doc(firebaseDb, LISTING_CARDS_COLLECTION, id);
-    const cardSnapshot = await getDoc(cardReference);
+    const fallbackPhotos = listingPhotoSources(current);
     const batch = writeBatch(firebaseDb);
     batch.update(listingReference, allowed);
-    if (cardSnapshot.exists()) {
-        batch.update(cardReference, allowed);
-    } else {
-        const fallbackPhotos = listingPhotoSources(current);
-        batch.set(
-            cardReference,
-            await listingCardPayload({ ...current, ...allowed }, fallbackPhotos),
-            { merge: true }
-        );
-    }
+    batch.set(
+        cardReference,
+        await listingCardPayload({ ...current, ...allowed }, fallbackPhotos)
+    );
     await batch.commit();
 
     const updated = normalizeRemoteListing({ ...current, ...allowed, id });
@@ -635,24 +646,13 @@ const loadListings = async () => {
                 ));
             }
         }
-        let remoteById = new Map();
+        const remoteById = new Map();
         snapshots.forEach((listings) => listings.forEach((item) => remoteById.set(item.id, item)));
 
-        // Compatibilitate pentru anunțurile create înainte de Etapa 5. Fallback-ul
-        // se execută numai cât timp nu există încă documente lightweight.
-        if (!remoteById.size) {
-            const legacy = await runListingsQuery(
-                "status", "IN", ["Activ", "Rezervat"], token,
-                "listings", PUBLIC_LISTING_LIMIT
-            );
-            remoteById = new Map(legacy
-                .filter((listing) => isPublicListing(listing))
-                .map((item) => [item.id, item]));
-        }
         return cacheRemoteListings([...remoteById.values()]);
     } catch (error) {
-        console.warn("RoCarvio folosește temporar cache-ul anunțurilor:", error.message);
-        return readLocalListings();
+        console.error("RoCarvio Firestore listings load:", error);
+        throw error;
     }
 };
 
@@ -692,17 +692,6 @@ const observeListings = () => {
         where("status", "in", ["Activ", "Rezervat"]),
         limit(PUBLIC_LISTING_LIMIT)
     );
-    const loadLegacyPublicListings = async () => {
-        const legacySnapshot = await getDocs(query(
-            collection(firebaseDb, "listings"),
-            where("status", "in", ["Activ", "Rezervat"]),
-            limit(PUBLIC_LISTING_LIMIT)
-        ));
-        return legacySnapshot.docs.map((item) =>
-            normalizeRemoteListing({ ...item.data(), id: item.id })
-        );
-    };
-
     const finishPublicListings = (listings) => {
         remotePublicListings = listings.filter((listing) => isPublicListing(listing));
         publicReady = true;
@@ -711,34 +700,15 @@ const observeListings = () => {
 
     unsubscribeListings.push(onSnapshot(
         publicQuery,
-        async (snapshot) => {
+        (snapshot) => {
             const cardListings = snapshot.docs.map((item) =>
                 normalizeRemoteListing({ ...item.data(), id: item.id })
             );
-            // Anunțurile vechi nu au încă documente listingCards. Citim colecția
-            // completă numai cât timp feedul lightweight nu conține niciun anunț.
-            if (!cardListings.length) {
-                try {
-                    finishPublicListings(await loadLegacyPublicListings());
-                } catch (error) {
-                    console.error("RoCarvio Firestore legacy listings:", error);
-                    finishPublicListings(readLocalListings());
-                }
-                return;
-            }
             finishPublicListings(cardListings);
         },
-        async (error) => {
-            // Un deploy static pe Netlify nu publică automat firestore.rules.
-            // Dacă regulile live încă nu cunosc listingCards, folosim colecția
-            // publică listings în loc să lăsăm Home fără carduri.
-            console.warn("RoCarvio listingCards indisponibil; folosim listings:", error);
-            try {
-                finishPublicListings(await loadLegacyPublicListings());
-            } catch (legacyError) {
-                console.error("RoCarvio Firestore listings:", legacyError);
-                finishPublicListings(readLocalListings());
-            }
+        (error) => {
+            console.error("RoCarvio Firestore listingCards:", error);
+            finishPublicListings([]);
         }
     ));
 
