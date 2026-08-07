@@ -61,6 +61,48 @@ service cloud.firestore {
       ]);
     }
 
+    function publicProfileHasOnlyPublicFields(data) {
+      return data.keys().hasOnly([
+        'uid', 'displayName',
+        'accountType', 'dealerPlan', 'dealerVerified',
+        'companyName', 'companyDescription', 'companyWebsite',
+        'profilePhoto', 'createdAt', 'updatedAt'
+      ]);
+    }
+
+    function publicProfileIdentityIsValid(userId) {
+      return request.resource.data.get('uid', '') == userId
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 120
+        && request.resource.data.get('companyName', '') is string
+        && request.resource.data.get('companyName', '').size() <= 200
+        && request.resource.data.get('companyDescription', '') is string
+        && request.resource.data.get('companyDescription', '').size() <= 2000
+        && request.resource.data.get('companyWebsite', '') is string
+        && request.resource.data.get('companyWebsite', '').size() <= 500
+        && (
+          !request.resource.data.keys().hasAny(['profilePhoto'])
+          || request.resource.data.profilePhoto == null
+          || (
+            request.resource.data.profilePhoto is map
+            && request.resource.data.profilePhoto.get('data', '') is string
+            && request.resource.data.profilePhoto.get('data', '').size() <= 450000
+          )
+        );
+    }
+
+    function hasNoSelfGrantedPublicPrivileges(data) {
+      return !data.keys().hasAny([
+        'accountType', 'dealerPlan', 'dealerVerified'
+      ]);
+    }
+
+    function protectedPublicProfileFieldsAreUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'uid', 'accountType', 'dealerPlan', 'dealerVerified'
+      ]);
+    }
+
     function blockIdIncludesCurrentUser(blockId) {
       return blockId.matches('^' + request.auth.uid + '__.*$')
         || blockId.matches('^.*__' + request.auth.uid + '$');
@@ -178,7 +220,8 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read: if true;
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      allow list: if isAdmin();
 
       allow create: if signedIn()
         && request.auth.uid == userId
@@ -194,6 +237,34 @@ service cloud.firestore {
         && request.resource.data.get('email', '') == resource.data.get('email', '')
         && protectedUserFieldsAreUnchanged()
       );
+
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
+    }
+
+    match /publicProfiles/{userId} {
+      allow read: if true;
+
+      allow create: if publicProfileHasOnlyPublicFields(request.resource.data)
+        && publicProfileIdentityIsValid(userId)
+        && (
+          isAdmin()
+          || (
+            signedIn()
+            && request.auth.uid == userId
+            && hasNoSelfGrantedPublicPrivileges(request.resource.data)
+          )
+        );
+
+      allow update: if publicProfileHasOnlyPublicFields(request.resource.data)
+        && publicProfileIdentityIsValid(userId)
+        && (
+          isAdmin()
+          || (
+            signedIn()
+            && request.auth.uid == userId
+            && protectedPublicProfileFieldsAreUnchanged()
+          )
+        );
 
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
     }

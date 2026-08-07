@@ -606,7 +606,7 @@ if (root) {
   onAuthStateChanged(firebaseAuth, async (user) => {
     if (!user) return;
     currentUser = user;
-    document.getElementById("dealerBrandingProfileLink").href = `profil-vanzator.html?seller=${encodeURIComponent(user.email || "")}`;
+    document.getElementById("dealerBrandingProfileLink").href = `profil-vanzator.html?seller=${encodeURIComponent(user.uid)}`;
     try {
       const [profileSnapshot, dataSnapshot, brandingSnapshot] = await Promise.all([
         getDoc(doc(firebaseDb, "users", user.uid)),

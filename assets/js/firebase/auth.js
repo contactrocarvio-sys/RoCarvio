@@ -10,7 +10,7 @@ import {
     signInWithEmailAndPassword,
     updateProfile
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { doc, getDoc, serverTimestamp, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
     DEALER_PLAN_LIMITS,
     isValidCompanyCui as validCompanyCui,
@@ -48,6 +48,17 @@ const saveLocalSession = (profile, user) => {
         localDemo: false
     }));
 };
+
+const publicProfilePayload = (profile, userId, timestamp) => ({
+    uid: userId,
+    displayName: [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim(),
+    companyName: String(profile.companyName || "").trim(),
+    companyDescription: String(profile.companyDescription || "").trim(),
+    companyWebsite: String(profile.companyWebsite || "").trim(),
+    ...(profile.profilePhoto ? { profilePhoto: profile.profilePhoto } : {}),
+    ...(profile.createdAt ? { createdAt: profile.createdAt } : {}),
+    updatedAt: timestamp
+});
 
 const messageFor = (error, action) => {
     const messages = {
@@ -122,11 +133,19 @@ const finishSocialSignIn = async (user) => {
         accountType: existing.accountType || "normal",
         localDemo: false
     };
-    await setDoc(reference, {
+    const timestamp = serverTimestamp();
+    const batch = writeBatch(firebaseDb);
+    batch.set(reference, {
         ...profile,
-        createdAt: existing.createdAt || serverTimestamp(),
-        updatedAt: serverTimestamp()
+        createdAt: existing.createdAt || timestamp,
+        updatedAt: timestamp
     }, { merge: true });
+    batch.set(
+        doc(firebaseDb, "publicProfiles", user.uid),
+        publicProfilePayload(profile, user.uid, timestamp),
+        { merge: true }
+    );
+    await batch.commit();
     saveLocalSession(profile, user);
     window.location.href = destinationAfterLogin();
 };
@@ -226,11 +245,18 @@ registerForm?.addEventListener("submit", async (event) => {
         await updateProfile(credential.user, {
             displayName: `${profile.firstName} ${profile.lastName}`.trim()
         });
-        await setDoc(doc(firebaseDb, "users", credential.user.uid), {
+        const timestamp = serverTimestamp();
+        const batch = writeBatch(firebaseDb);
+        batch.set(doc(firebaseDb, "users", credential.user.uid), {
             ...profile,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
+            createdAt: timestamp,
+            updatedAt: timestamp
         });
+        batch.set(
+            doc(firebaseDb, "publicProfiles", credential.user.uid),
+            publicProfilePayload(profile, credential.user.uid, timestamp)
+        );
+        await batch.commit();
         if (profile.accountType === "dealer") {
             const subscriptions = JSON.parse(
                 localStorage.getItem("rocarvioDealerSubscriptions") || "{}"
@@ -317,13 +343,21 @@ loginForm?.addEventListener("submit", async (event) => {
         const profile = snapshot.exists()
             ? { ...snapshot.data(), uid: credential.user.uid, email: credential.user.email, emailVerified: true, localDemo: false }
             : { uid: credential.user.uid, email: credential.user.email, emailVerified: true, firstName: credential.user.email.split("@")[0], lastName: "", accountType: "both", localDemo: false };
-        await setDoc(doc(firebaseDb, "users", credential.user.uid), {
+        const timestamp = serverTimestamp();
+        const batch = writeBatch(firebaseDb);
+        batch.set(doc(firebaseDb, "users", credential.user.uid), {
             uid: credential.user.uid,
             email: credential.user.email,
             ...(!snapshot.exists() ? profile : {}),
             emailVerified: true,
-            updatedAt: serverTimestamp()
+            updatedAt: timestamp
         }, { merge: true });
+        batch.set(
+            doc(firebaseDb, "publicProfiles", credential.user.uid),
+            publicProfilePayload(profile, credential.user.uid, timestamp),
+            { merge: true }
+        );
+        await batch.commit();
         if (profile.deactivated) {
             profile.deactivated = false;
             delete profile.deactivatedAt;

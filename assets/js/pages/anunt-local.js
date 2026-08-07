@@ -1,11 +1,7 @@
 import { trackAnalyticsEvent } from "../firebase/analytics.js?v=20260729-1";
 import {
-    collection,
     doc,
-    getDoc,
-    getDocs,
-    query,
-    where
+    getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { firebaseAuth, firebaseDb } from "../firebase/config.js";
 import { isPublicListing, listingState } from "../services/listing-lifecycle.js";
@@ -428,28 +424,32 @@ import { promptSiteAction } from "../core/site-dialog.js";
     let localProfile = null;
     let localSession = null;
     let localProfiles = [];
+    let publicProfiles = [];
     let photoRecords = {};
-    let accountPreferences = {};
     try {
         localProfile = JSON.parse(localStorage.getItem("rocarvioLocalProfile") || "null");
         localSession = JSON.parse(localStorage.getItem("rocarvioLocalSession") || "null");
         localProfiles = JSON.parse(localStorage.getItem("rocarvioLocalProfiles") || "[]");
+        publicProfiles = JSON.parse(localStorage.getItem("rocarvioPublicProfiles") || "[]");
         photoRecords = JSON.parse(localStorage.getItem("rocarvioProfilePhotos") || "{}");
-        accountPreferences = JSON.parse(localStorage.getItem("rocarvioAccountPreferences") || "{}");
     } catch {
         localProfile = null;
         localSession = null;
         localProfiles = [];
+        publicProfiles = [];
         photoRecords = {};
-        accountPreferences = {};
     }
     localProfile = localProfiles.find((item) => item.email === localSession?.email) || localProfile;
-    const sellerProfile = localProfiles.find((item) => item.email === sellerEmail);
-    const sellerProfileIsPublic = accountPreferences[sellerEmail]?.publicProfile !== false || localProfile?.email === sellerEmail;
-    const isProfileOwner = localProfile?.email === sellerEmail;
+    const sellerUid = listing.ownerUid || "";
+    const sellerProfile = publicProfiles.find((item) => item.uid === sellerUid)
+        || (localSession?.uid === sellerUid ? localProfile : null);
+    const isProfileOwner = localSession?.uid === sellerUid;
+    const sellerProfileIsPublic = Boolean(sellerProfile) || isProfileOwner;
     const sellerName = sellerProfile
         ? sellerProfileIsPublic
-            ? sellerProfile.companyName || `${sellerProfile.firstName} ${sellerProfile.lastName}`.trim()
+            ? sellerProfile.companyName
+                || sellerProfile.displayName
+                || `${sellerProfile.firstName || ""} ${sellerProfile.lastName || ""}`.trim()
             : "Vânzător RoCarvio"
         : listing.ownerName || "Vânzător RoCarvio";
     const sellerInitials = sellerName.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
@@ -458,37 +458,37 @@ import { promptSiteAction } from "../core/site-dialog.js";
         : "iulie 2026";
     const sellerListingsCount = listing.demo
         ? 1
-        : listings.filter((item) => item.ownerEmail === sellerEmail).length;
+        : listings.filter((item) => item.ownerUid === sellerUid).length;
     const sellerAvatar = document.getElementById("sellerProfileInitials");
     sellerAvatar.textContent = sellerInitials;
-    sellerAvatar.dataset.dealerLogoFor = sellerEmail;
+    sellerAvatar.dataset.dealerLogoFor = sellerUid;
     if (sellerProfile && sellerProfileIsPublic) {
-        const savedSellerPhoto = photoRecords[sellerEmail]?.data;
+        const savedSellerPhoto = sellerProfile.profilePhoto?.data || photoRecords[sellerUid]?.data;
         if (savedSellerPhoto) {
             sellerAvatar.textContent = "";
             sellerAvatar.style.backgroundImage = `url("${savedSellerPhoto}")`;
         }
     }
     document.getElementById("sellerProfileName").textContent = sellerName;
-    document.getElementById("sellerProfileName").dataset.dealerEmail = sellerEmail;
+    document.getElementById("sellerProfileName").dataset.dealerUid = sellerUid;
     document.getElementById("sellerProfileMeta").textContent =
         `${sellerProfile?.accountType === "dealer" ? "Dealer auto" : "Persoană fizică"} · Membru din ${sellerJoined} · ${sellerListingsCount} ${sellerListingsCount === 1 ? "anunț" : "anunțuri"}`;
     const miniSellerAvatar = document.getElementById("listingSellerAvatar");
     miniSellerAvatar.textContent = sellerInitials;
-    miniSellerAvatar.dataset.dealerLogoFor = sellerEmail;
+    miniSellerAvatar.dataset.dealerLogoFor = sellerUid;
     if (sellerProfile && sellerProfileIsPublic) {
-        const savedSellerPhoto = photoRecords[sellerEmail]?.data;
+        const savedSellerPhoto = sellerProfile.profilePhoto?.data || photoRecords[sellerUid]?.data;
         if (savedSellerPhoto) {
             miniSellerAvatar.textContent = "";
             miniSellerAvatar.style.backgroundImage = `url("${savedSellerPhoto}")`;
         }
     }
     document.getElementById("listingSellerName").textContent = sellerName;
-    document.getElementById("listingSellerName").dataset.dealerEmail = sellerEmail;
+    document.getElementById("listingSellerName").dataset.dealerUid = sellerUid;
     const sellerProfileLink = document.getElementById("listingSellerProfileLink");
     if (sellerProfileIsPublic) {
         sellerProfileLink.href =
-            `profil-vanzator.html?seller=${encodeURIComponent(sellerEmail)}&listing=${encodeURIComponent(listing.id)}`;
+            `profil-vanzator.html?seller=${encodeURIComponent(sellerUid)}&listing=${encodeURIComponent(listing.id)}`;
     } else {
         sellerProfileLink.removeAttribute("href");
         sellerProfileLink.classList.add("private");
@@ -500,16 +500,10 @@ import { promptSiteAction } from "../core/site-dialog.js";
     const buyerMessageInput = document.getElementById("localBuyerMessage");
     const messageFeedback = document.getElementById("localMessageFeedback");
     let reviewTransactionConfirmed = false;
-    let resolvedSellerUid = listing.ownerUid || sellerProfile?.uid || "";
+    const resolvedSellerUid = listing.ownerUid || sellerProfile?.uid || "";
     let sellerBlockCheck = null;
 
     const resolveSellerUid = async () => {
-        if (resolvedSellerUid) return resolvedSellerUid;
-        const snapshot = await getDocs(query(
-            collection(firebaseDb, "users"),
-            where("email", "==", normalizeEmail(sellerEmail))
-        ));
-        if (!snapshot.empty) resolvedSellerUid = snapshot.docs[0].id;
         return resolvedSellerUid;
     };
     const readSellerBlockState = async () => {

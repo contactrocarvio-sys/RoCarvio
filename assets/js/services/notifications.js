@@ -11,6 +11,7 @@
         return Number.isFinite(result) ? result : 0;
     };
     const sessionEmail = () => normalizeEmail(parse("rocarvioLocalSession", null)?.email);
+    const sessionUid = () => String(parse("rocarvioLocalSession", null)?.uid || "");
     const listingTitle = (listing = {}) => listing.title || `${listing.brand || ""} ${listing.model || ""}`.trim() || "Anunțul tău";
     const conversationKey = (message) => `${message.carId}|${message.buyerEmail || ""}|${message.sellerEmail || ""}`;
     const isIncoming = (message, email) => {
@@ -93,7 +94,7 @@
                 details: `${"★".repeat(rating)}${"☆".repeat(5 - rating)}${listing ? ` · ${listingTitle(listing)}` : ""}`,
                 message: review.comment || "Recenzie fără comentariu.",
                 createdAt: review.createdAt,
-                link: `profil-vanzator.html?seller=${encodeURIComponent(email)}`,
+                link: `profil-vanzator.html?seller=${encodeURIComponent(sessionUid())}`,
                 icon: "★"
             });
         });

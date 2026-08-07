@@ -488,7 +488,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         branding.querySelector(".dealer-branding-heading h3")?.focus?.();
     });
     openDealerPublicProfileButton.addEventListener("click", () => {
-        window.location.href = `profil-vanzator.html?seller=${encodeURIComponent(profile.email)}`;
+        window.location.href = `profil-vanzator.html?seller=${encodeURIComponent(profile.uid)}`;
     });
     dealerPublishButton.addEventListener("click", () => {
         window.location.href = "adauga.html";
@@ -1108,7 +1108,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             ["#anunturile-mele", "Anunțurile dealerului", `${activeListings} anunțuri active`, "Administrează →"],
             ["mesaje.html", "Clienți interesați", "Vezi mesajele și cererile primite", "Deschide →"],
             ["adauga.html", "Publică o mașină", "Adaugă rapid un anunț nou", "Publică →"],
-            [`profil-vanzator.html?seller=${encodeURIComponent(profile.email)}`, "Profilul public", "Vezi pagina companiei", "Previzualizează →"]
+            [`profil-vanzator.html?seller=${encodeURIComponent(profile.uid)}`, "Profilul public", "Vezi pagina companiei", "Previzualizează →"]
         ];
         dashboardLinks.forEach((link, index) => {
             const content = dashboardContent[index];
@@ -1267,12 +1267,22 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         try {
             const user = firebaseAuth.currentUser;
             if (!user) throw new Error("Sesiunea Firebase nu este activă.");
-            await setDoc(doc(firebaseDb, "users", user.uid), {
-                ...Object.fromEntries(Object.keys(companyFields).map((key) => [key, profile[key]])),
-                dealerProfessionalConfirmed: true,
-                dealerProfessionalConfirmedAt: profile.dealerProfessionalConfirmedAt,
-                updatedAt: serverTimestamp()
-            }, { merge: true });
+            const timestamp = serverTimestamp();
+            await Promise.all([
+                setDoc(doc(firebaseDb, "users", user.uid), {
+                    ...Object.fromEntries(Object.keys(companyFields).map((key) => [key, profile[key]])),
+                    dealerProfessionalConfirmed: true,
+                    dealerProfessionalConfirmedAt: profile.dealerProfessionalConfirmedAt,
+                    updatedAt: timestamp
+                }, { merge: true }),
+                setDoc(doc(firebaseDb, "publicProfiles", user.uid), {
+                    uid: user.uid,
+                    companyName: profile.companyName,
+                    companyDescription: profile.companyDescription,
+                    companyWebsite: profile.companyWebsite,
+                    updatedAt: timestamp
+                }, { merge: true })
+            ]);
             feedback.className = "dealer-account-feedback success";
             feedback.textContent = "Profilul companiei a fost salvat.";
             dealerCompanyForm.hidden = true;
@@ -2100,13 +2110,21 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             const user = firebaseAuth.currentUser;
             if (!user) throw new Error("Sesiunea Firebase nu mai este activă.");
             const displayName = `${firstName} ${lastName}`.trim();
-            await setDoc(doc(firebaseDb, "users", user.uid), {
-                uid: user.uid,
-                email: user.email,
-                firstName,
-                lastName,
-                updatedAt: serverTimestamp()
-            }, { merge: true });
+            const timestamp = serverTimestamp();
+            await Promise.all([
+                setDoc(doc(firebaseDb, "users", user.uid), {
+                    uid: user.uid,
+                    email: user.email,
+                    firstName,
+                    lastName,
+                    updatedAt: timestamp
+                }, { merge: true }),
+                setDoc(doc(firebaseDb, "publicProfiles", user.uid), {
+                    uid: user.uid,
+                    displayName,
+                    updatedAt: timestamp
+                }, { merge: true })
+            ]);
             if (user.displayName !== displayName) await updateProfile(user, { displayName });
             profile.firstName = firstName;
             profile.lastName = lastName;
@@ -2327,7 +2345,8 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             }
             await Promise.all([
                 deleteDoc(doc(firebaseDb, "userData", user.uid)),
-                deleteDoc(doc(firebaseDb, "users", user.uid))
+                deleteDoc(doc(firebaseDb, "users", user.uid)),
+                deleteDoc(doc(firebaseDb, "publicProfiles", user.uid))
             ]);
             await deleteUser(user);
             [

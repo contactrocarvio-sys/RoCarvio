@@ -1,13 +1,9 @@
 import {
-    collection,
     deleteDoc,
     doc,
     getDoc,
-    getDocs,
-    query,
     serverTimestamp,
-    setDoc,
-    where
+    setDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { firebaseAuth, firebaseDb } from "../firebase/config.js";
 import { confirmSiteAction } from "../core/site-dialog.js";
@@ -96,19 +92,21 @@ import { confirmSiteAction } from "../core/site-dialog.js";
     profiles.forEach((item) => {
         if (item?.email && item?.uid) uidCache.set(normalizeEmail(item.email), item.uid);
     });
+    readMessages().forEach((message) => {
+        [
+            [message.sellerEmail, message.sellerUid],
+            [message.buyerEmail, message.buyerUid],
+            [message.senderEmail, message.senderUid],
+            [message.recipientEmail, message.recipientUid]
+        ].forEach(([email, uid]) => {
+            if (email && uid) uidCache.set(normalizeEmail(email), uid);
+        });
+    });
 
     const resolveUserUid = async (email) => {
         const normalized = normalizeEmail(email);
         if (!normalized) return "";
-        if (uidCache.has(normalized)) return uidCache.get(normalized);
-        const snapshot = await getDocs(query(
-            collection(firebaseDb, "users"),
-            where("email", "==", normalized)
-        ));
-        if (snapshot.empty) return "";
-        const uid = snapshot.docs[0].id;
-        uidCache.set(normalized, uid);
-        return uid;
+        return uidCache.get(normalized) || "";
     };
 
     const blockDocumentId = (blockerUid, blockedUid) => `${blockerUid}__${blockedUid}`;

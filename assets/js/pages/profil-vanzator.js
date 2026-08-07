@@ -4,29 +4,40 @@ import { isPublicListing } from "../services/listing-lifecycle.js";
 
 (() => {
     const params = new URLSearchParams(window.location.search);
-    const sellerEmail = params.get("seller") || "";
+    const sellerParam = params.get("seller") || "";
     const sourceListingId = params.get("listing") || "";
     let localListings = [];
     let profiles = [];
+    let publicProfiles = [];
     let photoRecords = {};
     let session = null;
     try {
         localListings = JSON.parse(localStorage.getItem("rocarvioLocalListings") || "[]");
         profiles = JSON.parse(localStorage.getItem("rocarvioLocalProfiles") || "[]");
+        publicProfiles = JSON.parse(localStorage.getItem("rocarvioPublicProfiles") || "[]");
         photoRecords = JSON.parse(localStorage.getItem("rocarvioProfilePhotos") || "{}");
         session = JSON.parse(localStorage.getItem("rocarvioLocalSession") || "null");
     } catch {
         localListings = [];
         profiles = [];
+        publicProfiles = [];
         photoRecords = {};
         session = null;
     }
     const allListings = [...localListings, ...(window.rocarvioDemoListings || [])];
     const sourceListing = allListings.find((listing) => listing.id === sourceListingId);
+    const sellerUid = sourceListing?.ownerUid
+        || (!sellerParam.includes("@") ? sellerParam : "")
+        || (session?.email === sellerParam ? session?.uid : "");
+    const sellerEmail = sourceListing?.ownerEmail
+        || sourceListing?.email
+        || (sellerParam.includes("@") ? sellerParam : "")
+        || (session?.uid === sellerUid ? session.email : "");
     const sellerListings = allListings.filter((listing) =>
-        (listing.ownerEmail || listing.email) === sellerEmail && isPublicListing(listing));
-    const sellerProfile = profiles.find((item) => item.email === sellerEmail);
-    const isOwnProfile = Boolean(session?.email && session.email === sellerEmail);
+        listing.ownerUid === sellerUid && isPublicListing(listing));
+    const sellerProfile = publicProfiles.find((item) => item.uid === sellerUid)
+        || (session?.uid === sellerUid ? profiles.find((item) => item.uid === sellerUid) : null);
+    const isOwnProfile = Boolean(session?.uid && session.uid === sellerUid);
     if (!isOwnProfile && sellerEmail) {
         trackAnalyticsEvent({
             type: "profile_view",
@@ -35,22 +46,24 @@ import { isPublicListing } from "../services/listing-lifecycle.js";
         });
     }
     const sellerName = sellerProfile
-        ? sellerProfile.companyName || `${sellerProfile.firstName} ${sellerProfile.lastName}`.trim()
+        ? sellerProfile.companyName
+            || sellerProfile.displayName
+            || `${sellerProfile.firstName || ""} ${sellerProfile.lastName || ""}`.trim()
         : sourceListing?.ownerName || "Vânzător RoCarvio";
     const initials = sellerName.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
     const avatar = document.getElementById("publicSellerAvatar");
     avatar.textContent = initials;
-    avatar.dataset.dealerLogoFor = sellerEmail;
-    document.getElementById("publicSellerCover").dataset.dealerCoverFor = sellerEmail;
+    avatar.dataset.dealerLogoFor = sellerUid;
+    document.getElementById("publicSellerCover").dataset.dealerCoverFor = sellerUid;
     if (sellerProfile) {
-        const photo = photoRecords[sellerEmail]?.data;
+        const photo = sellerProfile.profilePhoto?.data || photoRecords[sellerUid]?.data;
         if (photo) {
             avatar.textContent = "";
             avatar.style.backgroundImage = `url("${photo}")`;
         }
     }
     document.getElementById("publicSellerName").textContent = sellerName;
-    document.getElementById("publicSellerName").dataset.dealerEmail = sellerEmail;
+    document.getElementById("publicSellerName").dataset.dealerUid = sellerUid;
     const joinedDate = new Date(sellerProfile?.createdAt || "");
     const joined = Number.isNaN(joinedDate.getTime())
         ? "2026"
@@ -65,7 +78,7 @@ import { isPublicListing } from "../services/listing-lifecycle.js";
     const verifiedBadge = document.getElementById("dealerVerifiedBadge");
     const packageBadge = document.getElementById("dealerPackageBadge");
     packageBadge.className = "dealer-package-inline";
-    packageBadge.dataset.dealerPackageFor = sellerEmail;
+    packageBadge.dataset.dealerPackageFor = sellerUid;
     document.getElementById("publicSellerMeta").insertAdjacentElement("afterend", packageBadge);
     if (sellerProfile?.accountType === "dealer") {
         trustLine.hidden = true;

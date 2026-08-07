@@ -45,6 +45,18 @@ const cacheListing = (listing) => {
     }
 };
 
+const cachePublicProfile = (profile) => {
+    let profiles = [];
+    try {
+        profiles = JSON.parse(localStorage.getItem("rocarvioPublicProfiles") || "[]");
+    } catch {
+        profiles = [];
+    }
+    const next = profiles.filter((item) => item.uid !== profile.uid);
+    next.push(profile);
+    localStorage.setItem("rocarvioPublicProfiles", JSON.stringify(next));
+};
+
 try {
     if (listingId) {
         const snapshot = await getDoc(doc(firebaseDb, "listings", String(listingId)));
@@ -56,6 +68,18 @@ try {
                 remoteListing.photos = listingPhotoSources(cachedListing || {});
             }
             cacheListing(remoteListing);
+            if (remoteListing.ownerUid) {
+                const profileSnapshot = await getDoc(
+                    doc(firebaseDb, "publicProfiles", remoteListing.ownerUid)
+                );
+                if (profileSnapshot.exists()) {
+                    cachePublicProfile({
+                        ...profileSnapshot.data(),
+                        uid: profileSnapshot.id,
+                        localDemo: false
+                    });
+                }
+            }
         }
     }
 } catch (error) {

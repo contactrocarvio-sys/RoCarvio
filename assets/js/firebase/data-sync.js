@@ -68,6 +68,28 @@ const clearLocalDealerState = (emailValue) => {
     sessionStorage.removeItem("rocarvioPendingDealerPlan");
 };
 const sameValue = (first, second) => JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
+const sellerContextFromPage = () => {
+    const params = new URLSearchParams(window.location.search);
+    const sellerParam = String(params.get("seller") || "").trim();
+    const listingId = params.get("listing") || params.get("id");
+    const listing = listingId
+        ? parse("rocarvioLocalListings", [])
+            .find((item) => String(item.id) === String(listingId))
+        : null;
+    const sellerUid = String(
+        listing?.ownerUid
+        || (!sellerParam.includes("@") ? sellerParam : "")
+        || (normalizeEmail(sellerParam) === normalizeEmail(firebaseAuth.currentUser?.email)
+            ? firebaseAuth.currentUser?.uid
+            : "")
+    ).trim();
+    const sellerEmail = normalizeEmail(
+        listing?.ownerEmail
+        || listing?.email
+        || (sellerParam.includes("@") ? sellerParam : "")
+    );
+    return { sellerUid, sellerEmail };
+};
 const RECENTLY_VIEWED_KEY = "rocarvioRecentlyViewedByUser";
 const recentlyViewedTime = (item) => {
     const value = new Date(item?.viewedAt || 0).getTime();
@@ -225,7 +247,8 @@ const pushPublicProfilePhoto = async () => {
             cropped: record.cropped === true
         }
         : null;
-    await setDoc(doc(firebaseDb, "users", currentUser.uid), {
+    await setDoc(doc(firebaseDb, "publicProfiles", currentUser.uid), {
+        uid: currentUser.uid,
         profilePhoto: safeRecord,
         updatedAt: serverTimestamp()
     }, { merge: true });
@@ -420,14 +443,7 @@ const hydrateTransactions = async () => {
 };
 
 const hydratePublicReviewsFromPage = async () => {
-    const params = new URLSearchParams(window.location.search);
-    let sellerEmail = normalizeEmail(params.get("seller"));
-    const listingId = params.get("listing") || params.get("id");
-    if (!sellerEmail && listingId) {
-        const listings = parse("rocarvioLocalListings", []);
-        const listing = listings.find((item) => String(item.id) === String(listingId));
-        sellerEmail = normalizeEmail(listing?.ownerEmail || listing?.email);
-    }
+    const { sellerEmail } = sellerContextFromPage();
     if (!sellerEmail) return;
 
     const snapshot = await getDocs(query(
@@ -452,35 +468,19 @@ const hydratePublicReviewsFromPage = async () => {
 };
 
 const hydratePublicProfileFromPage = async () => {
-    const params = new URLSearchParams(window.location.search);
-    let sellerEmail = normalizeEmail(params.get("seller"));
-    const listingId = params.get("listing") || params.get("id");
-    if (!sellerEmail && listingId) {
-        const listing = parse("rocarvioLocalListings", [])
-            .find((item) => String(item.id) === String(listingId));
-        sellerEmail = normalizeEmail(listing?.ownerEmail || listing?.email);
-    }
-    if (!sellerEmail) return;
+    const { sellerUid } = sellerContextFromPage();
+    if (!sellerUid) return;
 
-    const snapshot = await getDocs(query(
-        collection(firebaseDb, "users"),
-        where("email", "==", sellerEmail),
-        limit(1)
-    ));
-    if (snapshot.empty) return;
-    const remoteProfile = { ...snapshot.docs[0].data(), uid: snapshot.docs[0].id, localDemo: false };
-    const existingProfiles = parse("rocarvioLocalProfiles", []);
-    const previousProfile = existingProfiles.find((item) => normalizeEmail(item.email) === sellerEmail);
+    const snapshot = await getDoc(doc(firebaseDb, "publicProfiles", sellerUid));
+    if (!snapshot.exists()) return;
+    const remoteProfile = { ...snapshot.data(), uid: snapshot.id, localDemo: false };
+    const existingProfiles = parse("rocarvioPublicProfiles", []);
+    const previousProfile = existingProfiles.find((item) => item.uid === sellerUid);
     const changed = !sameValue(previousProfile, remoteProfile);
-    const profiles = existingProfiles.filter((item) => normalizeEmail(item.email) !== sellerEmail);
+    const profiles = existingProfiles.filter((item) => item.uid !== sellerUid);
     profiles.push(remoteProfile);
     applyingRemote = true;
-    writeLocal("rocarvioLocalProfiles", profiles);
-    if (remoteProfile.profilePhoto) {
-        const photoRecords = parse(PROFILE_PHOTOS_KEY, {});
-        photoRecords[sellerEmail] = remoteProfile.profilePhoto;
-        writeLocal(PROFILE_PHOTOS_KEY, photoRecords);
-    }
+    writeLocal("rocarvioPublicProfiles", profiles);
     applyingRemote = false;
     window.dispatchEvent(new CustomEvent("rocarviofirebasechange", {
         detail: { resource: "publicProfile", changed }

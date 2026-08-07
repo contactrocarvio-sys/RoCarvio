@@ -220,39 +220,51 @@ const loadRequestedListing = async () => {
 
 const loadPublicSeller = async () => {
     const params = new URLSearchParams(window.location.search);
-    let sellerEmail = normalizeEmail(params.get("seller"));
+    const sellerParam = String(params.get("seller") || "").trim();
     const listingId = params.get("listing") || params.get("id");
-    if (!sellerEmail && listingId) {
-        const listing = readCache("rocarvioLocalListings", [])
-            .find((item) => String(item.id) === String(listingId));
-        sellerEmail = normalizeEmail(listing?.ownerEmail);
-    }
-    if (!sellerEmail) return;
+    const listing = listingId
+        ? readCache("rocarvioLocalListings", [])
+            .find((item) => String(item.id) === String(listingId))
+        : null;
+    const sellerUid = String(
+        listing?.ownerUid
+        || (!sellerParam.includes("@") ? sellerParam : "")
+        || (normalizeEmail(sellerParam) === normalizeEmail(firebaseAuth.currentUser?.email)
+            ? firebaseAuth.currentUser?.uid
+            : "")
+    ).trim();
+    const sellerEmail = normalizeEmail(
+        listing?.ownerEmail
+        || listing?.email
+        || (sellerParam.includes("@") ? sellerParam : "")
+    );
+    if (!sellerUid && !sellerEmail) return;
 
-    const [profiles, reviews] = await Promise.all([
-        getQuerySnapshot(query(collection(firebaseDb, "users"), where("email", "==", sellerEmail))),
-        getQuerySnapshot(query(collection(firebaseDb, "reviews"), where("sellerEmail", "==", sellerEmail), limit(60)))
+    const [profileSnapshot, reviews] = await Promise.all([
+        sellerUid
+            ? getQuerySnapshot(doc(firebaseDb, "publicProfiles", sellerUid))
+            : Promise.resolve(null),
+        sellerEmail
+            ? getQuerySnapshot(query(collection(firebaseDb, "reviews"), where("sellerEmail", "==", sellerEmail), limit(60)))
+            : Promise.resolve(null)
     ]);
-    if (!profiles.empty) {
+    if (profileSnapshot?.exists()) {
         const remoteProfile = {
-            ...profiles.docs[0].data(),
-            uid: profiles.docs[0].id,
+            ...profileSnapshot.data(),
+            uid: profileSnapshot.id,
             localDemo: false
         };
-        const cachedProfiles = readCache("rocarvioLocalProfiles", [])
-            .filter((item) => normalizeEmail(item.email) !== sellerEmail);
+        const cachedProfiles = readCache("rocarvioPublicProfiles", [])
+            .filter((item) => item.uid !== sellerUid);
         cachedProfiles.push(remoteProfile);
-        writeCache("rocarvioLocalProfiles", cachedProfiles);
-        if (remoteProfile.profilePhoto) {
-            const photos = readCache("rocarvioProfilePhotos", {});
-            photos[sellerEmail] = remoteProfile.profilePhoto;
-            writeCache("rocarvioProfilePhotos", photos);
-        }
+        writeCache("rocarvioPublicProfiles", cachedProfiles);
     }
-    writeCache(
-        "rocarvioSellerReviews",
-        reviews.docs.map((item) => ({ ...item.data(), id: item.id }))
-    );
+    if (reviews) {
+        writeCache(
+            "rocarvioSellerReviews",
+            reviews.docs.map((item) => ({ ...item.data(), id: item.id }))
+        );
+    }
 };
 
 const startPage = async () => {
