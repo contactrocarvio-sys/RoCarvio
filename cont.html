@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<style>html,body{background:#080808}</style>
+<title>Contul meu - RoCarvio</title>
+<meta content="Administrează profilul, favoritele, mesajele și anunțurile tale RoCarvio." name="description"/>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="assets/css/components/dealer-plan-cards.css?v=5cb3052515f0" rel="stylesheet"/>
+<link href="assets/css/components/dealer-plan-interactions.css?v=d5777a2e0ce3" rel="stylesheet"/>
+<link href="assets/css/components/dealer-leads.css?v=c2cbf5d746b9" rel="stylesheet"/>
+<link href="assets/css/components/dealer-branding.css?v=3dbc4410311b" rel="stylesheet"/>
+<link href="assets/css/components/dealer-verification.css?v=637bbd90f05a" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+<link href="assets/css/pages/dealer-account-pro.css?v=2f146011adf3" rel="stylesheet"/>
+<link href="assets/css/responsive/account-dashboard.css?v=2fc839f44548" rel="stylesheet"/>
+<link href="assets/css/responsive/account-mobile.css?v=d00aa024141e" rel="stylesheet"/>
+<link href="assets/css/pages/account-desktop-pro.css?v=8685327de9d4" rel="stylesheet"/>
+
+</head>
+<body class="account-page auth-pending">
+<header>
+<div class="logo-brand">
+<a class="logo-link" href="index.html">
+<img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/>
+<h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1>
+</a>
+</div>
+<nav>
+<a href="index.html">Acasă</a>
+<a href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a>
+<a href="contact.html">Contact</a>
+</nav>
+<div class="header-buttons">
+<a class="favorites-link" href="masini.html?favorite=1">Favorite <span class="favorites-count">0</span></a>
+<a class="messages-link" href="mesaje.html">Mesaje</a>
+<a class="login-link activ-auth" href="cont.html">Contul meu</a>
+</div>
+</header>
+<main class="account-main">
+<section class="account-heading">
+<div class="account-heading-copy">
+<span>CONTUL TĂU ROCARVIO</span>
+<h1 id="accountGreeting">Salut!</h1>
+<p>De aici îți administrezi activitatea din platformă.</p>
+</div>
+<div class="account-heading-image">
+<img alt="Mașină premium RoCarvio" decoding="async" loading="lazy" src="assets/img/Hero nou.webp?v=9779e05c988d"/>
+</div>
+<div class="account-heading-actions">
+<button class="account-promote-button" id="promoteButton" type="button">Promovează un anunț</button>
+<button class="dealer-publish-button" hidden="" id="dealerPublishButton" type="button">＋ Publică o mașină</button>
+<button id="logoutButton" type="button">Ieși din cont</button>
+</div>
+</section>
+<nav aria-label="Navigare rapidă în panoul de control" class="account-control-nav">
+<a href="#rezumat-cont">Rezumat</a>
+<a href="#anunturile-mele">Anunțuri</a>
+<a class="dealer-control-link" href="#dealerAccountPanel">Panou dealer</a>
+<a class="dealer-control-link" href="#dealerLeadPipeline">Clienți</a>
+<a class="dealer-control-link" href="#dealerBranding">Profil public</a>
+</nav>
+<p class="account-action-feedback" hidden="" id="accountActionFeedback" role="status"></p>
+<section class="account-publish-confirmation" hidden="" id="publishConfirmation">
+<div class="account-confirmation-icon">✓</div>
+<div>
+<span>ANUNȚ PUBLICAT</span>
+<h2 id="confirmationTitle">Anunțul tău a fost publicat</h2>
+<p id="confirmationMessage"></p>
+<small>Poți administra anunțul oricând din secțiunea „Anunțurile mele”.</small>
+</div>
+<button aria-label="Închide confirmarea" id="closePublishConfirmation" type="button">×</button>
+</section>
+<div class="account-layout" id="rezumat-cont">
+<aside class="account-profile">
+<div class="account-avatar">
+<span id="profileInitials"></span>
+<img alt="Fotografia de profil" hidden="" id="profilePhoto"/>
+</div>
+<h2 id="profileName"></h2>
+<p id="profileEmail"></p>
+<span id="profileType"></span>
+<button aria-expanded="false" class="account-mobile-actions-toggle" id="toggleAccountActionsMobile" type="button"><span>Setări și acțiuni</span><b aria-hidden="true">＋</b></button>
+<div class="account-photo-actions">
+<label for="profilePhotoInput" id="profilePhotoLabel">Adaugă o fotografie</label>
+<input accept="image/jpeg,image/png,image/webp" hidden="" id="profilePhotoInput" name="profilePhotoInput" type="file"/>
+<button hidden="" id="editProfilePhoto" type="button">Editează și potrivește</button>
+<button hidden="" id="removeProfilePhoto" type="button">Șterge fotografia</button>
+<button class="dealer-branding-shortcut" hidden="" id="openDealerBranding" type="button">Logo și copertă</button>
+<button class="dealer-public-profile-shortcut" hidden="" id="openDealerPublicProfile" type="button">Vezi profilul public</button>
+<button class="account-settings-button" id="openAccountSettings" type="button">Setările contului</button>
+<button class="account-settings-button" hidden="" id="openAdminPanel" type="button">Panou de administrare</button>
+<small class="account-photo-requirements">Fotografie de profil: minimum 600 × 600 px · JPG, PNG sau WebP · maximum 25 MB.</small>
+</div>
+<p class="account-photo-feedback" hidden="" id="profilePhotoFeedback" role="status"></p>
+</aside>
+<section class="account-dashboard">
+<a href="masini.html?favorite=1">
+<strong>Favoritele mele</strong>
+<span>Vezi mașinile salvate</span>
+<b>Deschide →</b>
+</a>
+<a href="mesaje.html">
+<strong>Mesajele mele</strong>
+<span>Continuă discuțiile cu vânzătorii</span>
+<b>Deschide →</b>
+</a>
+<a href="#anunturile-mele">
+<strong>Anunțurile mele</strong>
+<span>Publică și administrează mașinile</span>
+<b>Administrează →</b>
+</a>
+<a href="masini.html">
+<strong>Caută o mașină</strong>
+<span>Explorează toate anunțurile</span>
+<b>Caută →</b>
+</a>
+</section>
+</div>
+<section class="dealer-upgrade-panel" hidden="" id="upgrade-dealer">
+<div>
+<span>CONT PROFESIONAL ROCARVIO</span>
+<h2>Fă upgrade la cont dealer</h2>
+<p>Contul dealer este pentru parc auto, firmă sau activitate profesională cu stoc de mașini. Nu înlocuiește promovarea individuală pentru o singură mașină personală.</p>
+<strong>Plan selectat: <b id="dealerUpgradePlan">—</b></strong>
+<small>Pachetul este valabil 30 de zile la prețul de lansare afișat. Denumirea profesională și CUI-ul sunt obligatorii. Vezi <a href="termeni.html#abonamente-dealer">condițiile abonamentului</a>.</small>
+<div class="dealer-upgrade-business-fields">
+<label for="dealerUpgradeCompanyName">Denumirea firmei sau a parcului<input id="dealerUpgradeCompanyName" name="dealerUpgradeCompanyName" maxlength="100" placeholder="Ex.: Parc Auto RoCarvio" type="text"/></label>
+<label for="dealerUpgradeCompanyCui">CUI / CIF<input id="dealerUpgradeCompanyCui" name="dealerUpgradeCompanyCui" maxlength="30" placeholder="Ex.: RO12345678" type="text"/></label>
+<label class="dealer-professional-confirmation" for="dealerUpgradeProfessionalConfirmation"><input id="dealerUpgradeProfessionalConfirmation" name="dealerUpgradeProfessionalConfirmation" type="checkbox"/><span>Confirm că reprezint o firmă, un parc auto sau desfășor activitate profesională de comercializare auto.</span></label>
+</div>
+<p class="dealer-upgrade-error" hidden="" id="dealerUpgradeError"></p>
+</div>
+<div class="dealer-upgrade-actions">
+<button id="cancelDealerUpgrade" type="button">Rămân la cont normal</button>
+<button class="primary" id="confirmDealerUpgrade" type="button">Confirmă upgrade-ul</button>
+</div>
+</section>
+<section class="dealer-account-panel" hidden="" id="dealerAccountPanel">
+<div class="dealer-account-heading">
+<div><span>PANOU PROFESIONAL</span><h2>Administrarea activității dealerului</h2><p>Urmărește anunțurile, clienții interesați și promovările disponibile.</p></div>
+<div class="dealer-current-plan"><small>PACHET ACTIV</small><strong id="dealerCurrentPlan">Fără pachet</strong><span id="dealerPlanRenewal">publicare gratuită</span><button id="toggleDealerPlans" type="button">Schimbă pachetul</button></div>
+</div>
+<div class="dealer-usage-grid">
+<div><span>Anunțuri active</span><strong id="dealerListingsUsage">0 active</strong><p>Publicare gratuită</p></div>
+<div><span>Vizualizări anunțuri</span><strong id="dealerViewsUsage">0</strong><p id="dealerProfileViewsUsage">Profil dealer: 0</p></div>
+<div><span>Mesaje de la clienți</span><strong id="dealerLeadsUsage">0</strong><p id="dealerPhoneUsage">Telefon afișat: 0</p></div>
+<div><span>Promovări disponibile</span><strong id="dealerPromotionsUsage">0</strong><i><b id="dealerPromotionsProgress"></b></i></div>
+</div>
+<section class="dealer-promotion-center" id="dealerPromotionCenter">
+<div class="dealer-promotion-copy"><span>VIZIBILITATE PENTRU STOC</span><h3>Promovările planului tău</h3><p>Alegi mașina direct din stoc și folosești o promovare inclusă pentru 30 de zile. Nu cumperi un pachet individual cât timp mai ai promovări disponibile.</p></div>
+<div class="dealer-promotion-actions"><div><strong id="dealerPromotionCenterCount">0 promovări</strong><span id="dealerPromotionCenterHint">disponibile în perioada curentă</span></div><button class="primary" id="dealerChooseListing" type="button">Alege mașina din stoc</button><button id="dealerViewPlans" type="button">Vezi comparația completă</button></div>
+</section>
+<div class="dealer-account-plans" hidden="" id="dealerPlansChooser">
+<div class="dealer-plans-explainer"><span>ROC﻿ARVIO PENTRU PROFESIONIȘTI</span><h3>Trei planuri, cu instrumente care cresc odată cu parcul tău</h3><p><b>Essential</b> pune afacerea online, <b>Performance</b> organizează clienții și vânzările, iar <b>Signature</b> adaugă volum și export operațional. Publicarea anunțurilor rămâne gratuită și nelimitată în toate planurile. <a href="planuri-dealer.html">Vezi comparația completă →</a></p></div>
+<article data-dealer-plan="Start"><span>ROC﻿ARVIO ESSENTIAL</span><h3>Prezență profesională</h3><div class="dealer-plan-price"><small>Preț standard <del>249 lei</del></small><strong>149 lei<em>/ 30 zile</em></strong><b>PREȚ DE LANSARE</b></div><ul><li>Anunțuri gratuite și nelimitate</li><li>5 promovări de câte 30 de zile</li><li>Profil dealer cu logo și fotografie de copertă</li><li>Statistici de bază pentru anunțuri</li></ul><button type="button">Alege Essential</button></article>
+<article class="recommended" data-dealer-plan="Pro"><b>RECOMANDAT</b><span>ROC﻿ARVIO PERFORMANCE</span><h3>Clienți și vânzări organizate</h3><div class="dealer-plan-price"><small>Preț standard <del>499 lei</del></small><strong>299 lei<em>/ 30 zile</em></strong><b>PREȚ DE LANSARE</b></div><ul><li>Tot ce include Essential</li><li>15 promovări de câte 30 de zile</li><li>CRM pentru lead-uri, etape și notițe</li><li>Indicatori pentru profil, telefon și mesaje</li></ul><button type="button">Alege Performance</button></article>
+<article data-dealer-plan="Business"><span>ROC﻿ARVIO SIGNATURE</span><h3>Control pentru stoc extins</h3><div class="dealer-plan-price"><small>Preț standard <del>799 lei</del></small><strong>499 lei<em>/ 30 zile</em></strong><b>PREȚ DE LANSARE</b></div><ul><li>Tot ce include Performance</li><li>30 de promovări de câte 30 de zile</li><li>CRM complet și export CSV al clienților</li><li>Suport cu prioritate maximă</li></ul><button type="button">Alege Signature</button></article>
+<p class="dealer-plan-terms">Promovările nefolosite nu se reportează. <a href="termeni.html#abonamente-dealer">Citește condițiile complete</a>.</p>
+</div>
+<p class="dealer-account-feedback" hidden="" id="dealerAccountFeedback"></p>
+<section class="dealer-leads" id="dealerLeadPipeline">
+<button aria-controls="dealerLeadsMobileBody" aria-expanded="false" class="dealer-leads-mobile-toggle" id="toggleDealerLeadsMobile" type="button"><span><strong>Programări cu clienții</strong><small id="dealerLeadMobileCount">0 clienți organizați</small></span><b id="dealerLeadMobileToggleLabel">Deschide</b></button>
+<div class="dealer-leads-mobile-body" id="dealerLeadsMobileBody">
+<div class="dealer-leads-heading"><div><span>CRM DEALER · PERFORMANCE &amp; SIGNATURE</span><h3>Clienți potențiali</h3><p>Oameni care au întrebat despre o mașină sau au cerut să fie contactați, dar nu au cumpărat încă.</p></div><div class="dealer-leads-summary"><b id="dealerLeadTotal">0 clienți</b><b id="dealerLeadWon">0 vândute</b><button id="syncDealerMessages" type="button">Preia mesajele</button><button hidden="" id="exportDealerLeads" type="button">Exportă CSV</button></div></div>
+<div class="dealer-leads-lock" id="dealerLeadsLock"><strong>Disponibil în Performance și Signature</strong><span>Treci la un plan superior pentru etape de vânzare, notițe și urmărirea clienților.</span><button id="openDealerPlansFromLeads" type="button">Vezi planurile</button></div>
+<div hidden="" id="dealerLeadsContent">
+<section aria-label="Cum se adaugă și se programează clienții potențiali" class="dealer-leads-guide"><article><b>1</b><div><strong>Automat din mesajele RoCarvio</strong><p>Când cineva scrie dintr-un anunț, clientul și mașina de interes sunt adăugate automat în etapa „Nou”. Butonul „Preia mesajele” verifică imediat solicitările noi.</p></div></article><article><b>2</b><div><strong>Manual din telefon, WhatsApp sau parc</strong><p>Completează formularul „Adaugă manual un client” de mai jos și apasă „+ Adaugă clientul”. Acesta va apărea imediat în coloana „Nou”.</p></div></article><article><b>3</b><div><strong>Programează următorul contact</strong><p>Introdu data în format „ZZ.LL.AAAA” pentru ziua în care vrei să suni, să scrii sau să stabilești o vizionare, apoi salvează cardul clientului.</p></div></article></section>
+<section aria-label="Explicație CRM și CSV" class="dealer-leads-dictionary"><article><strong>CRM</strong><p>Agenda digitală a dealerului: păstrează clienții interesați, mașina dorită, conversațiile, etapele și notițele într-un singur loc.</p></article><article><strong>CSV</strong><p>Un fișier tip tabel cu lista clienților, care poate fi descărcat și deschis în Excel sau Google Sheets. Exportul este disponibil în Signature.</p></article></section>
+<form class="dealer-lead-form" id="dealerLeadForm"><div class="dealer-lead-form-heading"><div><strong>Adaugă manual un client</strong><span>Folosește formularul pentru solicitările primite prin telefon, WhatsApp, rețele sociale, recomandare sau direct în parc.</span></div></div><div class="dealer-lead-form-grid"><label for="leadname"><span>Numele clientului *</span><input id="leadname" maxlength="80" name="leadName" placeholder="Ex.: Andrei Popescu" required=""/></label><label for="leadcontact"><span>Telefon sau email</span><input id="leadcontact" maxlength="120" name="leadContact" placeholder="Ex.: 0722 000 000"/></label><label for="dealerLeadVehicle"><span>Mașina de interes</span><select id="dealerLeadVehicle" name="leadVehicle"><option value="Interes general">Interes general</option></select></label><label for="leadsource"><span>Sursa solicitării</span><select id="leadsource" name="leadSource"><option>Telefon</option><option>WhatsApp</option><option>Vizită în parc</option><option>Facebook / Instagram</option><option>Recomandare</option><option>Altă sursă</option></select></label><label for="leadfollowup"><span>Data următorului contact</span><input id="leadfollowup" autocomplete="off" data-ro-date="" inputmode="numeric" maxlength="10" name="leadFollowUp" pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}" placeholder="ZZ.LL.AAAA" title="Introdu data în format ZZ.LL.AAAA" type="text"/><small>Ziua în care vrei să suni, să scrii sau să programezi vizionarea.</small></label><label class="wide" for="leadnotes"><span>Detalii și notițe</span><textarea id="leadnotes" maxlength="500" name="leadNotes" placeholder="Ex.: Dorește finanțare. Sună clientul pentru confirmarea vizionării."></textarea></label><button type="submit">+ Adaugă clientul</button></div><p class="dealer-lead-feedback" hidden="" id="dealerLeadFeedback" role="status"></p></form>
+<div class="dealer-leads-toolbar"><label for="dealerLeadSearch"><span>Caută în clienți</span><input id="dealerLeadSearch" name="dealerLeadSearch" placeholder="Nume, contact sau mașină" type="search"/></label><p>Datele sunt vizibile numai în contul dealerului. Folosește-le doar pentru solicitarea auto primită.</p></div>
+<div class="dealer-leads-board" id="dealerLeadsBoard"></div>
+</div>
+</div>
+</section>
+<section class="dealer-branding" hidden="" id="dealerBranding">
+<div class="dealer-branding-heading"><div><span>IDENTITATE VIZUALĂ</span><h3>Logo-ul și coperta parcului</h3><p>Alegi imaginea, o încadrezi înainte de salvare și vezi mai jos cum va arăta profilul pentru vizitatori.</p></div><a href="profil-vanzator.html" id="dealerBrandingProfileLink">Deschide profilul public →</a></div>
+<section aria-label="Previzualizarea profilului public al dealerului" class="dealer-profile-preview">
+<div class="dealer-profile-preview-cover" id="dealerProfilePreviewCover"><span id="dealerProfilePreviewCoverEmpty">Coperta parcului va apărea aici</span></div>
+<div class="dealer-profile-preview-card"><div class="dealer-profile-preview-logo"><img alt="Previzualizarea logo-ului parcului" hidden="" id="dealerProfilePreviewLogo"/><span id="dealerProfilePreviewInitials">RC</span></div><div><span>PREVIZUALIZARE PROFIL PUBLIC</span><h4><span id="dealerProfilePreviewName">Parcul tău auto</span><i aria-label="Dealer verificat" class="rocarvio-verified-icon" hidden="" id="dealerProfilePreviewVerified" role="img"></i></h4><p id="dealerProfilePreviewMeta">Dealer auto</p><b id="dealerProfilePreviewPlan">Plan · RoCarvio Essential</b></div></div>
+<p class="dealer-profile-preview-note" id="dealerProfilePreviewVerificationNote">Bifa apare lângă numele companiei după verificarea contului de către administrator.</p>
+</section>
+<div class="dealer-branding-grid">
+<article class="dealer-branding-card"><strong>Logo / emblemă parc</strong><small>Dimensiune recomandată: minimum 600 × 600 px, format pătrat. JPG, PNG sau WebP, maximum 25 MB. Salvarea finală este 640 × 640 px.</small><div class="dealer-branding-preview logo"><span id="dealerLogoEmpty">Fără logo</span><img alt="Logo-ul parcului" hidden="" id="dealerLogoPreview"/></div><div class="dealer-branding-actions"><label for="dealerLogoInput" id="dealerLogoUploadLabel">Încarcă logo<input accept="image/jpeg,image/png,image/webp" hidden="" id="dealerLogoInput" name="dealerLogoInput" type="file"/></label><button hidden="" id="editDealerLogo" type="button">Editează și potrivește</button><button hidden="" id="removeDealerLogo" type="button">Elimină</button></div></article>
+<article class="dealer-branding-card"><strong>Fotografie de copertă</strong><small>Dimensiune recomandată: 1400 × 490 px; minimum 1200 × 420 px. JPG, PNG sau WebP, maximum 25 MB.</small><div class="dealer-branding-preview cover"><span id="dealerCoverEmpty">Fără fotografie de copertă</span><img alt="Fotografia de copertă a parcului" hidden="" id="dealerCoverPreview"/></div><div class="dealer-branding-actions"><label for="dealerCoverInput" id="dealerCoverUploadLabel">Încarcă o copertă<input accept="image/jpeg,image/png,image/webp" hidden="" id="dealerCoverInput" name="dealerCoverInput" type="file"/></label><button hidden="" id="editDealerCover" type="button">Editează și potrivește</button><button hidden="" id="removeDealerCover" type="button">Elimină</button></div></article>
+</div>
+<p class="dealer-branding-status" hidden="" id="dealerBrandingStatus" role="status"></p>
+</section>
+<section class="dealer-company-settings">
+<div class="dealer-company-heading"><div><span>PROFILUL COMPANIEI</span><h3>Date publice pentru clienți</h3><p>Completează informațiile care vor identifica parcul sau reprezentanța.</p></div><button id="toggleDealerCompany" type="button">Editează profilul</button></div>
+<form hidden="" id="dealerCompanyForm">
+<label for="dealerCompanyName">Denumirea companiei<input id="dealerCompanyName" name="dealerCompanyName" maxlength="100" required="" type="text"/></label>
+<label for="dealerCompanyCui">CUI / CIF<input id="dealerCompanyCui" name="dealerCompanyCui" maxlength="30" placeholder="Ex.: RO12345678" required="" type="text"/></label>
+<label for="dealerCompanyPhone">Telefon comercial<input id="dealerCompanyPhone" name="dealerCompanyPhone" maxlength="30" type="tel"/></label>
+<label for="dealerCompanyWebsite">Website<input id="dealerCompanyWebsite" name="dealerCompanyWebsite" maxlength="150" placeholder="https://" type="url"/></label>
+<label class="wide" for="dealerCompanyAddress">Adresă<input id="dealerCompanyAddress" name="dealerCompanyAddress" maxlength="180" type="text"/></label>
+<label class="wide" for="dealerCompanyDescription">Descriere<textarea id="dealerCompanyDescription" name="dealerCompanyDescription" maxlength="600" rows="4"></textarea></label>
+<label class="wide dealer-professional-confirmation" for="dealerCompanyProfessionalConfirmation"><input id="dealerCompanyProfessionalConfirmation" name="dealerCompanyProfessionalConfirmation" required="" type="checkbox"/><span>Confirm că acest profil reprezintă o activitate profesională de comercializare auto.</span></label>
+<button type="submit">Salvează profilul companiei</button>
+<p class="dealer-account-feedback" hidden="" id="dealerCompanyFeedback"></p>
+</form>
+<button class="dealer-downgrade-link" id="downgradeDealerAccount" type="button">Revino la cont normal</button>
+</section>
+</section>
+<section class="account-notifications" id="notificari">
+<div class="account-listings-heading">
+<div><span>ACTIVITATE NOUĂ</span><h2>Notificările tale</h2></div>
+<button id="markNotificationsRead" type="button">Marchează ca citite</button>
+</div>
+<div class="account-notifications-list" id="accountNotificationsList"></div>
+<p class="account-alert-empty" id="accountNotificationsEmpty">Nu ai notificări noi.</p>
+</section>
+<section class="account-alerts-section">
+<div class="account-listings-heading">
+<div><span>ALERTELE TALE</span><h2>Căutări și prețuri urmărite</h2></div>
+<a href="masini.html">Caută mașini</a>
+</div>
+<div class="account-alerts-layout">
+<div class="account-alert-box">
+<div class="account-alert-title"><span>☆</span><div><h3>Filtre de căutare salvate</h3><p>Filtrele salvate manual din pagina Mașini; favoritele nu sunt incluse aici.</p></div></div>
+<div class="saved-searches-list" id="savedSearchesList"></div>
+<p class="account-alert-empty" id="savedSearchesEmpty">Nu ai salvat încă niciun filtru de căutare.</p>
+</div>
+<div class="account-alert-box">
+<div class="account-alert-title"><span>↓</span><div><h3>Favorite și alerte de preț</h3><p>Mașinile adăugate la favorite apar automat aici pentru urmărirea prețului.</p></div></div>
+<div class="price-alerts-list" id="priceAlertsList"></div>
+<p class="account-alert-empty" id="priceAlertsEmpty">Nu ai nicio mașină favorită pentru care să urmărim prețul.</p>
+</div>
+</div>
+</section>
+<section class="normal-promotion-section dealer-personal-section" id="promovare-anunt">
+<div class="normal-promotion-heading">
+<div>
+<span>VIZIBILITATE PENTRU UN SINGUR ANUNȚ</span>
+<h2>Promovează mașina pe care vrei să o vinzi mai repede</h2>
+<p>Alegi un singur anunț și o perioadă fixă. Nu este abonament și nu se reînnoiește automat.</p>
+</div>
+<a href="termeni.html#costuri">Vezi condițiile promovării</a>
+</div>
+<div class="normal-promotion-grid">
+<article data-individual-promotion="7">
+<span>7 ZILE</span>
+<h3>Boost</h3>
+<div class="normal-promotion-price"><small>Preț standard 39 lei</small><strong>24 lei</strong><b>PREȚ DE LANSARE</b></div>
+<p>Pentru un plus rapid de vizibilitate.</p>
+<ul>
+<li>Prioritate față de anunțurile standard timp de 7 zile</li>
+<li>Eticheta „Promovat” afișată pe card</li>
+<li>Eligibil pentru recomandările de pe pagina Acasă</li>
+</ul>
+<button data-select-promotion-plan="7" type="button">Alege promovarea de 7 zile</button>
+</article>
+<article class="recommended" data-individual-promotion="15">
+<b class="normal-promotion-recommended">RECOMANDAT</b>
+<span>15 ZILE</span>
+<h3>Plus</h3>
+<div class="normal-promotion-price"><small>Preț standard 69 lei</small><strong>39 lei</strong><b>PREȚ DE LANSARE</b></div>
+<p>Echilibrul potrivit între durată și preț.</p>
+<ul>
+<li>Prioritate față de anunțurile standard timp de 15 zile</li>
+<li>Eticheta „Promovat” afișată pe card</li>
+<li>Cost mai mic pe zi decât pachetul Boost</li>
+</ul>
+<button data-select-promotion-plan="15" type="button">Alege promovarea de 15 zile</button>
+</article>
+<article data-individual-promotion="30">
+<span>30 ZILE</span>
+<h3>Max</h3>
+<div class="normal-promotion-price"><small>Preț standard 109 lei</small><strong>59 lei</strong><b>PREȚ DE LANSARE</b></div>
+<p>Vizibilitate constantă pentru întreaga lună.</p>
+<ul>
+<li>Prioritate față de anunțurile standard timp de 30 de zile</li>
+<li>Eticheta „Promovat” afișată pe card</li>
+<li>Cel mai bun cost pe zi dintre cele trei opțiuni</li>
+</ul>
+<button data-select-promotion-plan="30" type="button">Alege promovarea de 30 de zile</button>
+</article>
+</div>
+<div class="normal-promotion-facts">
+<strong>Ce cumperi exact?</strong>
+<span>Promovarea unui singur anunț pentru perioada aleasă.</span>
+<span>Perioada începe numai după confirmarea plății.</span>
+<span>Promovarea crește vizibilitatea, dar nu garantează vizualizări, mesaje sau vânzarea mașinii.</span>
+</div>
+</section>
+<section class="account-listings" id="anunturile-mele">
+<div class="account-listings-heading">
+<div><span id="accountListingsKicker">GARAJUL TĂU</span><h2 id="accountListingsTitle">Anunțurile mele</h2></div>
+<a href="adauga.html" id="accountListingsPublish">＋ Publică un anunț</a>
+</div>
+<div aria-label="Filtrează anunțurile proprii" class="account-listings-tabs" role="tablist">
+<button aria-controls="accountListings" aria-selected="true" class="active" data-listings-view="active" id="accountListingsActiveTab" role="tab" type="button">Anunțurile mele <span id="accountListingsMainCount">0</span></button>
+<button aria-controls="accountListings" aria-selected="false" data-listings-view="archived" id="accountListingsArchivedTab" role="tab" type="button">Anunțuri arhivate <span id="accountListingsArchivedCount">0</span></button>
+</div>
+<div aria-live="polite" class="account-listings-grid" id="accountListings" role="tabpanel"></div>
+<p class="account-listings-empty" id="accountListingsEmpty">Nu ai publicat încă niciun anunț.</p>
+</section>
+<section class="account-site-feedback">
+<div class="account-listings-heading">
+<div><span>PĂREREA TA CONTEAZĂ</span><h2>Ajută-ne să îmbunătățim RoCarvio</h2></div>
+</div>
+<p>Spune-ne ce problemă ai întâmpinat sau ce funcție ai dori să adăugăm.</p>
+<form id="siteFeedbackForm">
+<label for="siteFeedbackType">Tipul mesajului
+<select id="siteFeedbackType" name="siteFeedbackType" required="">
+<option value="problemă">Am întâmpinat o problemă</option>
+<option value="recomandare">Am o recomandare</option>
+<option value="apreciere">Vreau să las o apreciere</option>
+</select>
+</label>
+<label for="siteFeedbackMessage">Mesajul tău
+<textarea id="siteFeedbackMessage" name="siteFeedbackMessage" maxlength="1500" minlength="5" placeholder="Descrie cât mai clar experiența ta..." required="" rows="5"></textarea>
+</label>
+<button type="submit">Trimite feedbackul</button>
+<p class="account-setting-feedback" hidden="" id="siteFeedbackStatus" role="status"></p>
+</form>
+</section>
+</main>
+<footer>
+<div class="footer-grid">
+<div><h2><span style="color:#d4af37;">Ro</span>Carvio</h2><p>Marketplace auto premium din România.</p></div>
+<div><h3>Navigare</h3><a href="index.html">Acasă</a><a href="masini.html">Mașini</a><a href="despre noi.html">Despre noi</a><a href="contact.html">Contact</a></div>
+<div><h3>Legal</h3><a href="termeni.html">Termeni și condiții</a><a href="confidentialitate.html">Politica de confidențialitate</a><a href="cookie.html">Politica Cookie</a></div>
+<div><h3>Contact</h3><a class="footer-contact-row" href="tel:+40753465511"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M6.6 2.8 9.4 2a1.4 1.4 0 0 1 1.7.8l1.3 3.1a1.4 1.4 0 0 1-.3 1.5l-1.6 1.7a14.7 14.7 0 0 0 4.4 4.4l1.7-1.6a1.4 1.4 0 0 1 1.5-.3l3.1 1.3a1.4 1.4 0 0 1 .8 1.7l-.8 2.8a3 3 0 0 1-2.9 2.2C10.1 19.6 4.4 13.9 4.4 6a3 3 0 0 1 2.2-3.2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>0753 465 511</span></a><a class="footer-contact-row" href="mailto:contact.rocarvio@gmail.com"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><path d="m4.2 7.2 7.8 6.1 7.8-6.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>contact.rocarvio@gmail.com</span></a><div class="footer-contact-row footer-contact-location"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M12 21s6-5.6 6-12a6 6 0 1 0-12 0c0 6.4 6 12 6 12Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="9" fill="none" r="2" stroke="currentColor" stroke-width="1.8"></circle></svg><span>București, România</span></div></div>
+</div>
+<div class="copyright">© 2026 RoCarvio. Toate drepturile rezervate.</div>
+</footer>
+<div class="dealer-branding-editor" hidden="" id="dealerBrandingEditor">
+<section aria-labelledby="dealerBrandingEditorTitle" aria-modal="true" class="dealer-branding-editor-card" role="dialog">
+<button aria-label="Închide editorul de imagine" class="dealer-branding-editor-close" id="closeDealerBrandingEditor" type="button">×</button>
+<div class="dealer-branding-editor-scroll">
+<span>ÎNCADRARE IMAGINE</span>
+<h2 id="dealerBrandingEditorTitle">Ajustează imaginea</h2>
+<p id="dealerBrandingEditorHelp">Mărește și mută imaginea până când elementele importante sunt vizibile.</p>
+<p class="image-editor-details" id="dealerBrandingImageDetails"></p>
+<div class="dealer-branding-canvas-shell" id="dealerBrandingCanvasShell"><canvas aria-label="Previzualizarea încadrării" height="640" id="dealerBrandingCanvas" width="640"></canvas><span class="image-editor-gesture-hint">Trage cu un deget · zoom cu două degete</span></div>
+<div aria-label="Comenzi rapide pentru imagine" class="image-editor-quick-tools"><button aria-label="Micșorează imaginea" id="dealerBrandingZoomOut" type="button">−</button><button id="dealerBrandingReset" type="button">Centrează</button><button aria-label="Mărește imaginea" id="dealerBrandingZoomIn" type="button">＋</button></div>
+<div class="dealer-branding-editor-controls">
+<label for="dealerBrandingZoom"><span>Mărire</span><input id="dealerBrandingZoom" name="dealerBrandingZoom" max="4" min="1" step="0.01" type="range" value="1"/><output id="dealerBrandingZoomValue">100%</output></label>
+<label for="dealerBrandingPositionX"><span>Poziție orizontală</span><input id="dealerBrandingPositionX" name="dealerBrandingPositionX" max="100" min="0" step="1" type="range" value="50"/><output id="dealerBrandingPositionXValue">Centru</output></label>
+<label for="dealerBrandingPositionY"><span>Poziție verticală</span><input id="dealerBrandingPositionY" name="dealerBrandingPositionY" max="100" min="0" step="1" type="range" value="50"/><output id="dealerBrandingPositionYValue">Centru</output></label>
+</div>
+<p class="dealer-branding-editor-feedback" hidden="" id="dealerBrandingEditorFeedback" role="status"></p>
+</div>
+<div class="dealer-branding-editor-actions"><button id="cancelDealerBrandingEditor" type="button">Renunță</button><button class="primary" id="saveDealerBrandingEditor" type="button">Salvează încadrarea</button></div>
+</section>
+</div>
+<div class="profile-editor" hidden="" id="profileEditor">
+<section aria-labelledby="profileEditorTitle" aria-modal="true" class="profile-editor-card" role="dialog">
+<button aria-label="Închide" class="profile-editor-close" id="closeProfileEditor" type="button">×</button>
+<div class="profile-editor-scroll">
+<span>FOTOGRAFIE DE PROFIL</span>
+<h2 id="profileEditorTitle">Ajustează fotografia</h2>
+<p>Trage fotografia direct cu un deget. Apropie sau depărtează două degete pentru zoom.</p>
+<p class="image-editor-details" id="profileImageDetails"></p>
+<div class="profile-editor-preview">
+<canvas aria-label="Previzualizarea fotografiei" height="640" id="profileEditorCanvas" width="640"></canvas>
+<img alt="Sursa fotografiei" hidden="" id="profileEditorImage"/>
+<span class="image-editor-gesture-hint">Trage · zoom cu două degete</span>
+</div>
+<div aria-label="Comenzi rapide pentru fotografia de profil" class="image-editor-quick-tools"><button aria-label="Micșorează fotografia" id="profileZoomOut" type="button">−</button><button id="profileReset" type="button">Centrează</button><button aria-label="Mărește fotografia" id="profileZoomIn" type="button">＋</button></div>
+<div class="profile-editor-controls">
+<label for="profileZoom"><span>Mărire</span><input id="profileZoom" name="profileZoom" max="4" min="1" step="0.05" type="range" value="1"/><output id="profileZoomValue">100%</output></label>
+<label for="profilePositionX"><span>Stânga — Dreapta</span><input id="profilePositionX" name="profilePositionX" max="100" min="-100" step="1" type="range" value="0"/><output id="profilePositionXValue">Centru</output></label>
+<label for="profilePositionY"><span>Sus — Jos</span><input id="profilePositionY" name="profilePositionY" max="100" min="-100" step="1" type="range" value="0"/><output id="profilePositionYValue">Centru</output></label>
+</div>
+</div>
+<div class="profile-editor-actions">
+<button id="cancelProfileEditor" type="button">Renunță</button>
+<button class="primary" id="saveProfileEditor" type="button">Salvează încadrarea</button>
+</div>
+</section>
+</div>
+<div class="listing-survey-modal" hidden="" id="listingSurveyModal">
+<form class="listing-survey-card" id="listingSurveyForm">
+<button aria-label="Închide" class="listing-survey-close" id="closeListingSurvey" type="button">×</button>
+<span>AJUTĂ-NE SĂ ÎMBUNĂTĂȚIM ROCARVIO</span>
+<h2 id="listingSurveyTitle">Ce s-a întâmplat cu mașina?</h2>
+<p>Răspunsul ne ajută să măsurăm rezultatele platformei.</p>
+<label id="listingReasonField" for="listingExitReason">Motiv *
+                <select id="listingExitReason" name="listingExitReason" required="">
+<option value="">Alege motivul</option>
+<option value="sold_rocarvio">Am vândut mașina prin RoCarvio</option>
+<option value="sold_elsewhere">Am vândut mașina în altă parte</option>
+<option value="not_selling">Nu mai doresc să o vând</option>
+<option value="duplicate">Anunț publicat din greșeală / duplicat</option>
+<option value="other">Alt motiv</option>
+</select>
+</label>
+<label hidden="" id="listingBuyerField" for="listingBuyerEmail">Cumpărătorul din conversații (opțional)
+                <select id="listingBuyerEmail" name="listingBuyerEmail">
+<option value="">Alege cumpărătorul</option>
+</select>
+<small>Dacă îl selectezi, cumpărătorul va putea lăsa o recenzie verificată. Poți confirma vânzarea și fără această alegere.</small>
+</label>
+<label id="listingExperienceField" for="listingExperienceRating">Cum evaluezi experiența?
+                <select id="listingExperienceRating" name="listingExperienceRating">
+<option value="">Nu doresc să evaluez</option>
+<option value="5">5 — Excelentă</option>
+<option value="4">4 — Bună</option>
+<option value="3">3 — Acceptabilă</option>
+<option value="2">2 — Slabă</option>
+<option value="1">1 — Foarte slabă</option>
+</select>
+</label>
+<label id="listingCommentField" for="listingSurveyComment">Ce putem îmbunătăți?
+                <textarea id="listingSurveyComment" name="listingSurveyComment" maxlength="500" placeholder="Opțional" rows="4"></textarea>
+</label>
+<p class="listing-survey-feedback" hidden="" id="listingSurveyFeedback" role="alert"></p>
+<div class="listing-survey-actions">
+<button id="cancelListingSurvey" type="button">Renunță</button>
+<button class="primary" id="confirmListingAction" type="submit">Confirmă</button>
+</div>
+</form>
+</div>
+<div class="promotion-modal" hidden="" id="promotionModal">
+<form class="promotion-card" id="promotionForm">
+<button aria-label="Închide" class="promotion-close" id="closePromotionModal" type="button">×</button>
+<span>PROMOVEAZĂ ANUNȚUL</span>
+<h2>Alege pachetul potrivit</h2>
+<p id="promotionListingName">Promovezi un singur anunț. Alege perioada dorită.</p>
+<div class="promotion-plans">
+<label for="promotionplan">
+<input id="promotionplan" name="promotionPlan" required="" type="radio" value="7"/>
+<strong>Boost · 7 zile</strong><b><del>39 lei</del> 24 lei</b>
+<small>Preț de lansare · economisești 15 lei</small>
+<ul><li>Prioritate în listă timp de 7 zile</li><li>Etichetă „Promovat” pe card</li><li>Eligibil pentru recomandările de pe Acasă</li></ul>
+</label>
+<label class="recommended" for="promotionplan-1">
+<span>RECOMANDAT</span>
+<input id="promotionplan-1" checked="" name="promotionPlan" required="" type="radio" value="15"/>
+<strong>Plus · 15 zile</strong><b><del>69 lei</del> 39 lei</b>
+<small>Preț de lansare · economisești 30 lei</small>
+<ul><li>Prioritate în listă timp de 15 zile</li><li>Etichetă „Promovat” pe card</li><li>Cost mai mic pe zi decât Boost</li></ul>
+</label>
+<label for="promotionplan-2">
+<input id="promotionplan-2" name="promotionPlan" required="" type="radio" value="30"/>
+<strong>Max · 30 zile</strong><b><del>109 lei</del> 59 lei</b>
+<small>Preț de lansare · economisești 50 lei</small>
+<ul><li>Prioritate în listă timp de 30 de zile</li><li>Etichetă „Promovat” pe card</li><li>Cel mai bun cost pe zi</li></ul>
+</label>
+</div>
+<div class="promotion-purchase-summary">
+<strong>O singură plată pentru un singur anunț</strong>
+<p>Perioada începe după confirmarea plății. Pachetul nu se reînnoiește automat și nu garantează vânzarea.</p>
+</div>
+<p class="promotion-payment-status">Plata online este în curs de conectare. Momentan poți salva alegerea, fără să fie încasată vreo sumă și fără activarea promovării.</p>
+<label class="promotion-terms-consent" for="promotionTermsConsent">
+<input id="promotionTermsConsent" name="promotionTermsConsent" required="" type="checkbox"/>
+<span>Am citit <a href="termeni.html#costuri" target="_blank">Termenii și condițiile promovării</a> și solicit începerea serviciului imediat după confirmarea plății.</span>
+</label>
+<p class="promotion-validity-note">Prețul final și eventualele taxe aplicabile vor fi afișate înainte de plată. Pachetul nu se activează fără confirmarea plății.</p>
+<div class="promotion-actions">
+<button id="cancelPromotionModal" type="button">Renunță</button>
+<button class="primary" type="submit">Salvează alegerea pentru plată</button>
+</div>
+</form>
+</div>
+<div class="account-settings-modal" hidden="" id="accountSettingsModal">
+<section aria-labelledby="accountSettingsTitle" aria-modal="true" class="account-settings-card" role="dialog">
+<button aria-label="Închide" class="account-settings-close" id="closeAccountSettings" type="button">×</button>
+<span>CONTUL TĂU ROCARVIO</span>
+<h2 id="accountSettingsTitle">Setările contului</h2>
+<p>Administrează informațiile, securitatea și preferințele contului tău.</p>
+<div class="account-settings-grid">
+<form class="account-setting-section" id="accountProfileForm">
+<div class="account-setting-heading"><b>01</b><div><h3>Informații personale</h3><p>Emailul contului: <span id="settingsAccountEmail"></span></p></div></div>
+<div class="account-setting-fields two">
+<label for="settingsFirstName">Prenume<input id="settingsFirstName" name="settingsFirstName" maxlength="50" required="" type="text"/></label>
+<label for="settingsLastName">Nume<input id="settingsLastName" name="settingsLastName" maxlength="50" required="" type="text"/></label>
+</div>
+<label for="settingsAccountType">Tipul contului — stabilit la înregistrare
+                        <select disabled="" id="settingsAccountType" name="settingsAccountType" required="">
+<option value="normal">Cont normal</option>
+<option value="dealer">Dealer auto</option>
+</select>
+</label>
+<button class="primary" type="submit">Salvează profilul</button>
+<p class="account-setting-feedback" hidden="" id="accountProfileFeedback"></p>
+</form>
+<form class="account-setting-section" id="accountPasswordForm">
+<div class="account-setting-heading"><b>02</b><div><h3>Schimbă parola</h3><p>Folosește minimum 8 caractere, o literă mare și o cifră.</p></div></div>
+<label for="settingsCurrentPassword">Parola actuală<input autocomplete="current-password" id="settingsCurrentPassword" name="settingsCurrentPassword" required="" type="password"/></label>
+<div class="account-setting-fields two">
+<label for="settingsNewPassword">Parola nouă<input autocomplete="new-password" id="settingsNewPassword" name="settingsNewPassword" minlength="8" required="" type="password"/></label>
+<label for="settingsConfirmPassword">Confirmă parola<input autocomplete="new-password" id="settingsConfirmPassword" name="settingsConfirmPassword" minlength="8" required="" type="password"/></label>
+</div>
+<button class="primary" type="submit">Actualizează parola</button>
+<p class="account-setting-feedback" hidden="" id="accountPasswordFeedback"></p>
+</form>
+<form class="account-setting-section" id="accountPreferencesForm">
+<div class="account-setting-heading"><b>03</b><div><h3>Notificări și confidențialitate</h3><p>Alege ce comunicări dorești să primești.</p></div></div>
+<label class="account-setting-check" for="settingsMessageNotifications"><input id="settingsMessageNotifications" name="settingsMessageNotifications" type="checkbox"/><span>Notificări pentru mesaje noi</span></label>
+<label class="account-setting-check" for="settingsListingNotifications"><input id="settingsListingNotifications" name="settingsListingNotifications" type="checkbox"/><span>Alerte despre expirarea și promovarea anunțurilor</span></label>
+<label class="account-setting-check" for="settingsMarketingNotifications"><input id="settingsMarketingNotifications" name="settingsMarketingNotifications" type="checkbox"/><span>Noutăți și recomandări RoCarvio</span></label>
+<label class="account-setting-check" for="settingsPublicProfile"><input id="settingsPublicProfile" name="settingsPublicProfile" type="checkbox"/><span>Profil public vizibil în anunțurile mele</span></label>
+<button class="primary" type="submit">Salvează preferințele</button>
+<p class="account-setting-feedback" hidden="" id="accountPreferencesFeedback"></p>
+</form>
+<section class="account-setting-section">
+<div class="account-setting-heading"><b>04</b><div><h3>Datele contului</h3><p>Descarcă o copie locală a informațiilor tale.</p></div></div>
+<button class="secondary" id="exportAccountData" type="button">Descarcă datele contului</button>
+<p class="account-setting-feedback" hidden="" id="accountExportFeedback"></p>
+</section>
+<section class="account-setting-section account-danger-zone">
+<div class="account-setting-heading"><b>!</b><div><h3>Zonă sensibilă</h3><p>Aceste acțiuni afectează accesul la cont.</p></div></div>
+<button class="secondary" id="deactivateAccount" type="button">Dezactivează temporar contul</button>
+<button class="danger" id="showDeleteAccount" type="button">Șterge definitiv contul</button>
+<form class="account-delete-confirmation" hidden="" id="deleteAccountForm">
+<p>Anunțurile vor fi arhivate, iar mesajele și recenziile vor fi anonimizate.</p>
+<label for="deleteAccountPassword">Parola contului<input id="deleteAccountPassword" name="deleteAccountPassword" required="" type="password"/></label>
+<label for="deleteAccountConfirmation">Scrie <strong>ȘTERGE</strong> pentru confirmare<input autocomplete="off" id="deleteAccountConfirmation" name="deleteAccountConfirmation" required="" type="text"/></label>
+<button class="danger" type="submit">Confirmă ștergerea definitivă</button>
+<p class="account-setting-feedback" hidden="" id="deleteAccountFeedback"></p>
+</form>
+</section>
+</div>
+</section>
+</div>
+<script src="assets/js/services/email-notifications.js?v=7d45c469f1f5"></script>
+<script src="assets/js/services/favorites.js?v=3068fc5bf30a"></script>
+<script src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/services/alerts.js?v=9a1f8576e9ed"></script>
+<script data-load-script="account.js?v=804181681d45" data-require-auth="" src="assets/js/firebase/bootstrap.js?v=7e3e02ac47cd" type="module"></script>
+<script src="assets/js/core/page-refresh.js?v=6d2666725136"></script>
+<script src="assets/js/services/dealer-leads.js?v=abc7b36a40e7" type="module"></script>
+<script src="assets/js/services/dealer-branding.js?v=f434bcb01663" type="module"></script>
+<script src="assets/js/services/dealer-plan-interactions.js?v=68b9cfecf8ae"></script>
+<script src="assets/js/firebase/bridge.js?v=cbe726d68c6b" type="module"></script>
+<script src="assets/js/firebase/data-sync.js?v=434c32834f17" type="module"></script>
+<script src="assets/js/components/chatbot.js?v=2357c5c07795"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+</body>
+</html>

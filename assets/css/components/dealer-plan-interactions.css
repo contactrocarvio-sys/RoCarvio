@@ -1,0 +1,46 @@
+[data-dealer-plan], [data-public-dealer-plan], [data-plan-card] { cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+[data-dealer-plan]:hover, [data-public-dealer-plan]:hover, [data-plan-card]:hover { transform: translateY(-4px); border-color: rgba(212,175,55,.68) !important; box-shadow: 0 18px 46px rgba(0,0,0,.28); }
+[data-dealer-plan]:focus-visible, [data-public-dealer-plan]:focus-visible, [data-plan-card]:focus-visible { outline: 2px solid #d4af37; outline-offset: 4px; }
+[data-plan-card].recommended:hover { transform: translateY(-14px); }
+.dealer-plan-details-button {
+  width: 100%;
+  min-height: 43px !important;
+  margin: 0 0 9px !important;
+  padding: var(--rc-space-4) 13px !important;
+  border: 1px solid #495159 !important;
+  border-radius: 9px !important;
+  background: #20262b !important;
+  color: #edf0f2 !important;
+  font: 700 var(--rc-text-body-sm) Poppins, sans-serif !important;
+  cursor: pointer;
+}
+.dealer-plan-details-button:hover { border-color: #d4af37 !important; color: #f0d36d !important; }
+.dealer-plan-modal { position: fixed; inset: 0; z-index: 5200; display: grid; place-items: center; padding: var(--rc-space-8); background: rgba(0,0,0,.82); backdrop-filter: blur(7px); }
+.dealer-plan-modal[hidden] { display: none; }
+.dealer-plan-modal-card { position: relative; width: min(720px,100%); max-height: min(820px,92vh); overflow: auto; padding: 34px; border: 1px solid rgba(212,175,55,.48); border-radius: 20px; background: linear-gradient(150deg,#171c20,#090b0d 68%); box-shadow: 0 30px 90px rgba(0,0,0,.62); color: #f4f6f7; }
+.dealer-plan-modal-close { position: absolute; top: 15px; right: 15px; width: 37px; height: 37px; border: 1px solid #424a50; border-radius: 50%; background: #20262a; color: #fff; font-size: 22px; cursor: pointer; }
+.dealer-plan-modal-eyebrow { display: block; padding-right: 45px; color: #d4af37; font-size: var(--rc-text-xs); font-weight: 800; letter-spacing: .15em; }
+.dealer-plan-modal-card h2 { margin: var(--rc-space-3) 0 var(--rc-space-2); color: #fff; font-size: clamp(25px,5vw,36px); line-height: var(--rc-leading-tight); }
+.dealer-plan-modal-subtitle { margin: 0; color: #b8c0c5; font-size: var(--rc-text-body); line-height: 1.75; }
+.dealer-plan-modal-price { display: flex; align-items: baseline; gap: 7px; margin: 22px 0; padding: 17px; border: 1px solid #30373c; border-radius: 12px; background: #111519; }
+.dealer-plan-modal-price strong { color: #fff; font-size: 30px; }
+.dealer-plan-modal-price span { color: #949da4; font-size: var(--rc-text-sm); }
+.dealer-plan-modal-section { margin-top: 19px; }
+.dealer-plan-modal-section h3 { margin: 0 0 var(--rc-space-4); color: #fff; font-size: var(--rc-text-md); }
+.dealer-plan-modal-section p { margin: 0; color: #aeb6bc; font-size: var(--rc-text-body-sm); line-height: 1.7; }
+.dealer-plan-modal-glossary { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: var(--rc-space-8); }
+.dealer-plan-modal-glossary article { padding: var(--rc-space-5); border: 1px solid rgba(212,175,55,.3); border-radius: 9px; background: rgba(212,175,55,.06); }
+.dealer-plan-modal-glossary strong { display: block; color: #d4af37; font-size: var(--rc-text-body-sm); letter-spacing: .08em; }
+.dealer-plan-modal-glossary p { margin: var(--rc-space-1) 0 0; color: #b8c0c5; font-size: var(--rc-text-xs); line-height: var(--rc-leading-loose); }
+.dealer-plan-modal-section ul { display: grid; gap: var(--rc-space-3); margin: 0; padding: 0; list-style: none; }
+.dealer-plan-modal-section li { position: relative; padding: var(--rc-space-4) 11px var(--rc-space-4) 34px; border: 1px solid #2b3237; border-radius: 9px; background: #13181c; color: #d0d5d8; font-size: var(--rc-text-sm); line-height: 1.55; }
+.dealer-plan-modal-section li::before { content: "✓"; position: absolute; left: 12px; color: #d4af37; font-weight: 800; }
+.dealer-plan-modal-note { margin-top: var(--rc-space-8); padding: 13px; border: 1px solid rgba(212,175,55,.3); border-radius: 10px; background: rgba(212,175,55,.07); color: #cfc49d; font-size: var(--rc-text-xs); line-height: 1.65; }
+.dealer-plan-modal-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--rc-space-4); margin-top: 23px; }
+.dealer-plan-modal-actions button { min-height: 46px; border-radius: 9px; font: 800 11px Poppins, sans-serif; cursor: pointer; }
+.dealer-plan-modal-dismiss { border: 1px solid #42494f; background: #1b2024; color: #d3d7da; }
+.dealer-plan-modal-select { border: 1px solid #d4af37; background: #d4af37; color: #111; }
+body.dealer-plan-modal-open { overflow: hidden; }
+@media (max-width: 900px) { [data-plan-card].recommended:hover { transform: translateY(-4px); } }
+@media (max-width: 540px) { .dealer-plan-modal-card { padding: 27px 19px var(--rc-space-9); } .dealer-plan-modal-glossary, .dealer-plan-modal-actions { grid-template-columns: 1fr; } }
+

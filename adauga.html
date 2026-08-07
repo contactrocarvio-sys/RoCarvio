@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<style>html,body{background:#080808}</style>
+<title>Publică un anunț - RoCarvio</title>
+<meta content="Publică un anunț auto pe RoCarvio." name="description"/>
+<script>
+try {
+    const normalizeEmail = (value = "") => String(value || "").trim().toLowerCase();
+    const session = JSON.parse(localStorage.getItem("rocarvioLocalSession") || "null");
+    const profiles = JSON.parse(localStorage.getItem("rocarvioLocalProfiles") || "[]");
+    const legacyProfile = JSON.parse(localStorage.getItem("rocarvioLocalProfile") || "null");
+    const sessionEmail = normalizeEmail(session?.email);
+    const hasMatchingProfile = Boolean(sessionEmail && (
+        profiles.some((item) => normalizeEmail(item.email) === sessionEmail)
+        || (legacyProfile && normalizeEmail(legacyProfile.email) === sessionEmail)
+    ));
+    if (!hasMatchingProfile || !sessionEmail) {
+        const next = `${location.pathname.split("/").pop() || "adauga.html"}${location.search}${location.hash}`;
+        location.replace(`login.html?next=${encodeURIComponent(next)}`);
+    }
+} catch {
+    location.replace("login.html?next=adauga.html");
+}
+</script>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="assets/css/components/searchable-number-controls.css?v=31f21578d2a4" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+
+</head>
+<body class="publish-page auth-pending">
+<header>
+<div class="logo-brand">
+<a class="logo-link" href="index.html">
+<img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/>
+<h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1>
+</a>
+</div>
+<nav>
+<a href="index.html">Acasă</a><a href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a><a href="contact.html">Contact</a>
+</nav>
+<div class="header-buttons">
+<a class="favorites-link" href="masini.html?favorite=1">Favorite <span class="favorites-count">0</span></a>
+<a class="messages-link" href="mesaje.html">Mesaje</a>
+<a class="btn-publica" href="adauga.html">Publică gratuit</a>
+<a class="login-link" href="login.html">Login</a>
+</div>
+</header>
+<main class="publish-main">
+<section class="publish-hero">
+<div>
+<span id="publishHeroKicker">ANUNȚUL TĂU AUTO</span>
+<h1 id="publishHeroTitle">Publică simplu. Prezintă mașina profesionist.</h1>
+<p>Completează informațiile corect și adaugă fotografii clare pentru un anunț complet și credibil.</p>
+</div>
+<img alt="Mașină premium RoCarvio" decoding="async" loading="lazy" src="assets/img/Hero nou.webp?v=9779e05c988d"/>
+</section>
+<form class="publish-form" id="publishForm">
+<section class="publish-section">
+<div class="publish-section-title"><b>1</b><div><h2>Datele mașinii</h2><p>Câmpurile marcate sunt obligatorii.</p></div></div>
+<div class="publish-grid">
+<label style="grid-column:1 / -1;" for="marca">Marcă *<select id="marca" name="marca" required=""><option value="">Alege marca</option></select></label>
+<label for="model">Model *<input id="model" name="model" maxlength="60" placeholder="Alege mai întâi marca" required="" type="text"/></label>
+<label for="an">An fabricație *<input id="an" name="an" inputmode="numeric" max="2026" min="1950" placeholder="Scrie anul, ex: 2020" required="" type="number"/></label>
+<label for="kilometraj">Kilometraj *<input id="kilometraj" name="kilometraj" inputmode="numeric" maxlength="11" pattern="[0-9. ]*" placeholder="Ex: 85.000" required="" type="text"/></label>
+<label for="combustibil">Combustibil *<select id="combustibil" name="combustibil" required=""><option value="">Alege</option><option>Benzină</option><option>Motorină</option><option>Hibrid</option><option>Plug-in hybrid</option><option>Electric</option><option>GPL</option></select></label>
+<label for="cutie">Cutie de viteze *<select id="cutie" name="cutie" required=""><option value="">Alege</option><option>Automată</option><option>Manuală</option></select></label>
+<label for="putere">Putere (CP) *<input id="putere" name="putere" max="3000" min="1" placeholder="Ex: 190" required="" type="number"/></label>
+<label for="capacitateMotor">Capacitate motor (cm³)<input id="capacitateMotor" name="capacitateMotor" inputmode="numeric" maxlength="6" pattern="[0-9. ]*" placeholder="Ex: 1.998" type="text"/></label>
+<label for="normaPoluare">Normă de poluare<select id="normaPoluare" name="normaPoluare"><option value="">Alege</option><option>Euro 1</option><option>Euro 2</option><option>Euro 3</option><option>Euro 4</option><option>Euro 5</option><option>Euro 6</option><option>Non-Euro</option><option>Fără emisii (electric)</option></select></label>
+<label for="caroserie">Caroserie<select id="caroserie" name="caroserie"><option value="">Alege</option><option>Sedan</option><option>Break</option><option>SUV</option><option>Coupe</option><option>Sportback</option><option>Cabrio</option><option>Hatchback</option><option>Monovolum</option><option>Pickup</option></select></label>
+<label for="culoare">Culoare<input id="culoare" name="culoare" maxlength="30" placeholder="Ex: Negru metalizat" type="text"/></label>
+<label for="vin">Serie șasiu (VIN)<input id="vin" name="vin" maxlength="17" placeholder="Opțional" type="text"/></label>
+</div>
+</section>
+<section aria-labelledby="publishPhotosTitle" class="publish-section publish-photos-section">
+<div class="publish-inline-photos">
+<div><h2 id="publishPhotosTitle">Fotografiile mașinii</h2><p>Adaugă între 1 și 8 fotografii. Prima va fi fotografia principală. Recomandat: fotografie orizontală 4:3, minimum 1200 × 900 px.</p></div>
+<label class="publish-upload" for="listingPhotos">
+<strong>＋ Adaugă fotografii</strong>
+<span>JPG, PNG sau WEBP · max. 15 MB/fotografie · proporția originală este păstrată</span>
+</label>
+<input accept="image/jpeg,image/png,image/webp" hidden="" id="listingPhotos" name="listingPhotos" multiple="" type="file"/>
+<div class="publish-photo-preview" id="photoPreview"></div>
+<p class="publish-field-feedback" hidden="" id="photoFeedback" role="status"></p>
+</div>
+</section>
+<section class="publish-section">
+<div class="publish-section-title"><b>2</b><div><h2>Dotări și echipamente</h2><p>Bifează dotările existente pe mașina ta.</p></div></div>
+<div class="publish-equipment">
+<fieldset class="publish-brand-equipment" hidden="" id="brandEquipmentGroup">
+<legend id="brandEquipmentTitle">Pachete specifice mărcii</legend>
+<div id="brandEquipmentOptions"></div>
+</fieldset>
+<fieldset>
+<legend>Confort</legend>
+<label for="dotari"><input id="dotari" name="dotari" type="checkbox" value="Climatizare automată"/>Climatizare automată</label>
+<label for="dotari-1"><input id="dotari-1" name="dotari" type="checkbox" value="Scaune încălzite"/>Scaune încălzite</label>
+<label for="dotari-2"><input id="dotari-2" name="dotari" type="checkbox" value="Scaune ventilate"/>Scaune ventilate</label>
+<label for="dotari-3"><input id="dotari-3" name="dotari" type="checkbox" value="Scaune electrice"/>Scaune electrice</label>
+<label for="dotari-4"><input id="dotari-4" name="dotari" type="checkbox" value="Volan încălzit"/>Volan încălzit</label>
+<label for="dotari-5"><input id="dotari-5" name="dotari" type="checkbox" value="Plafon panoramic"/>Plafon panoramic</label>
+<label for="dotari-6"><input id="dotari-6" name="dotari" type="checkbox" value="Pornire fără cheie"/>Pornire fără cheie</label>
+<label for="dotari-7"><input id="dotari-7" name="dotari" type="checkbox" value="Portbagaj electric"/>Portbagaj electric</label>
+</fieldset>
+<fieldset>
+<legend>Multimedia</legend>
+<label for="dotari-8"><input id="dotari-8" name="dotari" type="checkbox" value="Apple CarPlay"/>Apple CarPlay</label>
+<label for="dotari-9"><input id="dotari-9" name="dotari" type="checkbox" value="Android Auto"/>Android Auto</label>
+<label for="dotari-10"><input id="dotari-10" name="dotari" type="checkbox" value="Navigație"/>Navigație</label>
+<label for="dotari-11"><input id="dotari-11" name="dotari" type="checkbox" value="Bluetooth"/>Bluetooth</label>
+<label for="dotari-12"><input id="dotari-12" name="dotari" type="checkbox" value="Sistem audio premium"/>Sistem audio premium</label>
+<label for="dotari-13"><input id="dotari-13" name="dotari" type="checkbox" value="Încărcare wireless"/>Încărcare wireless</label>
+<label for="dotari-14"><input id="dotari-14" name="dotari" type="checkbox" value="Cockpit digital"/>Cockpit digital</label>
+<label for="dotari-15"><input id="dotari-15" name="dotari" type="checkbox" value="Head-up display"/>Head-up display</label>
+</fieldset>
+<fieldset>
+<legend>Siguranță și asistență</legend>
+<label for="dotari-16"><input id="dotari-16" name="dotari" type="checkbox" value="ABS"/>ABS</label>
+<label for="dotari-17"><input id="dotari-17" name="dotari" type="checkbox" value="ESP"/>ESP</label>
+<label for="dotari-18"><input id="dotari-18" name="dotari" type="checkbox" value="Cameră marșarier"/>Cameră marșarier</label>
+<label for="dotari-19"><input id="dotari-19" name="dotari" type="checkbox" value="Camere 360°"/>Camere 360°</label>
+<label for="dotari-20"><input id="dotari-20" name="dotari" type="checkbox" value="Senzori parcare"/>Senzori parcare</label>
+<label for="dotari-21"><input id="dotari-21" name="dotari" type="checkbox" value="Pilot automat adaptiv"/>Pilot automat adaptiv</label>
+<label for="dotari-22"><input id="dotari-22" name="dotari" type="checkbox" value="Asistență bandă"/>Asistență bandă</label>
+<label for="dotari-23"><input id="dotari-23" name="dotari" type="checkbox" value="Monitorizare unghi mort"/>Monitorizare unghi mort</label>
+<label for="dotari-24"><input id="dotari-24" name="dotari" type="checkbox" value="Frânare automată"/>Frânare automată</label>
+<label for="dotari-25"><input id="dotari-25" name="dotari" type="checkbox" value="Recunoaștere indicatoare"/>Recunoaștere indicatoare</label>
+</fieldset>
+<fieldset>
+<legend>Exterior</legend>
+<label for="dotari-26"><input id="dotari-26" name="dotari" type="checkbox" value="Faruri LED"/>Faruri LED</label>
+<label for="dotari-27"><input id="dotari-27" name="dotari" type="checkbox" value="Faruri Matrix LED"/>Faruri Matrix LED</label>
+<label for="dotari-28"><input id="dotari-28" name="dotari" type="checkbox" value="Jante aliaj"/>Jante aliaj</label>
+<label for="dotari-29"><input id="dotari-29" name="dotari" type="checkbox" value="Suspensie adaptivă"/>Suspensie adaptivă</label>
+<label for="dotari-30"><input id="dotari-30" name="dotari" type="checkbox" value="Tracțiune integrală"/>Tracțiune integrală</label>
+<label for="dotari-31"><input id="dotari-31" name="dotari" type="checkbox" value="Cârlig remorcare"/>Cârlig remorcare</label>
+<label for="dotari-32"><input id="dotari-32" name="dotari" type="checkbox" value="Pachet sport"/>Pachet sport</label>
+<label for="dotari-33"><input id="dotari-33" name="dotari" type="checkbox" value="Geamuri fumurii"/>Geamuri fumurii</label>
+</fieldset>
+</div>
+<label class="publish-description publish-other-equipment" for="alteDotari">Alte dotări
+                    <textarea id="alteDotari" name="alteDotari" maxlength="500" placeholder="Scrie aici dotările care nu apar în listă..." rows="3"></textarea>
+</label>
+<div class="publish-tuning">
+<div class="publish-tuning-heading">
+<div><strong>Modificări și tuning</strong><p>Declară separat modificările care nu provin din fabrică.</p></div>
+<label for="hasTuning">Mașina este modificată?
+                            <select id="hasTuning" name="hasTuning">
+<option value="no">Nu, este în configurație standard</option>
+<option value="yes">Da, are modificări</option>
+</select>
+</label>
+</div>
+<div class="publish-tuning-fields" hidden="" id="tuningFields">
+<div class="publish-grid">
+<label for="tuningStage">Nivel modificare *
+                                <select id="tuningStage" name="tuningStage">
+<option value="">Alege nivelul</option>
+<option>Stage 1</option>
+<option>Stage 2</option>
+<option>Stage 3</option>
+<option>Custom / altă configurație</option>
+</select>
+</label>
+<label for="tunedPower">Putere actuală estimată (CP) *
+                                <input id="tunedPower" name="tunedPower" max="5000" min="1" placeholder="Ex: 310" type="number"/>
+</label>
+<label for="tuningShop">Atelier / tuner
+                                <input id="tuningShop" name="tuningShop" maxlength="80" placeholder="Cine a realizat modificările" type="text"/>
+</label>
+<label for="tuningDocuments">Documente disponibile
+                                <select id="tuningDocuments" name="tuningDocuments">
+<option value="">Alege</option>
+<option>Facturi și fișă dyno</option>
+<option>Doar facturi</option>
+<option>Doar fișă dyno</option>
+<option>Nu sunt disponibile</option>
+</select>
+</label>
+<label for="tuningApproved">Modificările sunt omologate?
+                                <select id="tuningApproved" name="tuningApproved">
+<option value="">Alege</option>
+<option>Da</option>
+<option>Nu</option>
+<option>Parțial</option>
+<option>Nu știu</option>
+</select>
+</label>
+</div>
+<label class="publish-description" for="tuningDescription">Descrierea modificărilor *
+                            <textarea id="tuningDescription" name="tuningDescription" maxlength="1000" placeholder="Ex: resoftare ECU, intercooler, evacuare, turbină, frâne..." rows="4"></textarea>
+</label>
+<p class="publish-tuning-note">Informația „Stage” este declarată de vânzător. Facturile, fișa dyno și omologarea trebuie verificate înainte de cumpărare.</p>
+</div>
+</div>
+</section>
+<section class="publish-section">
+<div class="publish-section-title"><b>3</b><div><h2>Preț și locație</h2><p>Poți publica prețul în EUR sau RON.</p></div></div>
+<div class="publish-grid">
+<label for="pretAnunt">Preț *<input id="pretAnunt" name="pretAnunt" inputmode="numeric" maxlength="15" pattern="[0-9. ]*" placeholder="Ex: 25.900" required="" type="text"/></label>
+<label for="monedaAnunt">Monedă *<select id="monedaAnunt" name="monedaAnunt" required=""><option value="EUR">EUR (€)</option><option value="RON">RON (lei)</option></select></label>
+<label for="judetAnunt">Județ *<select id="judetAnunt" name="judetAnunt" required=""><option value="">Alege județul</option><option>Alba</option><option>Arad</option><option>Argeș</option><option>Bacău</option><option>Bihor</option><option>Bistrița-Năsăud</option><option>Botoșani</option><option>Brașov</option><option>Brăila</option><option>București</option><option>Buzău</option><option>Caraș-Severin</option><option>Călărași</option><option>Cluj</option><option>Constanța</option><option>Covasna</option><option>Dâmbovița</option><option>Dolj</option><option>Galați</option><option>Giurgiu</option><option>Gorj</option><option>Harghita</option><option>Hunedoara</option><option>Ialomița</option><option>Iași</option><option>Ilfov</option><option>Maramureș</option><option>Mehedinți</option><option>Mureș</option><option>Neamț</option><option>Olt</option><option>Prahova</option><option>Satu Mare</option><option>Sălaj</option><option>Sibiu</option><option>Suceava</option><option>Teleorman</option><option>Timiș</option><option>Tulcea</option><option>Vaslui</option><option>Vâlcea</option><option>Vrancea</option></select></label>
+<label for="localitate">Localitate *<input id="localitate" name="localitate" maxlength="60" placeholder="Ex: București" required="" type="text"/></label>
+</div>
+</section>
+<section class="publish-section">
+<div class="publish-section-title"><b>4</b><div><h2>Descriere și contact</h2><p>Spune clar ce oferă mașina și ce trebuie să știe cumpărătorul.</p></div></div>
+<label class="publish-description" for="titluAnunt">Titlul anunțului *<input id="titluAnunt" name="titluAnunt" maxlength="80" minlength="5" placeholder="Ex: Audi A5 quattro, istoric complet" required="" type="text"/><small class="publish-character-counter"><span id="titleCount">0</span>/80 caractere <span class="publish-minimum-hint" id="titleMinimumHint">• Minim 5 caractere</span></small></label>
+<label class="publish-description" for="descriereAnunt">Descriere *<textarea class="auto-grow-textarea" id="descriereAnunt" name="descriereAnunt" maxlength="3000" minlength="10" placeholder="Descrie starea, istoricul, dotările și eventualele defecte..." required="" rows="4"></textarea><small class="publish-character-counter"><span id="descriptionCount">0</span>/3000 caractere <span class="publish-minimum-hint" id="descriptionMinimumHint">• Minim 10 caractere</span></small></label>
+<div class="publish-grid">
+<label for="telefonAnunt">Telefon *<input id="telefonAnunt" name="telefonAnunt" maxlength="20" placeholder="07xx xxx xxx" required="" type="tel"/></label>
+<label for="emailAnunt">Email *<input id="emailAnunt" name="emailAnunt" maxlength="120" required="" type="email"/></label>
+</div>
+<label class="publish-consent" for="listingConsent"><input id="listingConsent" name="listingConsent" required="" type="checkbox"/><span>Confirm că informațiile sunt reale, am dreptul să public vehiculul și accept <a href="termeni.html">Termenii și condițiile</a>.</span></label>
+</section>
+<section class="publish-review" hidden="" id="publishReview">
+<div class="publish-review-score" id="reviewScore">0</div>
+<div>
+<span>VERIFICARE AUTOMATĂ A ANUNȚULUI</span>
+<h2 id="reviewTitle">Raportul anunțului</h2>
+<p id="reviewSummary"></p>
+<ul id="reviewChecks"></ul>
+</div>
+</section>
+<div class="publish-submit-area">
+<div><strong>Verifică informațiile înainte de publicare</strong><p>Le vei putea administra din contul tău.</p></div>
+<button id="publishButton" type="submit">Verifică și publică anunțul</button>
+</div>
+<p class="publish-feedback" hidden="" id="publishFeedback" role="status"></p>
+</form>
+</main>
+<footer>
+<div class="footer-grid">
+<div><h2><span style="color:#d4af37;">Ro</span>Carvio</h2><p>Marketplace auto premium din România.</p></div>
+<div><h3>Navigare</h3><a href="index.html">Acasă</a><a href="masini.html">Mașini</a><a href="despre noi.html">Despre noi</a><a href="contact.html">Contact</a></div>
+<div><h3>Legal</h3><a href="termeni.html">Termeni și condiții</a><a href="confidentialitate.html">Politica de confidențialitate</a><a href="cookie.html">Politica Cookie</a></div>
+<div><h3>Contact</h3><a class="footer-contact-row" href="tel:+40753465511"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M6.6 2.8 9.4 2a1.4 1.4 0 0 1 1.7.8l1.3 3.1a1.4 1.4 0 0 1-.3 1.5l-1.6 1.7a14.7 14.7 0 0 0 4.4 4.4l1.7-1.6a1.4 1.4 0 0 1 1.5-.3l3.1 1.3a1.4 1.4 0 0 1 .8 1.7l-.8 2.8a3 3 0 0 1-2.9 2.2C10.1 19.6 4.4 13.9 4.4 6a3 3 0 0 1 2.2-3.2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>0753 465 511</span></a><a class="footer-contact-row" href="mailto:contact.rocarvio@gmail.com"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><path d="m4.2 7.2 7.8 6.1 7.8-6.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>contact.rocarvio@gmail.com</span></a><div class="footer-contact-row footer-contact-location"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M12 21s6-5.6 6-12a6 6 0 1 0-12 0c0 6.4 6 12 6 12Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="9" fill="none" r="2" stroke="currentColor" stroke-width="1.8"></circle></svg><span>București, România</span></div></div>
+</div>
+<div class="copyright">© 2026 RoCarvio. Toate drepturile rezervate.</div>
+</footer>
+<script src="assets/js/services/favorites.js?v=3068fc5bf30a"></script>
+<script src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script src="assets/js/data/car-brands.js?v=779b2fc4939f"></script>
+<script src="assets/js/data/car-models.js?v=6c4bd9ebcbf3"></script>
+<script defer="" src="assets/js/components/mobile-filter-controls.js?v=d9f56ebacfcf"></script>
+<script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/firebase/bridge.js?v=cbe726d68c6b" type="module"></script>
+<script data-load-script="adauga.js?v=efac8013ec63" data-require-auth="" src="assets/js/firebase/bootstrap.js?v=7e3e02ac47cd" type="module"></script>
+<script src="assets/js/firebase/data-sync.js?v=434c32834f17" type="module"></script>
+<script src="assets/js/components/chatbot.js?v=2357c5c07795"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+</body>
+</html>

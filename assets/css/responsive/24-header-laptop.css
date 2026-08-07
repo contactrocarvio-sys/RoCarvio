@@ -1,0 +1,405 @@
+/* =====================================================
+   HOME - HEADER RESPONSIVE PENTRU LAPTOP / FEREASTRĂ MICĂ
+   Nu afectează celelalte pagini.
+===================================================== */
+@media (min-width:769px) and (max-width:1700px){
+    .home-page header{
+        height:auto;
+        min-height:112px;
+        padding:var(--rc-space-5) var(--rc-space-10) var(--rc-space-4);
+        display:grid;
+        grid-template-columns:auto 1fr auto;
+        grid-template-rows:auto auto;
+        align-items:center;
+        column-gap:22px;
+        row-gap:var(--rc-space-3);
+    }
+
+    .home-page header .logo-brand{
+        grid-column:1;
+        grid-row:1;
+        min-width:max-content;
+    }
+
+    .home-page header .logo-link{gap:var(--rc-space-4)}
+    .home-page header .logo{width:58px}
+    .home-page header .logo-text{
+        font-size:26px;
+        white-space:nowrap;
+    }
+
+    .home-page header nav{
+        grid-column:1 / -1;
+        grid-row:2;
+        width:100%;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:30px;
+    }
+
+    .home-page header nav a{
+        font-size:var(--rc-text-md);
+        white-space:nowrap;
+    }
+
+    .home-page header .header-buttons{
+        grid-column:3;
+        grid-row:1;
+        justify-self:end;
+        gap:var(--rc-space-5);
+        white-space:nowrap;
+    }
+
+    .home-page header .favorites-link,
+    .home-page header .messages-link,
+    .home-page header .notification-link,
+    .home-page header .login-link{
+        font-size:var(--rc-text-body-sm);
+        white-space:nowrap;
+    }
+
+    .home-page header .btn-publica{
+        padding:var(--rc-space-4) 15px;
+        border-radius:10px;
+        font-size:var(--rc-text-body-sm);
+        white-space:nowrap;
+    }
+
+    .home-page header .favorites-count,
+    .home-page header .messages-count,
+    .home-page header .notification-count{
+        min-width:20px;
+        width:auto;
+        height:20px;
+        padding:0 5px;
+        font-size:var(--rc-text-xs);
+    }
+}
+
+
+/* ===== Laptop Hero (1200px - 1600px) ===== */
+@media (min-width:1200px) and (max-width:1600px){
+header{padding:0 var(--rc-space-13);}
+nav{gap:var(--rc-space-11);}
+.hero{min-height:640px;}
+.hero-content{width:94%;gap:var(--rc-space-9);align-items:center;}
+.hero-text h2{font-size:60px;line-height:1.08;max-width:540px;}
+.hero-text p{font-size:var(--rc-text-title-sm);max-width:500px;margin-bottom:35px;}
+.hero-buttons{width:480px;}
+.hero-image{justify-content:center;}
+.hero-image::before{width:520px;height:520px;right:40px;}
+.hero-image img{width:880px;max-width:none;transform:translateX(40px);}
+.hero-image img:hover{transform:translateX(40px) scale(1.03);}
+.search-box{width:94%;grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+
+
+/* =====================================================
+   LAPTOP 769–1700px — același header premium pe TOATE paginile
+   + hero-uri interne adaptate la aceeași rezoluție
+===================================================== */
+@media (min-width:769px) and (max-width:1700px){
+
+    body > header,
+    header{
+        height:auto;
+        min-height:112px;
+        padding:var(--rc-space-5) var(--rc-space-10) var(--rc-space-4);
+        display:grid;
+        grid-template-columns:auto 1fr auto;
+        grid-template-rows:auto auto;
+        align-items:center;
+        column-gap:22px;
+        row-gap:var(--rc-space-3);
+    }
+
+    header .logo-brand{
+        grid-column:1;
+        grid-row:1;
+        min-width:max-content;
+    }
+
+    header .logo-link{gap:var(--rc-space-4)}
+    header .logo{width:58px}
+    header .logo-text{
+        font-size:26px;
+        white-space:nowrap;
+    }
+
+    header nav{
+        grid-column:1 / -1;
+        grid-row:2;
+        width:100%;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:30px;
+    }
+
+    header nav a{
+        font-size:var(--rc-text-md);
+        white-space:nowrap;
+    }
+
+    header .header-buttons{
+        grid-column:3;
+        grid-row:1;
+        justify-content:flex-end;
+        gap:13px;
+        min-width:0;
+    }
+
+    header .header-buttons > a,
+    header .header-buttons > button{
+        white-space:nowrap;
+        font-size:var(--rc-text-body);
+    }
+
+    header .btn-publica{
+        padding:11px var(--rc-space-8);
+    }
+
+    /* Hero generic folosit pe pagini interne */
+    .page-hero{
+        min-height:360px;
+        padding:55px 5%;
+    }
+
+    .page-hero-content{
+        width:94%;
+        max-width:1500px;
+        gap:35px;
+    }
+
+    .page-hero h1{
+        font-size:46px;
+    }
+
+    .page-hero-image{
+        width:44%;
+    }
+
+    .page-hero-image img{
+        width:500px;
+        transform:translateX(20px);
+    }
+
+    /* Pagina Mașini */
+    .listing-hero{
+        min-height:340px;
+        padding:55px 5%;
+        gap:var(--rc-space-11);
+    }
+
+    .listing-hero > div:first-child{
+        max-width:620px;
+    }
+
+    .listing-hero h2{
+        font-size:48px;
+    }
+
+    .listing-hero p:not(.listing-kicker){
+        font-size:var(--rc-text-base);
+    }
+
+    .listing-hero img{
+        width:min(620px,46vw);
+        max-width:none;
+        object-fit:contain;
+    }
+
+    /* Despre noi */
+    .about-hero{
+        min-height:560px;
+        padding:55px 5%;
+        grid-template-columns:1.12fr .88fr;
+        gap:35px;
+    }
+
+    .about-hero-content{
+        max-width:700px;
+        padding:34px;
+    }
+
+    .about-hero h2{
+        font-size:52px;
+    }
+
+    .about-hero p{
+        font-size:var(--rc-text-lg);
+    }
+
+    .about-hero-image{
+        height:370px;
+    }
+
+    /* Contact */
+    .contact-hero{
+        width:94%;
+        max-width:1500px;
+        margin:42px auto var(--rc-space-11);
+        padding:38px 42px;
+        gap:var(--rc-space-11);
+    }
+
+    .contact-hero h2{
+        font-size:42px;
+    }
+
+    .contact-hero p{
+        font-size:var(--rc-text-md);
+    }
+
+    .contact-hero-image{
+        height:280px;
+    }
+
+    /* Publică anunț / pagini cu publish hero */
+    .publish-hero{
+        min-height:320px;
+        padding:38px 42px;
+        gap:30px;
+    }
+
+    .publish-hero h1{
+        font-size:42px;
+    }
+
+    .publish-hero img{
+        width:min(560px,44vw);
+        max-width:none;
+    }
+
+    /* Evaluare */
+    .valuation-hero{
+        min-height:300px;
+        padding:36px var(--rc-space-13);
+        gap:var(--rc-space-11);
+    }
+
+    .valuation-hero h1{
+        font-size:42px;
+    }
+
+    /* Siguranță */
+    .safety-hero{
+        min-height:310px;
+        padding:38px 42px;
+        gap:var(--rc-space-11);
+    }
+
+    .safety-hero h1{
+        font-size:44px;
+    }
+
+    /* Mesaje */
+    .messages-heading{
+        min-height:180px;
+        padding:30px 36px;
+    }
+
+    .messages-heading h1{
+        font-size:36px;
+    }
+
+    /* Pagini legale */
+    .legal-hero{
+        min-height:300px;
+        padding:38px 42px;
+    }
+
+    .legal-hero h1{
+        font-size:42px;
+    }
+
+    /* Hero dealer / profil public */
+    .seller-public-hero{
+        min-height:330px;
+        padding:38px;
+        grid-template-columns:82px minmax(0,500px);
+        gap:var(--rc-space-9);
+    }
+
+    .seller-public-avatar{
+        width:82px;
+        height:82px;
+    }
+}
+
+/* Reglaj mai compact pentru laptopuri 1200–1600px */
+@media (min-width:1200px) and (max-width:1600px){
+
+    body > header,
+    header{
+        padding-left:var(--rc-space-9);
+        padding-right:var(--rc-space-9);
+        column-gap:var(--rc-space-7);
+    }
+
+    header nav{gap:var(--rc-space-10)}
+    header .header-buttons{gap:var(--rc-space-4)}
+    header .header-buttons > a,
+    header .header-buttons > button{font-size:var(--rc-text-body-sm)}
+
+    .page-hero,
+    .listing-hero,
+    .about-hero{
+        overflow:hidden;
+    }
+}
+
+/* Starea conversației după blocare */
+.conversation-reply-status{
+    grid-column:1/-1;
+    color:#666;
+    font-size:var(--rc-text-2xs);
+    line-height:var(--rc-leading-relaxed);
+    text-align:center;
+}
+.conversation-reply-status.blocked{
+    padding:9px 11px;
+    border:1px solid rgba(229,57,53,.35);
+    border-radius:8px;
+    background:rgba(229,57,53,.10);
+    color:#ef9996;
+}
+.conversation-reply-status.blocked-by-me{
+    padding:9px 11px;
+    border:1px solid rgba(212,175,55,.30);
+    border-radius:8px;
+    background:rgba(212,175,55,.08);
+    color:#d4af37;
+}
+
+/* Informațiile publice ale companiei în previzualizarea dealer */
+.seller-company-details{
+    margin-top:var(--rc-space-11);
+    padding:var(--rc-space-11);
+    border:1px solid rgba(212,175,55,.25);
+    border-radius:18px;
+    background:linear-gradient(180deg,#121212,#090909);
+    color:#fff;
+    box-shadow:0 16px 40px rgba(0,0,0,.14);
+}
+.seller-company-details[hidden]{display:none}
+.seller-company-details-heading span{color:#d4af37;font-size:var(--rc-text-2xs);font-weight:800;letter-spacing:1.2px}
+.seller-company-details-heading h2{margin-top:var(--rc-space-1);font-size:25px}
+.seller-company-description{margin-top:17px;color:#bcbcbc;font-size:var(--rc-text-body-sm);line-height:1.75}
+.seller-company-details-grid{margin-top:var(--rc-space-9);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.seller-company-details-grid > div{min-height:72px;padding:var(--rc-space-6) var(--rc-space-7);border:1px solid rgba(255,255,255,.09);border-radius:11px;background:#181818;display:flex;justify-content:center;flex-direction:column}
+.seller-company-details-grid > div[hidden]{display:none}
+.seller-company-details-grid small{margin-bottom:5px;color:#888;font-size:var(--rc-text-2xs);text-transform:uppercase;letter-spacing:.7px}
+.seller-company-details-grid strong,.seller-company-details-grid a{color:#fff;font-size:var(--rc-text-body);line-height:1.45;overflow-wrap:anywhere}
+.seller-company-details-grid a{color:#d4af37;font-weight:700}
+@media(max-width:600px){
+    .seller-company-details{padding:21px 15px}
+    .seller-company-details-grid{grid-template-columns:1fr}
+}
+
+.message-feedback.error{
+    border-color:rgba(229,57,53,.35);
+    background:rgba(229,57,53,.10);
+    color:#ef9996!important;
+}

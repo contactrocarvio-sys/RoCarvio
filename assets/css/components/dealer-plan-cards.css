@@ -1,0 +1,21 @@
+.dealer-plans-explainer p,
+.dealer-plans-intro p { color: #b5bbc0 !important; font-size: var(--rc-text-body-sm) !important; line-height: 1.75; }
+.dealer-plans-explainer p b,
+.dealer-plans-intro p b { color: #f1f3f4; }
+.dealer-account-plans article { min-height: 420px; padding: 25px !important; }
+.dealer-account-plans article > span { font-size: var(--rc-text-sm) !important; letter-spacing: 1.35px !important; }
+.dealer-account-plans h3 { margin: var(--rc-space-3) 0 var(--rc-space-5) !important; font-size: var(--rc-text-title) !important; line-height: 1.35; }
+.dealer-account-plans .dealer-plan-price { margin: var(--rc-space-3) 0 var(--rc-space-4); gap: 5px; }
+.dealer-account-plans .dealer-plan-price > small { font-size: var(--rc-text-sm); }
+.dealer-account-plans .dealer-plan-price > strong { font-size: 31px; }
+.dealer-account-plans .dealer-plan-price > strong em { font-size: var(--rc-text-sm); }
+.dealer-account-plans .dealer-plan-price > b { padding: 5px var(--rc-space-3); font-size: 8px; }
+.dealer-account-plans ul { margin: 17px 0 var(--rc-space-9); gap: var(--rc-space-4); }
+.dealer-account-plans li { color: #c8cdd1 !important; font-size: var(--rc-text-body-sm) !important; line-height: 1.55; }
+.dealer-account-plans li::marker { color: #d4af37; }
+.dealer-account-plans button { height: 47px; font-size: var(--rc-text-body-sm); }
+.home-page .dealer-public-plans article { min-height: 390px; border-color: #363b3f; }
+.home-page .dealer-public-plans li { color: #d2d6d9; }
+.home-page .dealer-public-plans .dealer-plan-price > strong { color: #fff; }
+@media (max-width: 820px) { .dealer-account-plans article { min-height: auto; } }
+

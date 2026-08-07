@@ -1,0 +1,190 @@
+/*==========================
+   TIPOGRAFIE ȘI CULORI UNITARE
+==========================*/
+:root{
+    --rc-surface:#181818;
+    --rc-border:rgba(212,175,55,.22);
+}
+button,input,select,textarea{font-family:'Poppins',sans-serif}
+
+.detail-specs span,
+.local-detail-note > span,
+.local-detail-note.tuning > span{color:var(--rc-label);font-size:var(--rc-text-sm);line-height:var(--rc-leading-normal)}
+.detail-specs strong{color:var(--rc-text);font-size:var(--rc-text-md);line-height:1.45}
+.detail-features span{color:#ddd;font-size:var(--rc-text-body)}
+.local-detail-note > p{color:#fff;font-size:var(--rc-text-body)}
+
+.recently-viewed .section-title > div > span,
+.seller-public-section .section-title span,
+.seller-public-hero > div:nth-child(2) > span,
+.seller-profile-heading > div:nth-child(2) > span,
+.account-heading span,
+.account-listings-heading span,
+.publish-hero > div > span,
+.listing-survey-card > span,
+.promotion-card > span{font-size:var(--rc-text-sm)}
+
+.recently-viewed-grid h3,
+.account-listings-grid h3{font-size:var(--rc-text-lg);line-height:var(--rc-leading-normal)}
+.recently-viewed-grid p,
+.account-listings-grid p{color:var(--rc-label);font-size:var(--rc-text-sm)}
+.recently-viewed-meta span{color:#bbb;font-size:var(--rc-text-xs)}
+.recently-viewed .section-title button{font-size:var(--rc-text-sm)}
+
+.listing-seller-mini small{color:var(--rc-label);font-size:var(--rc-text-xs)}
+.listing-seller-mini strong{font-size:var(--rc-text-body)}
+.listing-seller-mini b{font-size:var(--rc-text-xs)}
+.seller-public-hero p,
+.seller-profile-heading p,
+.seller-profile-rating span{font-size:var(--rc-text-sm)}
+
+.seller-reviews strong{font-size:var(--rc-text-body-sm)}
+.seller-reviews span{font-size:var(--rc-text-sm)}
+.seller-reviews p{color:var(--rc-text-soft);font-size:var(--rc-text-body-sm)}
+.seller-reviews small,
+.seller-reviews .verified-review-badge{font-size:var(--rc-text-xs)}
+.seller-reviews-empty{font-size:var(--rc-text-body-sm)}
+
+.auth-form > label,
+.auth-two-columns label,
+.publish-section label,
+.listing-survey-card label,
+.seller-review-form label{font-size:var(--rc-text-body-sm)}
+.auth-form > label[hidden]{display:none!important}
+.auth-form input,
+.auth-form select,
+.publish-section input,
+.publish-section select,
+.publish-section textarea,
+.listing-survey-card select,
+.listing-survey-card textarea,
+.seller-review-form select,
+.seller-review-form textarea{font-size:var(--rc-text-body)}
+.publish-equipment label{font-size:var(--rc-text-sm)}
+.publish-section-title p,
+.publish-tuning-heading > div p,
+.listing-survey-card > p,
+.promotion-card > p{font-size:var(--rc-text-sm)}
+
+.account-heading p,
+.account-profile > p,
+.account-dashboard span,
+.account-dashboard b,
+.account-action-feedback,
+.account-local-note{font-size:var(--rc-text-body-sm)}
+.account-listings-grid article div div span,
+.account-listings-grid article div div a,
+.account-listings-grid button,
+.account-listings-grid article > div > small{font-size:var(--rc-text-xs)}
+
+.cookie-banner-copy p,
+.cookie-banner-copy a,
+.cookie-modal-card > p,
+.cookie-modal-card label small,
+.auth-feedback,
+.password-hint{font-size:var(--rc-text-sm)}
+
+.chatbot-brand small{font-size:var(--rc-text-xs)}
+.chatbot-message p{font-size:var(--rc-text-body-sm)}
+.chatbot-message a{font-size:var(--rc-text-xs)}
+.chatbot-quick-actions button{font-size:var(--rc-text-xs)}
+.chatbot-form input{font-size:var(--rc-text-body-sm)}
+.chatbot-disclaimer{font-size:var(--rc-text-2xs);line-height:var(--rc-leading-relaxed)}
+
+@media(max-width:600px){
+    body{font-size:var(--rc-text-md);line-height:var(--rc-leading-relaxed)}
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,textarea{font-size:var(--rc-text-base); /* 16px prevents iOS form zoom */}
+    .detail-specs span,
+    .local-detail-note > span,
+    .local-detail-note.tuning > span{font-size:var(--rc-text-xs)}
+    .detail-specs strong,
+    .local-detail-note > p{font-size:var(--rc-text-body-sm)}
+    .detail-features span{font-size:var(--rc-text-sm)}
+    .recently-viewed-meta span{font-size:var(--rc-text-2xs)}
+    .chatbot-message p{font-size:var(--rc-text-sm)}
+    .reset-progress{grid-template-columns:32px 1fr 32px 1fr 32px;gap:5px}
+    .reset-progress span{width:32px;height:32px}
+    .reset-demo-code strong{font-size:23px;letter-spacing:5px}
+    .account-settings-modal{height:var(--app-height);height:var(--app-height-safe);padding:var(--rc-space-4);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;place-items:start center;touch-action:pan-y}
+    .account-settings-card{width:100%;max-height:none;margin:auto 0;overflow:visible;padding:var(--rc-space-11) 15px var(--rc-space-8);border-radius:16px}
+    .account-settings-card > h2{font-size:var(--rc-text-title-lg)}
+    .account-setting-section{padding:var(--rc-space-7) var(--rc-space-5)}
+    .account-setting-fields.two{grid-template-columns:1fr}
+    .dealer-account-panel{padding:22px var(--rc-space-6)}
+    .dealer-account-heading{align-items:flex-start;flex-direction:column}
+    .dealer-current-plan{width:100%}
+    .dealer-usage-grid,.dealer-account-plans{grid-template-columns:1fr}
+    .dealer-company-settings form{grid-template-columns:1fr}
+    .dealer-company-settings label,.dealer-company-settings label.wide{grid-column:1}
+    .dealer-company-heading{align-items:flex-start;flex-direction:column}
+    .dealer-company-heading > button{width:100%}
+    .account-type-choice > div{grid-template-columns:1fr}
+    .dealer-public-section{width:94%;margin:38px auto;padding:22px 15px;border-radius:17px}
+    .dealer-public-listing{width:100%;margin:var(--rc-space-11) 0 5px}
+    .dealer-public-heading{align-items:flex-start;flex-direction:column;gap:var(--rc-space-7)}
+    .dealer-public-heading h2{font-size:23px;line-height:var(--rc-leading-snug)}
+    .dealer-public-heading > a{width:100%}
+    .dealer-public-benefits,.dealer-public-plans{grid-template-columns:1fr}
+    .valuation-home-card{width:94%;margin:-18px auto var(--rc-space-13);padding:var(--rc-space-9) var(--rc-space-7);align-items:flex-start;flex-direction:column}
+    .valuation-home-card a{width:100%;justify-content:center}
+    .valuation-main{width:94%;margin:35px auto 60px}
+    .valuation-hero{min-height:0;padding:27px 19px;align-items:flex-start;flex-direction:column}
+    .valuation-hero h1{font-size:31px;line-height:1.25}
+    .valuation-example{width:100%;min-width:0}
+    .valuation-layout{grid-template-columns:1fr}
+    .valuation-form,.valuation-result{padding:22px 15px}
+    .valuation-form-visual{min-height:0;aspect-ratio:3/2}
+    .valuation-form-visual > div{right:12px;bottom:12px;left:12px;padding:13px var(--rc-space-6)}
+    .valuation-form-visual span{font-size:8px}
+    .valuation-form-visual strong{font-size:var(--rc-text-base)}
+    .valuation-result{position:static}
+    .valuation-fields{grid-template-columns:1fr}
+    .valuation-actions{grid-template-columns:1fr}
+    .valuation-how{padding:22px 15px}
+    .valuation-how .section-title h2{font-size:25px}
+    .valuation-how .section-title span{font-size:var(--rc-text-xs)}
+    .valuation-how > div:last-child{grid-template-columns:1fr}
+    .account-alerts-section,.account-notifications{padding:var(--rc-space-9) 13px}
+    .account-notifications .account-listings-heading{align-items:flex-start;flex-direction:column}
+    .account-notifications .account-listings-heading button{width:100%}
+    .account-alerts-layout{grid-template-columns:1fr}
+    .account-alert-row{grid-template-columns:1fr auto}
+    .account-alert-row button{grid-column:2}
+    .safety-home-banner{width:94%;margin:var(--rc-space-12) auto;padding:var(--rc-space-9) 15px;grid-template-columns:auto 1fr}
+    .safety-home-banner a{grid-column:1/-1;justify-content:center}
+    .safety-home-top{width:100%;margin:0;padding:var(--rc-space-5) var(--rc-space-7);gap:11px}
+    .safety-home-top h2{font-size:var(--rc-text-lg)}
+    .safety-home-top p{display:none}
+    .safety-main{width:94%;margin:35px auto 60px}
+    .safety-hero{min-height:0;padding:var(--rc-space-11) 19px;align-items:flex-start;flex-direction:column}
+    .safety-hero h1{font-size:31px}
+    .safety-hero > div:first-child > div{width:100%;flex-direction:column}
+    .safety-hero a{justify-content:center}
+    .safety-shield{width:90px;height:90px;flex-basis:90px;border-radius:30px;font-size:38px}
+    .safety-warning{padding:var(--rc-space-9) 15px;align-items:flex-start}
+    .safety-warning h2{font-size:var(--rc-text-title-sm)}
+    .safety-quick,.safety-guides,.safety-check-grid{grid-template-columns:1fr}
+    .safety-guides > article,.safety-checklist{padding:23px 15px}
+    .safety-report{padding:22px var(--rc-space-7);align-items:flex-start;flex-direction:column}
+    .safety-report a{width:100%;justify-content:center}
+}
+
+/* Aliniere finală uniformă pentru cardurile de pe Acasă și Mașini */
+.cards .card-content > p{min-height:24px;margin-bottom:var(--rc-space-6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards .card-content h4{min-height:38px;display:flex;align-items:center}
+.cards .card-content .specs{width:100%;min-height:46px}
+.cards .card-content .specs span{height:auto;min-height:46px;border:1px solid rgba(212,175,55,.30);background:linear-gradient(180deg,#202020 0%,#171717 100%);color:#e5e5e5;overflow:hidden}
+.cards .card-content .listing-published-at{min-height:19px;font-weight:500;overflow:hidden}
+.cards .card-content .card-actions{margin-top:auto}
+
+@media(max-width:600px){
+    .cards .card-content h3{min-height:52px}
+    .cards .card-content > p{min-height:20px}
+    .cards .card-content .specs span{min-height:42px;font-size:var(--rc-text-xs)}
+    .cards .card-content .listing-published-at{font-size:var(--rc-text-xs)}
+    .dealer-upgrade-panel{padding:21px 15px;align-items:stretch;flex-direction:column}
+    .dealer-upgrade-panel h2{font-size:23px}
+    .dealer-upgrade-business-fields{grid-template-columns:1fr}
+    .dealer-upgrade-actions{min-width:0;width:100%}
+}

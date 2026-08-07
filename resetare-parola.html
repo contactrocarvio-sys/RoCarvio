@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Resetare parolă - RoCarvio</title>
+<meta content="Resetează parola contului tău RoCarvio." name="description"/>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+
+</head>
+<body class="auth-page">
+<header>
+<div class="logo-brand"><a class="logo-link" href="index.html"><img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/><h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1></a></div>
+<nav><a href="index.html">Acasă</a><a href="masini.html">Mașini</a><a href="despre noi.html">Despre noi</a><a href="contact.html">Contact</a></nav>
+<div class="header-buttons"><a class="favorites-link" href="masini.html?favorite=1">Favorite <span class="favorites-count">0</span></a><a class="messages-link" href="mesaje.html">Mesaje</a><a class="login-link" href="login.html">Login</a></div>
+</header>
+<main class="auth-main reset-main">
+<section class="auth-showcase reset-showcase">
+<div><span>SECURITATEA CONTULUI</span><h1>Recuperează accesul în siguranță</h1><p>Primești pe email un link securizat prin care poți alege o parolă nouă.</p></div>
+<ul><li><b>1</b> Introduci adresa de email</li><li><b>2</b> Deschizi linkul primit</li><li><b>3</b> Alegi parola nouă</li></ul>
+<img alt="Mașină premium RoCarvio" decoding="async" loading="lazy" src="assets/img/Hero nou.webp?v=9779e05c988d"/>
+</section>
+<section class="auth-card reset-card">
+<div class="auth-local-badge">RECUPERARE CONT</div>
+<div class="reset-progress-shell">
+<div aria-label="Progres resetare parolă" class="reset-progress">
+<span aria-current="step" class="active" data-step="1">1</span><i></i><span data-step="2">2</span><i></i><span data-step="3">3</span>
+</div>
+<div aria-hidden="true" class="reset-progress-labels"><span>Email</span><span>Verificare</span><span>Parolă nouă</span></div>
+</div>
+<form class="auth-form active" id="resetEmailForm">
+<div class="auth-heading"><h2>Ai uitat parola?</h2><p>Introdu emailul folosit la crearea contului.</p></div>
+<label for="resetEmail">Adresă de email
+                    <input autocomplete="email" id="resetEmail" name="resetEmail" placeholder="nume@email.ro" required="" type="email"/>
+</label>
+<button class="auth-submit" type="submit">Trimite linkul de resetare</button>
+<p class="auth-feedback" hidden="" id="resetEmailFeedback" role="status"></p>
+<a class="reset-back-link" href="login.html">← Înapoi la autentificare</a>
+</form>
+<div class="reset-success" hidden="" id="resetSuccess">
+<b aria-hidden="true">✉</b>
+<span>PASUL 2 DIN 3</span>
+<h2>Deschide emailul primit</h2>
+<p id="resetSuccessMessage">Ți-am trimis linkul securizat. Deschide-l pentru a alege parola nouă.</p>
+<strong class="reset-pending-note">Parola nu a fost încă schimbată.</strong>
+<button class="reset-secondary" id="resetChangeEmail" type="button">Folosește altă adresă de email</button>
+<a class="reset-login-link" href="login.html">Înapoi la autentificare</a>
+</div>
+</section>
+</main>
+<script src="assets/js/services/favorites.js?v=3068fc5bf30a"></script>
+<script src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/pages/resetare-parola.js?v=836ab2ee5846" type="module"></script>
+<script src="assets/js/firebase/data-sync.js?v=434c32834f17" type="module"></script>
+<script src="assets/js/components/chatbot.js?v=2357c5c07795"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+</body>
+</html>

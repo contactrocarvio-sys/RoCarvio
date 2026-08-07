@@ -1,0 +1,106 @@
+/* Media cardurilor și controlul prețului pe pagina Mașini */
+
+/* Toate cardurile auto păstrează aceeași ramă 16:10. */
+.listing-page-body .listing-cards .card > img,
+.home-page .recomandate .card > img,
+.home-page .recently-viewed-grid .card > img,
+.account-listings-grid article > img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 10 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  background: #090b0d !important;
+}
+
+.detail-main-image,
+.detail-gallery .local-main-image,
+.detail-thumbnails button,
+.detail-gallery #localThumbnails button {
+  aspect-ratio: 16 / 10 !important;
+}
+
+@media (max-width: 768px) {
+  .listing-price-filter .price-input-group {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 98px !important;
+    align-items: stretch !important;
+    gap: var(--rc-space-3) !important;
+  }
+
+  .listing-price-filter .price-input-group > input {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .listing-price-filter .mobile-select,
+  .listing-price-filter .mobile-select-trigger {
+    width: 98px !important;
+    min-width: 98px !important;
+    max-width: 98px !important;
+  }
+
+  .listing-price-filter .mobile-select-trigger {
+    position: relative !important;
+    min-height: 52px !important;
+    padding: 0 27px 0 var(--rc-space-4) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    font-size: var(--rc-text-md) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    word-spacing: 0 !important;
+  }
+
+  .listing-price-filter .mobile-select-trigger span {
+    display: block !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    letter-spacing: 0 !important;
+    word-spacing: 0 !important;
+  }
+
+  .listing-price-filter .mobile-select-trigger b {
+    position: absolute !important;
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+  }
+
+  .listing-price-filter .mobile-select.open .mobile-select-trigger b {
+    transform: translateY(-50%) rotate(180deg) !important;
+  }
+
+  .listing-price-filter .mobile-select-options {
+    left: auto !important;
+    right: 0 !important;
+    min-width: 118px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .listing-price-filter .price-input-group {
+    grid-template-columns: minmax(0, 1fr) 92px !important;
+  }
+
+  .listing-price-filter .mobile-select,
+  .listing-price-filter .mobile-select-trigger {
+    width: 92px !important;
+    min-width: 92px !important;
+    max-width: 92px !important;
+  }
+}
+

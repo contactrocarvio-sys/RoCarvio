@@ -1,0 +1,143 @@
+/* =========================================================
+   ROCARVIO · CARDURI "VIZUALIZATE RECENT" IDENTICE CU CELE
+   RECOMANDATE / DIN PAGINA MAȘINI · 03.08.2026
+   ========================================================= */
+.recent-cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,360px));
+    justify-content:start;
+    align-items:stretch;
+    gap:var(--rc-card-gap);
+}
+.home-page .recently-viewed .recent-cards{
+    grid-template-columns:repeat(auto-fill,minmax(280px,360px))!important;
+    justify-content:start!important;
+}
+.home-page .recently-viewed .recent-cards .card{
+    width:100%;
+    max-width:360px;
+}
+.recent-cards .card{
+    min-width:0;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+}
+.recent-cards .card > img.uniform-listing-image{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:16 / 10!important;
+    object-fit:cover!important;
+    object-position:center!important;
+}
+.recent-cards .card-content{
+    min-width:0;
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+}
+.recent-cards .card-content > a{
+    margin-top:auto;
+}
+@media (max-width:768px){
+    .recent-cards,
+    .home-page .recently-viewed .recent-cards,
+    .detail-recently-viewed .recent-cards{
+        grid-template-columns:1fr!important;
+        justify-content:stretch!important;
+    }
+    .home-page .recently-viewed .recent-cards .card{max-width:none}
+}
+
+/* =========================================================
+   ROCARVIO · SECȚIUNEA "VIZUALIZATE RECENT" DIN PAGINA
+   ANUNȚ · fundal identic cu Acasă + badge-uri lizibile
+   ========================================================= */
+.detail-recently-viewed{
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:none !important;
+    box-shadow:none !important;
+}
+.detail-recently-viewed .recent-cards{
+    grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    justify-content:stretch;
+    gap:var(--rc-card-gap);
+}
+/* Badge-urile CP / cutie / județ: text complet, fără îngrămădire */
+.recent-cards .card-content .specs{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:stretch;
+    width:100%;
+    min-height:0;
+    gap:7px;
+}
+.recent-cards .card-content .specs span{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    padding:7px 5px;
+    font-size:clamp(9.5px,.72vw,11.5px);
+    line-height:1.25;
+    text-align:center;
+    white-space:normal;
+    overflow:visible;
+    overflow-wrap:break-word;
+    word-break:break-word;
+    hyphens:auto;
+}
+
+/* În pagina anunțului cardurile sunt mai înguste decât în feed. Păstrăm
+   tipografia cardului în interiorul cadrului, cu o ierarhie compactă. */
+.detail-recently-viewed .recently-viewed-card .card-content{
+    padding:var(--rc-space-5);
+}
+.detail-recently-viewed .recently-viewed-card .card-content h3{
+    display:-webkit-box;
+    min-height:2.5em;
+    margin-bottom:var(--rc-space-2);
+    overflow:hidden!important;
+    font-size:clamp(16px,1.15vw,19px)!important;
+    line-height:1.25!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+}
+.detail-recently-viewed .recently-viewed-card .card-content p{
+    margin-bottom:var(--rc-space-3);
+    font-size:var(--rc-text-xs)!important;
+    line-height:1.35;
+}
+.detail-recently-viewed .recently-viewed-card .card-content h4{
+    margin-bottom:var(--rc-space-4);
+    font-size:clamp(20px,1.45vw,24px)!important;
+    line-height:1.1;
+}
+
+@media (max-width:1280px){
+    .detail-recently-viewed .recent-cards{
+        grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    }
+}
+@media (max-width:1050px){
+    .detail-recently-viewed .recent-cards{
+        grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    }
+}
+@media (max-width:640px){
+    .detail-recently-viewed .recent-cards{
+        grid-template-columns:1fr!important;
+    }
+    .recent-cards .card-content .specs span{
+        min-height:40px;
+        font-size:var(--rc-text-xs);
+    }
+}

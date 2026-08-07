@@ -1,0 +1,56 @@
+/*==========================
+      SCROLLBAR
+==========================*/
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#111;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#d4af37;
+    border-radius:20px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+    background:#c39b22;
+}
+
+/*==========================
+      HOVER EFECTE
+==========================*/
+
+.hero-buttons .hero-action,
+.btn-publica,
+.btn-search,
+.card button,
+.newsletter-form button{
+    transition:.3s;
+}
+
+.hero-buttons .hero-action:hover,
+.btn-publica:hover,
+.btn-search:hover,
+.card button:hover,
+.newsletter-form button:hover{
+    transform:translateY(-3px);
+}
+
+.logo{
+    transition:.3s;
+}
+
+.logo:hover{
+    transform:scale(1.05);
+}
+
+.hero-image img{
+    transition:.5s;
+}
+
+.hero-image img:hover{
+    transform:translateX(170px) scale(1.03);
+}

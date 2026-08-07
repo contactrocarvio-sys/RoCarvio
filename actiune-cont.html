@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Confirmare cont - RoCarvio</title>
+<meta content="Confirmă adresa de email sau resetează parola contului tău RoCarvio." name="description"/>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+
+</head>
+<body class="auth-page">
+<header>
+<div class="logo-brand">
+<a class="logo-link" href="index.html">
+<img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/>
+<h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1>
+</a>
+</div>
+<nav>
+<a href="index.html">Acasă</a>
+<a href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a>
+<a href="contact.html">Contact</a>
+</nav>
+<div class="header-buttons">
+<a class="favorites-link" href="masini.html?favorite=1">Favorite <span class="favorites-count">0</span></a>
+<a class="messages-link" href="mesaje.html">Mesaje</a>
+<a class="login-link" href="login.html">Login</a>
+</div>
+</header>
+<main class="auth-main reset-main email-action-main">
+<section class="auth-showcase email-action-showcase">
+<div>
+<span>CONT ROCARVIO PROTEJAT</span>
+<h1>Siguranță, fără să părăsești RoCarvio</h1>
+<p>Confirmăm acțiunea solicitată prin email și te aducem imediat înapoi în contul tău.</p>
+</div>
+<ul>
+<li><b>✓</b> Link securizat și verificat</li>
+<li><b>✓</b> Confirmare rapidă a adresei</li>
+<li><b>✓</b> Resetare protejată a parolei</li>
+</ul>
+<img alt="Mașină premium RoCarvio" decoding="async" loading="eager" src="assets/img/Hero nou.webp?v=9779e05c988d"/>
+</section>
+<section class="auth-card reset-card email-action-card">
+<div class="auth-local-badge">SECURITATE ROCARVIO</div>
+<div class="reset-progress-shell email-action-reset-progress" hidden="" id="emailActionResetProgress">
+<div aria-label="Progres resetare parolă" class="reset-progress">
+<span class="done" data-step="1">✓</span><i class="done"></i><span class="done" data-step="2">✓</span><i class="done"></i><span aria-current="step" class="active" data-step="3">3</span>
+</div>
+<div aria-hidden="true" class="reset-progress-labels"><span>Email</span><span>Verificare</span><span>Parolă nouă</span></div>
+</div>
+<div aria-live="polite" class="email-action-loading" id="emailActionLoading">
+<span aria-hidden="true" class="email-action-spinner"></span>
+<strong>Verificăm solicitarea...</strong>
+<p>Te rugăm să aștepți câteva secunde.</p>
+</div>
+<form class="auth-form active email-action-form" hidden="" id="emailActionPasswordForm">
+<div class="auth-heading">
+<span class="email-action-eyebrow">RESETARE PAROLĂ</span>
+<h2>Alege o parolă nouă</h2>
+<p id="emailActionAccount">Linkul a fost verificat.</p>
+</div>
+<label for="emailActionPassword">
+Parolă nouă
+<span class="password-field">
+<input autocomplete="new-password" id="emailActionPassword" name="emailActionPassword" minlength="8" placeholder="Minimum 8 caractere" required="" type="password"/>
+<button aria-label="Arată parola" class="toggle-password" data-target="emailActionPassword" type="button">Arată</button>
+</span>
+</label>
+<label for="emailActionPasswordConfirm">
+Confirmă parola
+<span class="password-field">
+<input autocomplete="new-password" id="emailActionPasswordConfirm" name="emailActionPasswordConfirm" minlength="8" placeholder="Repetă parola nouă" required="" type="password"/>
+<button aria-label="Arată parola" class="toggle-password" data-target="emailActionPasswordConfirm" type="button">Arată</button>
+</span>
+</label>
+<p class="password-hint">Folosește minimum 8 caractere.</p>
+<button class="auth-submit" type="submit">Salvează parola nouă</button>
+<p class="auth-feedback" hidden="" id="emailActionFeedback" role="status"></p>
+</form>
+<div class="reset-success email-action-result" hidden="" id="emailActionResult">
+<b id="emailActionIcon">✓</b>
+<span id="emailActionLabel">CONT CONFIRMAT</span>
+<h2 id="emailActionTitle">Adresa a fost confirmată</h2>
+<p id="emailActionMessage">Acum te poți autentifica în contul tău RoCarvio.</p>
+<a href="login.html" id="emailActionLink">Mergi la autentificare</a>
+</div>
+</section>
+</main>
+<script src="assets/js/services/favorites.js?v=3068fc5bf30a"></script>
+<script src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/pages/actiune-cont.js?v=3273dca21d42" type="module"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+</body>
+</html>

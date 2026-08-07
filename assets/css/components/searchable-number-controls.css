@@ -1,0 +1,504 @@
+/* Selectoare căutabile stabile pe telefon, tabletă și desktop. */
+.mobile-select{
+    position:relative!important;
+    width:100%!important;
+    min-width:0 !important;
+}
+.mobile-select > select[data-mobile-enhanced="true"]{
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    margin:0 !important;
+    padding:0 !important;
+    opacity:0 !important;
+    pointer-events:none !important;
+}
+.searchable-select-trigger{
+    display:flex!important;
+    width:100%!important;
+    min-height:54px!important;
+    padding:0 15px !important;
+    border:1px solid #3a3a3a !important;
+    border-radius:12px!important;
+    background:#151515!important;
+    color:#f2f2f2!important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:var(--rc-space-5) !important;
+    font:inherit !important;
+    text-align:left !important;
+    cursor:pointer !important;
+    touch-action:manipulation !important;
+    -webkit-tap-highlight-color:transparent !important;
+}
+.searchable-select-trigger:hover,
+.searchable-select-trigger:focus-visible{
+    border-color:#d4af37!important;
+    outline:0!important;
+    box-shadow:0 0 0 3px rgba(212,175,55,.14)!important;
+    transform:none!important;
+}
+.searchable-select-trigger > span{
+    min-width:0 !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+    white-space:nowrap !important;
+}
+.searchable-select-trigger > b{
+    flex:0 0 auto !important;
+    color:#d4af37!important;
+    font-size:var(--rc-text-title) !important;
+    line-height:1 !important;
+    transition:transform .18s ease !important;
+}
+.mobile-select.open .searchable-select-trigger > b{transform:rotate(180deg)!important}
+
+html.select-modal-open,
+html.select-modal-open body{
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+}
+.select-search-modal{
+    position:fixed!important;
+    left:0 !important;
+    right:0 !important;
+    z-index:50000 !important;
+    display:flex!important;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    padding:var(--rc-space-5) !important;
+    background:rgba(0,0,0,.78) !important;
+    backdrop-filter:blur(4px) !important;
+    -webkit-backdrop-filter:blur(4px) !important;
+}
+.select-search-modal[hidden]{display:none!important}
+.select-search-dialog{
+    display:grid!important;
+    grid-template-rows:auto auto minmax(0,1fr) !important;
+    width:min(560px,100%)!important;
+    max-height:calc(100% - 4px) !important;
+    padding:var(--rc-space-7) !important;
+    border:1px solid rgba(212,175,55,.48) !important;
+    border-radius:18px !important;
+    background:#111 !important;
+    box-shadow:0 24px 70px rgba(0,0,0,.55) !important;
+    overflow:hidden !important;
+}
+.select-search-heading{
+    display:flex!important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:var(--rc-space-5) !important;
+    margin-bottom:var(--rc-space-5) !important;
+}
+.select-search-heading > div{
+    display:grid!important;
+    gap:2px !important;
+}
+.select-search-heading span{
+    color:#d4af37 !important;
+    font-size:var(--rc-text-sm) !important;
+    font-weight:800 !important;
+    letter-spacing:1.5px !important;
+}
+.select-search-heading strong{
+    color:#fff !important;
+    font-size:var(--rc-text-title) !important;
+}
+.select-search-close{
+    width:42px!important;
+    height:42px!important;
+    padding:0 !important;
+    border:1px solid #444 !important;
+    border-radius:50%!important;
+    background:#1c1c1c !important;
+    color:#fff !important;
+    font-size:28px !important;
+    line-height:1 !important;
+}
+.select-search-input{
+    width:100%!important;
+    min-height:52px!important;
+    margin:0 0 var(--rc-space-4) !important;
+    padding:0 15px !important;
+    border:1px solid #555 !important;
+    border-radius:12px!important;
+    outline:0 !important;
+    background:#202020 !important;
+    color:#fff !important;
+    font-size:var(--rc-text-base) !important;
+    box-shadow:none!important;
+    appearance:none !important;
+    -webkit-appearance:none !important;
+}
+.select-search-input:focus{
+    border-color:#d4af37!important;
+    box-shadow:0 0 0 3px rgba(212,175,55,.15)!important;
+}
+.select-search-results{
+    min-height:0 !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain !important;
+    -webkit-overflow-scrolling:touch !important;
+}
+.select-search-option{
+    display:block!important;
+    width:100%!important;
+    min-height:48px!important;
+    padding:11px 13px!important;
+    border:0!important;
+    border-radius:10px!important;
+    background:transparent!important;
+    color:#f2f2f2!important;
+    font:inherit!important;
+    font-size:var(--rc-text-base) !important;
+    text-align:left!important;
+    touch-action:manipulation!important;
+}
+.select-search-option:hover,
+.select-search-option:focus-visible,
+.select-search-option.selected{
+    outline:0!important;
+    background:#292929!important;
+    color:#d4af37!important;
+}
+.select-search-empty{
+    margin:0!important;
+    padding:var(--rc-space-8) var(--rc-space-5)!important;
+    color:#aaa!important;
+}
+
+.publish-grid .mobile-select,
+.publish-tuning-grid .mobile-select{width:100%!important;margin-top:var(--rc-space-3)!important}
+
+/* Hero-ul paginii Mașini urmează aceeași încadrare ca hero-ul de pe Acasă. */
+@media(max-width:1200px){
+    .listing-page-body .hero{
+        min-height:auto!important;
+        padding:80px 30px 120px !important;
+        overflow:hidden !important;
+    }
+    .listing-page-body .hero-image img,
+    .listing-page-body .hero-image img:hover{
+        transform:none!important;
+    }
+}
+@media(max-width:768px){
+    .listing-page-body .hero{
+        min-height:auto!important;
+        padding:60px var(--rc-space-9) 95px !important;
+    }
+    .listing-page-body .hero-content{
+        width:100%!important;
+        max-width:100%!important;
+        gap:45px !important;
+        flex-direction:column !important;
+        text-align:center !important;
+    }
+    .listing-page-body .hero-text{
+        width:100%!important;
+    }
+    .listing-page-body .hero-text h2{
+        max-width:100%!important;
+        margin:0 auto var(--rc-space-9) !important;
+        font-size:clamp(36px,10vw,46px)!important;
+        line-height:1.1 !important;
+        letter-spacing:-1px !important;
+    }
+    .listing-page-body .hero-text p{
+        max-width:100%!important;
+        margin:0 auto 30px !important;
+        font-size:var(--rc-text-lg) !important;
+        line-height:1.7!important;
+    }
+    .listing-page-body .hero-buttons{
+        width:100%!important;
+        max-width:560px!important;
+        margin:0 auto !important;
+        grid-template-columns:1fr !important;
+    }
+    .listing-page-body .hero-buttons .valuation-action{grid-column:1 !important}
+    .listing-page-body .hero-image{
+        width:100%!important;
+        min-height:260px!important;
+        justify-content:center !important;
+    }
+    .listing-page-body .hero-image::before{
+        width:min(90vw,520px)!important;
+        height:min(90vw,520px)!important;
+        right:50%!important;
+        transform:translate(50%,-50%)!important;
+    }
+    .listing-page-body .hero-image img,
+    .listing-page-body .hero-image img:hover{
+        display:block!important;
+        width:100%!important;
+        max-width:760px !important;
+        height:auto!important;
+        object-fit:contain!important;
+        transform:none!important;
+    }
+}
+
+
+/* Fundal uniform pentru selectoarele din filtre, ca restul câmpurilor RoCarvio. */
+.listing-page-body .listing-filters select,
+.listing-page-body .advanced-filters select,
+.listing-page-body .listing-filters .mobile-select-trigger,
+.listing-page-body .advanced-filters .mobile-select-trigger {
+    background:#151515!important;
+    color:#f2f2f2!important;
+    border-color:#3a3a3a!important;
+    color-scheme:dark !important;
+}
+.listing-page-body .listing-filters select:focus,
+.listing-page-body .advanced-filters select:focus {
+    border-color:#d4af37!important;
+    outline:0!important;
+    box-shadow:0 0 0 3px rgba(212,175,55,.14)!important;
+}
+.listing-page-body .listing-filters select option,
+.listing-page-body .advanced-filters select option {
+    background:#151515!important;
+    color:#f2f2f2!important;
+}
+
+/* Fotografii ca secțiune separată între Datele mașinii și Dotări. */
+.publish-photos-section .publish-inline-photos{
+    display:grid!important;
+    gap:var(--rc-space-6)!important;
+    margin:0!important;
+}
+.publish-photos-section .publish-inline-photos h2{
+    margin:0 0 5px!important;
+    color:#fff!important;
+    font-size:clamp(20px,2vw,28px)!important;
+}
+.publish-photos-section .publish-inline-photos p{
+    margin:0!important;
+    color:#8d8d93!important;
+}
+
+
+/* Responsive final: desktop/laptop păstrează selectoarele native; pe telefon lista este neagră. */
+@media (min-width:901px){
+    .listing-page-body .listing-filters select,
+    .listing-page-body .advanced-filters select{
+        display:block!important;
+        position:static!important;
+        width:100%!important;
+        height:auto!important;
+        min-height:48px!important;
+        opacity:1!important;
+        pointer-events:auto !important;
+        appearance:auto !important;
+        -webkit-appearance:menulist !important;
+        background:#151515!important;
+        color:#f2f2f2!important;
+        border:1px solid #3a3a3a !important;
+        border-radius:10px !important;
+        color-scheme:dark !important;
+    }
+    .listing-page-body .listing-filters select option,
+    .listing-page-body .advanced-filters select option{
+        background:#151515!important;
+        color:#f2f2f2!important;
+    }
+}
+
+@media (max-width:900px){
+    .listing-page-body .mobile-select.open .searchable-select-trigger,
+    .listing-page-body .fixed-select.open .fixed-select-trigger{
+        background:#151515!important;
+        color:#fff!important;
+        border-color:#d4af37!important;
+        box-shadow:0 0 0 3px rgba(212,175,55,.14)!important;
+    }
+    .select-choice-modal{
+        position:fixed!important;
+        left:0 !important;
+        right:0 !important;
+        z-index:50000 !important;
+        display:flex!important;
+        align-items:center !important;
+        justify-content:center !important;
+        padding:var(--rc-space-8) !important;
+        background:rgba(0,0,0,.42) !important;
+        backdrop-filter:blur(3px) !important;
+        -webkit-backdrop-filter:blur(3px) !important;
+    }
+    .select-choice-modal[hidden]{display:none!important}
+    .select-choice-dialog{
+        width:min(520px,100%)!important;
+        max-height:min(72vh,620px) !important;
+        overflow:hidden !important;
+        border:1px solid rgba(212,175,55,.52) !important;
+        border-radius:24px !important;
+        background:#111 !important;
+        box-shadow:0 24px 70px rgba(0,0,0,.62) !important;
+    }
+    .select-choice-list{
+        max-height:min(72vh,620px) !important;
+        padding:var(--rc-space-4) !important;
+        overflow-y:auto !important;
+        overscroll-behavior:contain !important;
+        -webkit-overflow-scrolling:touch !important;
+        background:#111 !important;
+    }
+    .select-choice-option{
+        display:block!important;
+        width:100%!important;
+        min-height:56px!important;
+        padding:13px var(--rc-space-7)!important;
+        border:0!important;
+        border-radius:13px!important;
+        background:#111!important;
+        color:#f2f2f2!important;
+        font:inherit!important;
+        font-size:var(--rc-text-title-sm) !important;
+        text-align:left!important;
+        touch-action:manipulation!important;
+        -webkit-tap-highlight-color:transparent!important;
+    }
+    .select-choice-option + .select-choice-option{
+        margin-top:3px!important;
+    }
+    .select-choice-option.selected,
+    .select-choice-option:active{
+        background:#292929!important;
+        color:#d4af37!important;
+    }
+}
+
+/* Desktop/laptop: schimbare exclusiv vizuală. Telefonul rămâne neschimbat. */
+@media (min-width: 901px) {
+  .listing-page-body .listing-filters select,
+  .listing-page-body .advanced-filters select,
+  .listing-page-body .listing-filters input,
+  .listing-page-body .advanced-filters input {
+    background: #fff !important;
+    color: #222 !important;
+    border-color: #d8d8d8 !important;
+    color-scheme: light !important;
+  }
+
+  .listing-page-body .listing-filters select:focus,
+  .listing-page-body .advanced-filters select:focus,
+  .listing-page-body .listing-filters input:focus,
+  .listing-page-body .advanced-filters input:focus {
+    background: #fff !important;
+    color: #222 !important;
+    border-color: #d4af37 !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, .14) !important;
+  }
+
+  .listing-page-body .listing-filters select option,
+  .listing-page-body .advanced-filters select option {
+    background: #151515 !important;
+    color: #f2f2f2 !important;
+  }
+
+  .listing-page-body .listing-filters input::placeholder,
+  .listing-page-body .advanced-filters input::placeholder {
+    color: #8a8a8a !important;
+    opacity: 1 !important;
+  }
+  .listing-page-body .desktop-search-select{
+    position:relative!important;
+    width:100%!important;
+    min-width:0 !important;
+  }
+  .listing-page-body .desktop-search-select > select[data-desktop-enhanced="true"]{
+    position:absolute!important;
+    left:0 !important;
+    top:0!important;
+    width:1px!important;
+    height:1px!important;
+    min-height:0!important;
+    margin:0 !important;
+    padding:0 !important;
+    opacity:0 !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+  }
+  .listing-page-body .desktop-search-input{
+    display:block!important;
+    width:100%!important;
+    min-height:48px!important;
+    padding:0 42px 0 var(--rc-space-6) !important;
+    border:1px solid #d8d8d8 !important;
+    border-radius:10px!important;
+    outline:0!important;
+    background:#fff!important;
+    color:#222!important;
+    font:inherit !important;
+    box-shadow:none!important;
+  }
+  .listing-page-body .desktop-search-input:focus{
+    border-color:#d4af37!important;
+    box-shadow:0 0 0 3px rgba(212,175,55,.14)!important;
+  }
+  .listing-page-body .desktop-search-arrow{
+    position:absolute!important;
+    top:50%!important;
+    right:8px!important;
+    z-index:2 !important;
+    width:32px!important;
+    height:32px!important;
+    padding:0 !important;
+    border:0 !important;
+    background:transparent!important;
+    color:#8c7217!important;
+    font-size:19px !important;
+    line-height:1 !important;
+    transform:translateY(-50%)!important;
+    cursor:pointer !important;
+  }
+  .listing-page-body .desktop-search-select.open .desktop-search-arrow{
+    transform:translateY(-50%) rotate(180deg)!important;
+  }
+  .listing-page-body .desktop-search-options{
+    position:absolute!important;
+    top:calc(100% + 6px)!important;
+    left:0 !important;
+    right:0!important;
+    z-index:30000 !important;
+    max-height:310px !important;
+    padding:7px !important;
+    overflow-y:auto !important;
+    border:1px solid rgba(212,175,55,.48) !important;
+    border-radius:10px !important;
+    background:#151515!important;
+    box-shadow:0 18px 42px rgba(0,0,0,.34)!important;
+  }
+  .listing-page-body .desktop-search-options[hidden]{display:none!important}
+  .listing-page-body .desktop-search-option{
+    display:block!important;
+    width:100%!important;
+    min-height:40px!important;
+    padding:9px 11px!important;
+    border:0!important;
+    border-radius:7px!important;
+    background:#151515!important;
+    color:#f2f2f2!important;
+    font:inherit!important;
+    text-align:left!important;
+    cursor:pointer!important;
+  }
+  .listing-page-body .desktop-search-option:hover,
+  .listing-page-body .desktop-search-option:focus-visible,
+  .listing-page-body .desktop-search-option.selected{
+    outline:0!important;
+    background:#292929!important;
+    color:#d4af37!important;
+  }
+  .listing-page-body .desktop-search-empty{
+    margin:0!important;
+    padding:var(--rc-space-5)!important;
+    color:#aaa!important;
+  }
+}
+
+
+/* Desktop/laptop: Marcă, An și Județ pot fi căutate prin tastare. */
+

@@ -1,0 +1,936 @@
+/* =====================================================
+   FILTRE PREMIUM PE TOATE ECRANELE (desktop + tabletă + telefon)
+===================================================== */
+.search-box .filtru select[data-mobile-enhanced="true"],
+.listing-filters .filtru select[data-mobile-enhanced="true"]{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+.mobile-select{position:relative;width:100%}
+.mobile-select-trigger{
+  display:flex;
+  width:100%;
+  min-height:48px;
+  padding:0 var(--rc-space-6);
+  border:1px solid #c9c9c9;
+  border-radius:12px;
+  background:#fff;
+  color:#222;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--rc-space-5);
+  font:inherit;
+  text-align:left;
+  box-shadow:none;
+  cursor:pointer;
+}
+.mobile-select-trigger:hover,
+.mobile-select-trigger:focus-visible{
+  border-color:#d4af37;
+  box-shadow:0 0 0 3px rgba(212,175,55,.13);
+  transform:none;
+}
+.mobile-select-trigger b{color:#b28d19;font-size:var(--rc-text-title);font-weight:600;transition:transform .18s ease}
+.mobile-select.open .mobile-select-trigger b{transform:rotate(180deg)}
+.mobile-select-options{
+  display:none;
+  position:absolute;
+  z-index:4600;
+  top:calc(100% + 6px);
+  left:0;
+  right:0;
+  min-width:190px;
+  max-height:280px;
+  padding:var(--rc-space-2);
+  border:1px solid #3a3a3a;
+  border-radius:12px;
+  background:#151515;
+  box-shadow:0 18px 36px rgba(0,0,0,.42);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.mobile-select.open .mobile-select-options{display:block}
+.mobile-select-option{
+  display:block;
+  width:100%;
+  min-height:42px;
+  padding:9px 11px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#eee;
+  font:inherit;
+  text-align:left;
+  box-shadow:none;
+  cursor:pointer;
+}
+.mobile-select-option:hover,
+.mobile-select-option:focus-visible,
+.mobile-select-option.selected{
+  background:#292929;
+  color:#d4af37;
+  transform:none;
+}
+.price-suggestions-holder{position:relative}
+.price-suggestions{
+  position:absolute;
+  z-index:4600;
+  top:calc(100% + 6px);
+  left:0;
+  min-width:190px;
+  max-height:280px;
+  padding:var(--rc-space-2);
+  border:1px solid #3a3a3a;
+  border-radius:12px;
+  background:#151515;
+  box-shadow:0 18px 36px rgba(0,0,0,.42);
+  overflow-y:auto;
+}
+.price-suggestions[hidden]{display:none!important}
+.price-suggestions button{
+  display:block;
+  width:100%;
+  min-height:42px;
+  padding:9px 11px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#eee;
+  font:inherit;
+  text-align:left;
+  box-shadow:none;
+  cursor:pointer;
+}
+.price-suggestions button:hover,
+.price-suggestions button:focus-visible{background:#292929;color:#d4af37;transform:none}
+
+/* Feedback vizibil la apăsarea butoanelor din hero, inclusiv în F12 touch mode */
+.hero-buttons .hero-action:active,
+.hero-buttons .hero-action.is-pressed{
+  background:#d4af37!important;
+  border-color:#d4af37!important;
+  color:#111!important;
+  transform:translateY(1px) scale(.985)!important;
+  box-shadow:0 0 0 4px rgba(212,175,55,.18),0 8px 18px rgba(212,175,55,.25)!important;
+  transition:background .05s,color .05s,transform .05s,box-shadow .05s!important;
+}
+
+@media(max-width:768px){
+  .mobile-select-trigger{
+    min-height:52px;
+    border-color:#3a3a3a;
+    background:#151515;
+    color:#f2f2f2;
+  }
+  .mobile-select-options,.price-suggestions{
+    max-height:300px;
+    overscroll-behavior:contain;
+    touch-action:pan-y;
+  }
+  .mobile-select-option,.price-suggestions button{
+    min-height:46px;
+    font-size:var(--rc-text-base);
+    touch-action:pan-y;
+  }
+  .search-box input,
+  .listing-filters input,
+  .mobile-select-trigger{
+    font-size:var(--rc-text-base);
+  }
+}
+
+
+/* FINAL QUALITY POLISH 2026-07-27 */
+img{max-width:100%;height:auto}
+button,a,input,select,textarea{-webkit-tap-highlight-color:rgba(212,175,55,.22)}
+.hero-buttons a:active,.hero-buttons button:active,.btn-publica:active{background:#d4af37!important;color:#090909!important;transform:translateY(1px) scale(.99)}
+
+/* Actualizare unitară: imagini, profil, mesaje, comparație și autentificare */
+.card > img,
+.account-listings-grid article > img,
+.recently-viewed-grid > a > img{
+    width:100%;
+    aspect-ratio:16/10;
+    height:auto!important;
+    min-height:0!important;
+    object-fit:cover;
+    object-position:center;
+}
+.messages-link{column-gap:var(--rc-space-3) !important}
+.messages-link .messages-count{margin-left:2px;background:#e53935 !important;color:#fff !important;flex:0 0 auto}
+.compare-value.compare-equipment{line-height:var(--rc-leading-loose);text-align:left}
+.compare-car-head strong{
+    display:inline-flex;
+    min-height:48px;
+    padding:9px var(--rc-space-8);
+    border:1px solid rgba(212,175,55,.72);
+    border-radius:12px;
+    background:linear-gradient(135deg,#111 0%,#1b1b1b 100%);
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+    font-weight:800;
+}
+.compare-equipment{padding:var(--rc-space-7)!important;vertical-align:top}
+.compare-equipment ul{height:100%;margin:0;padding:0;list-style:none;display:grid;align-content:start;gap:var(--rc-space-3)}
+.compare-equipment li{
+    position:relative;
+    min-height:38px;
+    background:#fafafa;
+    color:#333;
+    line-height:1.45;
+}
+.compare-equipment li::before{
+    content:"✓";
+    position:absolute;
+    left:10px;
+    top:9px;
+    color:#b88a12;
+    font-weight:900;
+}
+.compare-equipment > span{display:block;padding:var(--rc-space-5);border-radius:9px;background:#f5f5f5;color:#777;text-align:center}
+.account-page.auth-pending .account-main{visibility:hidden}
+.account-page.auth-pending::before{content:"";position:fixed;left:50%;top:50%;z-index:2501;width:26px;height:26px;transform:translate(-50%,-50%);background:url("../../img/Logo.webp") center/contain no-repeat;filter:drop-shadow(0 0 7px rgba(212,175,55,.32));pointer-events:none}
+.account-page.auth-pending::after{content:"";position:fixed;left:50%;top:50%;z-index:2500;width:48px;height:48px;box-sizing:border-box;transform:translate(-50%,-50%);border:3px solid rgba(212,175,55,.20);border-top-color:#d4af37;border-radius:50%;background:#111;box-shadow:0 0 28px rgba(212,175,55,.18);animation:account-loading-spin .75s linear infinite}
+@keyframes account-loading-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.profile-in-hero{min-width:0;min-height:280px;padding:var(--rc-space-7) var(--rc-space-6);border:0!important;background:transparent!important;box-shadow:none!important;align-self:stretch;display:flex;justify-content:center;flex-direction:column}
+.profile-in-hero .account-avatar{width:82px;height:82px;flex:0 0 82px;margin-bottom:var(--rc-space-5)}
+.profile-in-hero .account-photo-actions{margin-top:var(--rc-space-5)}
+.normal-account-mode .account-heading{grid-template-columns:minmax(240px,280px) minmax(360px,1fr) minmax(190px,220px);align-items:stretch;gap:var(--rc-space-11)}
+.normal-account-mode .account-heading-copy{display:none}
+.normal-account-mode .account-heading .profile-in-hero{align-self:stretch}
+.normal-account-mode .account-heading-image{min-width:0;height:auto;min-height:285px}
+.normal-account-mode .account-heading-actions{align-content:center}
+.normal-account-mode .account-heading-actions button{width:100%}
+.normal-account-mode .account-layout{grid-template-columns:1fr}
+.account-listings-grid article div div .listing-promote{
+    min-height:36px;
+    padding:var(--rc-space-3) var(--rc-space-5);
+    border:1px solid #d4af37;
+    font-weight:800;
+    opacity:1;
+}
+.auth-divider{position:relative;margin:var(--rc-space-7) 0;text-align:center}
+.auth-divider::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#333}
+.auth-divider span{position:relative;padding:0 var(--rc-space-4);background:#111;color:#777;font-size:var(--rc-text-xs)}
+.auth-google{width:100%;min-height:48px;border:1px solid #444;border-radius:10px;background:#fff;color:#202124;font:inherit;font-size:var(--rc-text-body-sm);font-weight:700;display:flex;align-items:center;justify-content:center;gap:var(--rc-space-4)}
+.auth-google:hover{border-color:#d4af37;transform:translateY(-1px)}
+.auth-google b{font-family:Arial,sans-serif;font-size:var(--rc-text-title-sm);color:#4285f4}
+
+@media(max-width:1100px){
+    .normal-account-mode .account-heading{grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:22px}
+    .normal-account-mode .account-heading-image{min-height:240px}
+    .normal-account-mode .account-heading-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:768px){
+    .normal-account-mode .account-heading{grid-template-columns:1fr}
+    .profile-in-hero{width:100%;min-height:0;padding:0 0 var(--rc-space-8)!important}
+    .normal-account-mode .account-heading-image{min-height:185px}
+    .normal-account-mode .account-heading-actions{grid-column:auto;grid-template-columns:1fr}
+    .promotion-modal{padding:var(--rc-space-3);align-items:end}
+    .promotion-card{width:100%;max-height:calc(var(--app-height) - 16px);max-height:calc(var(--app-height-safe) - 16px);padding:var(--rc-space-10) var(--rc-space-6) var(--rc-space-6);border-radius:18px}
+    .promotion-close{position:sticky;z-index:2;float:right;right:0;top:0}
+    .promotion-actions{position:sticky;bottom:-14px;z-index:3;margin:var(--rc-space-8) -14px -14px;padding:var(--rc-space-5) var(--rc-space-6);background:#0b0b0b}
+    .account-listings-grid article div div .listing-promote{width:100%;font-size:var(--rc-text-sm)}
+    .image-lightbox{padding:9px}
+    .image-lightbox img{
+        width:calc(100vw - 18px);
+        height:calc(var(--app-height) - 92px);
+        height:calc(var(--app-height-safe) - 92px);
+        border-radius:10px;
+    }
+    .compare-car-head strong{min-height:42px}
+    .compare-equipment ul{gap:var(--rc-space-2)}
+    .compare-equipment li{min-height:34px}
+    .compare-equipment li::before{left:8px;top:7px}
+}
+
+/* Comparație RoCarvio: panou premium coerent cu restul site-ului */
+.compare-page{background:#f3f3f3}
+.compare-container{max-width:1280px}
+.compare-grid{
+    border:1px solid rgba(212,175,55,.42);
+    background:#0b0b0b;
+    box-shadow:0 28px 70px rgba(0,0,0,.24);
+}
+.compare-top-label{
+    padding:25px;
+    border:0;
+    background:linear-gradient(145deg,#171717,#0c0c0c);
+    color:#d4af37;
+    font-size:var(--rc-text-sm);
+    font-weight:800;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+}
+.compare-car-head{
+    min-width:0;
+    padding:var(--rc-space-9);
+    border-left:1px solid rgba(255,255,255,.09);
+    background:linear-gradient(145deg,#181818 0%,#0b0b0b 72%);
+}
+.compare-car-head img{
+    height:auto;
+    aspect-ratio:16/10;
+    margin-bottom:15px;
+    border:1px solid rgba(212,175,55,.32);
+    border-radius:13px;
+    box-shadow:0 14px 28px rgba(0,0,0,.35);
+}
+.compare-car-head h2{min-height:58px;margin:0;color:#fff;font-size:var(--rc-text-title);line-height:var(--rc-leading-normal);display:flex;align-items:center;justify-content:center}
+.compare-car-head strong{
+    width:100%;
+    margin-top:var(--rc-space-5);
+    border-color:rgba(212,175,55,.55);
+    background:linear-gradient(135deg,rgba(212,175,55,.14),#121212 58%);
+    box-shadow:inset 0 1px rgba(255,255,255,.04);
+    color:#e3c451;
+}
+.compare-section-title{
+    grid-column:1 / -1;
+    padding:var(--rc-space-8) 22px;
+    border-top:1px solid rgba(212,175,55,.38);
+    border-bottom:1px solid rgba(212,175,55,.20);
+    background:linear-gradient(90deg,rgba(212,175,55,.13),#111 55%);
+    display:flex;
+    align-items:center;
+    gap:var(--rc-space-5);
+}
+.compare-section-title span{color:#d4af37;font-size:var(--rc-text-2xs);font-weight:800;letter-spacing:1.25px}
+.compare-section-title strong{color:#fff;font-size:var(--rc-text-lg)}
+.compare-cars-title{
+    border-top:0;
+    border-bottom:0;
+    background:linear-gradient(90deg,rgba(212,175,55,.18),#111 58%);
+    min-height:82px;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+}
+.compare-cars-title span{font-size:var(--rc-text-xs);letter-spacing:2px}
+.compare-cars-title strong{font-size:25px}
+.compare-cars-row{
+    grid-column:1 / -1;
+    padding:var(--rc-space-8);
+    background:#0b0b0b;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:var(--rc-space-8);
+}
+.compare-cars-row .compare-car-head{
+    padding:var(--rc-space-7);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:15px;
+    color:inherit;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    flex-direction:column;
+    transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+.compare-cars-row .compare-car-head:hover{
+    border-color:rgba(212,175,55,.52);
+    background:linear-gradient(145deg,#1d1d1d 0%,#0d0d0d 72%);
+    transform:translateY(-2px);
+}
+.compare-cars-row .compare-car-head img{
+    width:100%;
+    object-position:center center;
+}
+.compare-label,.compare-value{
+    min-height:64px;
+    padding:var(--rc-space-7) var(--rc-space-9);
+    border-top:1px solid rgba(255,255,255,.075);
+}
+.compare-label{
+    border-right:1px solid rgba(212,175,55,.18);
+    background:#121212;
+    color:#bdbdbd;
+    display:flex;
+    align-items:center;
+}
+.compare-label span{position:relative;padding-left:var(--rc-space-8)}
+.compare-label span::before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;border-radius:50%;background:#d4af37;box-shadow:0 0 0 4px rgba(212,175,55,.10);transform:translateY(-50%)}
+.compare-value{
+    border-left:1px solid rgba(255,255,255,.075);
+    background:#0e0e0e;
+    color:#ececec;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.compare-value > strong{color:#f3f3f3;font-size:var(--rc-text-md);font-weight:600}
+.compare-equipment{align-items:flex-start;justify-content:stretch;background:#0c0c0c}
+.compare-equipment li{
+    min-height:0;
+    padding:9px var(--rc-space-1);
+    border:0;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    border-radius:0;
+    background:transparent;
+    color:#d7d7d7;
+}
+.compare-equipment li:last-child{border-bottom:0}
+.compare-equipment li::before{display:none}
+.compare-page-actions{padding:var(--rc-space-8);border:1px solid rgba(212,175,55,.25);border-radius:14px;background:#111}
+.compare-clear-page{border-color:#d4af37;background:transparent;color:#d4af37}
+
+@media(max-width:600px){
+    .compare-container{width:calc(100% - 16px)}
+    .compare-grid{grid-template-columns:84px repeat(2,minmax(0,1fr));border-radius:16px}
+    .compare-top-label{padding:var(--rc-space-4) 7px;font-size:8px;letter-spacing:.4px}
+    .compare-car-head{padding:var(--rc-space-3) var(--rc-space-2) var(--rc-space-5)}
+    .compare-car-head img{height:auto;aspect-ratio:16/10;margin-bottom:var(--rc-space-3);border-radius:8px}
+    .compare-car-head h2{min-height:50px;font-size:var(--rc-text-body-sm);line-height:var(--rc-leading-snug)}
+    .compare-car-head strong{min-height:38px;margin-top:7px;padding:var(--rc-space-2) 5px;font-size:var(--rc-text-body)}
+    .compare-section-title{padding:13px var(--rc-space-4);gap:7px;align-items:flex-start;flex-direction:column}
+    .compare-section-title span{font-size:7px}
+    .compare-section-title strong{font-size:var(--rc-text-body-sm)}
+    .compare-cars-title{min-height:68px}
+    .compare-cars-title span{font-size:8px}
+    .compare-cars-title strong{font-size:var(--rc-text-title-sm)}
+    .compare-cars-row{padding:var(--rc-space-3);gap:var(--rc-space-3)}
+    .compare-cars-row .compare-car-head{padding:7px;border-radius:10px}
+    .compare-label,.compare-value{min-height:54px;padding:var(--rc-space-4) var(--rc-space-2);font-size:var(--rc-text-xs)}
+    .compare-label span{padding-left:var(--rc-space-5)}
+    .compare-label span::before{width:5px;height:5px;box-shadow:none}
+    .compare-value > strong{font-size:var(--rc-text-xs);text-align:center}
+    .compare-equipment{padding:var(--rc-space-2)!important}
+    .compare-equipment li{padding:7px 3px;font-size:var(--rc-text-2xs)}
+    .compare-page-actions{padding:var(--rc-space-5)}
+}
+
+@media (min-width:601px) and (max-width:768px),
+       (min-width:769px) and (max-width:1366px) and (pointer:coarse){
+    body.chatbot-is-open{overflow:hidden}
+    .rocarvio-chatbot.open{inset:98px 16px 16px;z-index:9800}
+    .rocarvio-chatbot.open .chatbot-panel{position:fixed;inset:98px 16px 16px;width:auto;height:auto;max-height:none;border-radius:18px}
+}
+
+/* Detaliu anunț desktop: conținutul continuă imediat sub galerie */
+@media(min-width:1181px){
+    .detail-main{
+        display:grid;
+        grid-template-columns:minmax(0,1.55fr) minmax(360px,.75fr);
+        align-items:start;
+        column-gap:30px;
+        row-gap:30px;
+    }
+    .detail-main > .detail-breadcrumb{grid-column:1 / -1;margin-bottom:-5px}
+    .detail-main > .detail-layout{display:contents}
+    .detail-main .detail-gallery{grid-column:1;grid-row:2}
+    .detail-main .detail-summary{grid-column:2;grid-row:2 / span 2}
+    .detail-main > .local-detail-content{
+        grid-column:1;
+        grid-row:3;
+        margin-top:0;
+        gap:22px;
+    }
+    .detail-main > .seller-profile-section,
+    .detail-main > .detail-recently-viewed{grid-column:1 / -1}
+    .listing-filters{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+/* Filtre avansate pentru pagina Mașini */
+.advanced-filters-toggle{
+    min-height:42px;
+    padding:0 var(--rc-space-5);
+    border:1px solid rgba(212,175,55,.45);
+    border-radius:11px;
+    background:#111;
+    color:#fff;
+    font:inherit;
+    font-size:var(--rc-text-xs);
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+.advanced-filters-toggle span{margin-left:var(--rc-space-3);color:#d4af37;font-size:var(--rc-text-base);font-weight:400}
+.advanced-filters-toggle.active{border-color:#d4af37;background:#171717;color:#d4af37}
+.advanced-filters{
+    grid-column:1 / -1;
+    padding:var(--rc-space-10) 0 2px;
+    border:0;
+    border-top:1px solid #e4e4e4;
+    border-radius:0;
+    background:#fff;
+    box-shadow:none;
+}
+.advanced-filters[hidden]{display:none!important}
+.advanced-filters-heading{margin-bottom:var(--rc-space-9);display:flex;align-items:center;justify-content:space-between;gap:var(--rc-space-9)}
+.advanced-filters-heading span{color:#b58f18;font-weight:800;letter-spacing:1.25px}
+.advanced-filters-heading h2{margin:3px 0;color:#171717;font-size:23px}
+.advanced-filters-heading p{color:#777}
+.advanced-filters-heading button{
+    min-height:38px;
+    padding:0 var(--rc-space-6);
+    border:1px solid #d7d7d7;
+    border-radius:8px;
+    background:transparent;
+    color:#666;
+    font:inherit;
+    font-size:var(--rc-text-xs);
+    font-weight:700;
+}
+.advanced-filters-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--rc-space-6)}
+.advanced-filters .filtru label{color:#666;font-size:var(--rc-text-md)}
+.advanced-filters .filtru input,
+.advanced-filters .filtru select{height:52px;border-color:#ddd;background:#fff;color:#222;font-size:var(--rc-text-lg);color-scheme:dark}
+.advanced-filters .filtru select option{background:#151515;color:#f1f1f1}
+.advanced-filters .filtru input::placeholder{color:#999}
+.advanced-filters .filtru input:focus,
+.advanced-filters .filtru select:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.09)}
+.listing-filter-actions{
+    grid-column:1 / -1;
+    display:grid;
+    grid-template-columns:minmax(130px,.8fr) minmax(110px,.7fr) minmax(135px,.9fr) minmax(145px,1fr) minmax(155px,1fr);
+    gap:var(--rc-space-5);
+    align-items:center;
+}
+.listing-filter-actions > button{width:100%;height:46px;min-height:46px}
+.listing-filter-actions .advanced-filters-toggle{justify-content:center}
+.advanced-filters .mobile-select-options{background:#151515;color:#f1f1f1}
+.advanced-filters .mobile-select-option{color:#eee}
+.advanced-filters .mobile-select-option:hover,
+.advanced-filters .mobile-select-option.selected{background:#292929;color:#d4af37}
+@media(min-width:901px) and (max-width:1180px){
+    .listing-filter-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .listing-filter-actions .favorites-filter,
+    .listing-filter-actions .save-search-button{grid-column:span 1}
+    .advanced-filters-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:900px){
+    .listing-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .advanced-filters-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .listing-filter-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .listing-filter-actions .save-search-button{grid-column:1 / -1}
+    .compare-page{
+        min-height:calc(100svh - 72px);
+        padding-bottom:var(--rc-space-14);
+        overflow-x:hidden;
+        background:#f3f3f3;
+    }
+    .compare-container{
+        width:calc(100% - 16px);
+        margin-bottom:0;
+    }
+    .compare-grid{
+        width:100%;
+        overflow:hidden;
+        background:#0b0b0b;
+        isolation:isolate;
+    }
+    .compare-grid > :last-child{
+        border-bottom-right-radius:15px;
+    }
+    .compare-grid > :nth-last-child(3){
+        border-bottom-left-radius:15px;
+    }
+    .compare-page-actions{
+        margin-bottom:0;
+    }
+}
+@media(max-width:560px){
+    .listing-filters{grid-template-columns:1fr}
+    .listing-filter-actions{grid-template-columns:1fr}
+    .listing-filter-actions .save-search-button{grid-column:auto}
+    .advanced-filters-toggle{width:100%;min-height:44px}
+    .advanced-filters{padding:var(--rc-space-9) 0 2px}
+    .advanced-filters-heading{align-items:flex-start}
+    .advanced-filters-heading h2{font-size:19px}
+    .advanced-filters-heading p{font-size:var(--rc-text-2xs)}
+    .advanced-filters-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+@media (max-width:768px){button,a,input,select,textarea{touch-action:manipulation}.mobile-nav-overlay[hidden]{display:none!important;pointer-events:none!important}}
+
+/* Lizibilitate si tipografie unitara pe intregul site */
+:root{
+    --rc-text:#f5f5f5;
+    --rc-text-soft:#c6c6c6;
+    --rc-label:#aaa;
+}
+body,button,input,select,textarea{font-family:'Poppins',Arial,sans-serif}
+p,li{line-height:1.7}
+button,
+.btn,
+.btn-primary,
+.btn-secondary,
+.account-link,
+.card-actions a,
+.card-actions button{
+    font-size:var(--rc-text-body-sm);
+    font-weight:700;
+    letter-spacing:.05px;
+}
+header nav a,
+.header-buttons a,
+.mobile-nav a{font-size:var(--rc-text-body);font-weight:600}
+
+.filtru label,
+.form-group label,
+.auth-form label,
+.settings-form label,
+.feedback-form label,
+.dealer-form label{
+    font-size:var(--rc-text-body);
+    font-weight:600;
+}
+.filtru input,
+.filtru select,
+.form-group input,
+.form-group select,
+.form-group textarea,
+.auth-form input,
+.auth-form select,
+.auth-form textarea,
+.settings-form input,
+.settings-form select,
+.settings-form textarea,
+.feedback-form select,
+.feedback-form textarea,
+.dealer-form input,
+.dealer-form textarea{
+    font-size:var(--rc-text-md);
+    line-height:var(--rc-leading-relaxed);
+}
+
+.cards .card-content > p,
+.card-description,
+.listing-published-at,
+.listing-status,
+.detail-heading p,
+.detail-published-date,
+.seller-meta,
+.account-email,
+.dashboard-card p,
+.dealer-stat span,
+.dealer-section-heading p,
+.feedback-copy,
+.notification-card p,
+.message-preview,
+.contact-card p,
+.legal-page p,
+.legal-page li{
+    font-size:var(--rc-text-body-sm);
+    line-height:1.65;
+}
+.cards .specs span,
+.detail-specs span,
+.detail-extra-grid span,
+.dealer-stat small,
+.compare-top-label,
+.compare-section-title span{
+    font-size:var(--rc-text-sm);
+    line-height:1.45;
+}
+.cards .specs strong,
+.detail-specs strong,
+.detail-extra-grid strong,
+.compare-value > strong{font-size:var(--rc-text-md);line-height:1.45}
+.detail-features span,
+.compare-equipment li{font-size:var(--rc-text-body);line-height:1.55}
+.advanced-filters-toggle,
+.advanced-filters-heading button{font-size:var(--rc-text-body-sm)}
+.advanced-filters-heading span{font-size:var(--rc-text-sm)}
+.advanced-filters-heading p{font-size:var(--rc-text-body-sm)}
+
+footer,
+footer p,
+footer a,
+footer li{font-size:var(--rc-text-body-sm);line-height:1.7}
+footer h2,
+footer h3,
+footer h4{line-height:1.35}
+
+@media(max-width:768px){
+    body{line-height:var(--rc-leading-loose)}
+    header nav a,
+    .header-buttons a,
+    .mobile-nav a{font-size:var(--rc-text-md)}
+    input,
+    select,
+    textarea{font-size:var(--rc-text-base) !important}
+    button,
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .account-link,
+    .card-actions a,
+    .card-actions button{font-size:var(--rc-text-body-sm)}
+    .cards .card-content > p,
+    .card-description,
+    .listing-published-at,
+    .detail-heading p,
+    .detail-published-date,
+    .dashboard-card p,
+    .dealer-section-heading p,
+    .feedback-copy,
+    .notification-card p,
+    .message-preview{font-size:var(--rc-text-body-sm)}
+    .cards .specs span,
+    .detail-specs span,
+    .detail-extra-grid span,
+    .compare-top-label{font-size:var(--rc-text-xs)}
+    .compare-label,
+    .compare-value{font-size:var(--rc-text-sm)}
+    .advanced-filters-heading p{font-size:var(--rc-text-sm)}
+}
+
+/* Bara de comparatie compacta si clara pe telefon */
+.compare-summary #compareNames{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+.compare-selected-name{
+    max-width:220px;
+    padding:var(--rc-space-1) var(--rc-space-3);
+    border:1px solid rgba(212,175,55,.28);
+    border-radius:999px;
+    background:rgba(212,175,55,.08);
+    color:#ddd!important;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+@media(max-width:760px){
+    .compare-bar{
+        bottom:calc(8px + env(safe-area-inset-bottom));
+        width:calc(100% - 16px);
+    }
+    .compare-bar-inner{
+        min-height:0;
+        padding:11px;
+        border-radius:17px;
+        align-items:stretch;
+        gap:var(--rc-space-4);
+        box-shadow:0 14px 38px rgba(0,0,0,.42);
+    }
+    .compare-summary{width:100%;gap:var(--rc-space-4)}
+    .compare-summary > div{min-width:0;flex:1}
+    .compare-icon{
+        width:38px;
+        height:38px;
+        flex-basis:38px;
+        font-size:17px;
+    }
+    .compare-summary strong{
+        margin:0 0 5px;
+        font-size:var(--rc-text-body);
+        line-height:var(--rc-leading-snug);
+    }
+    .compare-summary #compareNames{
+        max-width:none;
+        gap:5px;
+        white-space:normal;
+    }
+    .compare-selected-name{
+        min-width:0;
+        max-width:calc(50% - 3px);
+        padding:3px 7px;
+        font-size:var(--rc-text-xs) !important;
+    }
+    .compare-bar-actions{
+        display:grid;
+        grid-template-columns:90px minmax(0,1fr);
+        gap:var(--rc-space-3);
+    }
+    .compare-clear,
+    .compare-go{
+        width:100%;
+        height:42px;
+        min-height:42px;
+        padding:0 var(--rc-space-4);
+        border-radius:10px;
+        font-size:var(--rc-text-body-sm);
+    }
+    .compare-go{font-weight:800}
+    body.compare-selection-active .rocarvio-chatbot{
+        bottom:calc(142px + env(safe-area-inset-bottom));
+    }
+}
+
+/* Inchidere uniforma a paginii de comparatie pe ecrane mici */
+
+/* Bara de comparatie fara pictograma: accent tipografic premium */
+.compare-bar .compare-icon{display:none}
+.compare-bar .compare-summary{
+    padding-left:13px;
+    border-left:3px solid #d4af37;
+}
+.compare-bar .compare-summary > div::before{
+    content:"COMPARAȚIE";
+    display:block;
+    margin-bottom:3px;
+    color:#d4af37;
+    font-size:var(--rc-text-2xs);
+    font-weight:800;
+    line-height:1;
+    letter-spacing:1.35px;
+}
+
+@media(max-width:760px){
+    .compare-bar .compare-summary{
+        padding-left:var(--rc-space-4);
+        border-left-width:2px;
+    }
+    .compare-bar .compare-summary > div::before{
+        margin-bottom:var(--rc-space-1);
+        font-size:8px;
+        letter-spacing:1.1px;
+    }
+}
+
+/* Dimensiuni finale pentru navigatia desktop */
+@media(min-width:901px){
+    header nav{
+        gap:clamp(22px,2.5vw,42px);
+        align-items:center;
+    }
+    header nav a{
+        min-height:48px;
+        padding:0 var(--rc-space-4);
+        font-size:var(--rc-text-base);
+        font-weight:650;
+        line-height:var(--rc-leading-tight);
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+    }
+    header .header-buttons > a{
+        min-height:48px;
+        padding:0 17px;
+        font-size:var(--rc-text-lg);
+        font-weight:700;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+    }
+    .home-page .safety-home-top > a{
+        min-height:48px;
+        padding:0 21px;
+        font-size:var(--rc-text-body);
+        font-weight:800;
+        justify-content:center;
+    }
+}
+
+/* Aspect final pentru furnizorii de autentificare */
+.auth-provider-grid{display:grid;gap:9px}
+.auth-provider-grid .auth-provider{
+    width:100%;
+    min-height:50px;
+    padding:0 15px;
+    border-radius:10px;
+    font-size:var(--rc-text-body);
+    font-weight:700;
+}
+
+.auth-provider-grid .auth-facebook{
+    border-color:#1877f2;
+    background:#1877f2;
+    color:#fff;
+}
+.auth-provider-grid .auth-facebook .auth-provider-icon{
+    background:#fff;
+    color:#1877f2;
+}
+.auth-provider-grid .auth-apple{
+    border-color:#555;
+    background:#050505;
+    color:#fff;
+}
+.auth-provider-grid .auth-apple .auth-provider-icon{
+    background:#fff;
+    color:#050505;
+}
+
+/* Furnizori sociali in paleta RoCarvio */
+.auth-provider-grid .auth-provider,
+.auth-provider-grid .auth-google,
+.auth-provider-grid .auth-facebook,
+.auth-provider-grid .auth-apple{
+    border:1px solid rgba(212,175,55,.58);
+    background:linear-gradient(180deg,#181818 0%,#0b0b0b 100%);
+    color:#f5f5f5;
+}
+.auth-provider-grid .auth-provider:hover{
+    border-color:#d4af37;
+    background:#1d1d1d;
+    color:#fff;
+    box-shadow:0 8px 22px rgba(212,175,55,.10);
+}
+.auth-provider-grid .auth-provider-icon{
+    border:1px solid rgba(212,175,55,.38);
+    background:rgba(212,175,55,.10);
+}
+
+.auth-provider-grid .auth-facebook .auth-provider-icon{
+    background:rgba(212,175,55,.10);
+}
+.auth-provider-grid .auth-apple .auth-provider-icon{
+    background:rgba(212,175,55,.10);
+    color:inherit;
+    font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif;
+}
+
+/* Logo-uri oficiale si aliniere identica pentru butoanele sociale */
+.auth-provider-grid .auth-provider{
+    display:grid;
+    grid-template-columns:28px minmax(0,1fr) 28px;
+    align-items:center;
+    gap:var(--rc-space-4);
+    text-align:center;
+}
+.auth-provider-grid .auth-provider-icon{
+    grid-column:1;
+    margin:0;
+    font-family:"Font Awesome 6 Brands"!important;
+    font-size:var(--rc-text-base);
+    font-style:normal;
+    font-weight:400;
+}
+.auth-provider-grid .auth-provider > span{
+    grid-column:2;
+    width:100%;
+    text-align:center;
+}
+.auth-provider-grid .auth-google .auth-provider-icon{color:#db4437}
+.auth-provider-grid .auth-facebook .auth-provider-icon{color:#d4af37}
+.auth-provider-grid .auth-apple .auth-provider-icon{
+    color:#d4af37;
+    font-family:"Font Awesome 6 Brands"!important;
+    font-size:var(--rc-text-title-sm);
+}
+
+/* Centrare optica exacta a logo-urilor sociale */
+.auth-provider-grid i.auth-provider-icon{
+    width:28px;
+    height:28px;
+    padding:0;
+    display:grid!important;
+    place-items:center;
+    line-height:1!important;
+    overflow:hidden;
+}
+.auth-provider-grid i.auth-provider-icon::before{
+    display:block;
+    width:auto;
+    height:auto;
+    margin:0;
+    line-height:1!important;
+    transform:translateY(1px);
+}
+.auth-provider-grid .auth-apple .auth-provider-icon::before{
+    transform:translateY(.5px);
+}

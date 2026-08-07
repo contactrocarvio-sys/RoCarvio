@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>if("scrollRestoration" in history){history.scrollRestoration="manual";}</script>
+<style>html,body{background:#080808}</style>
+<title>Mașini disponibile - RoCarvio</title>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="assets/css/components/searchable-number-controls.css?v=31f21578d2a4" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+<link href="assets/css/responsive/listing-page-mobile.css?v=50f67e740dd9" rel="stylesheet"/>
+
+</head>
+<body class="listing-page-body">
+<header>
+<div class="logo-brand">
+<a class="logo-link" href="index.html">
+<img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/>
+<h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1>
+</a>
+</div>
+<nav>
+<a href="index.html">Acasă</a>
+<a class="activ" href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a>
+<a href="contact.html">Contact</a>
+</nav>
+<div class="header-buttons">
+<a class="favorites-link" href="masini.html?favorite=1">Favorite <span class="favorites-count">0</span></a>
+<a class="messages-link" href="mesaje.html">Mesaje</a>
+<a class="btn-publica" href="adauga.html">Publică gratuit</a>
+<a class="login-link" href="login.html">Login</a>
+</div>
+</header>
+<main class="listing-page">
+<section class="hero">
+<div class="hero-content">
+<div class="hero-text">
+<h2>
+                    Explorează <span>toate mașinile</span>
+</h2>
+<p>
+                    Compară ofertele disponibile și găsește modelul potrivit pentru tine.
+                    <br/>
+                    Anunțuri auto premium din toată România.
+                </p>
+<div class="hero-buttons">
+<a class="hero-action outline" href="#filtre">Caută mașini</a>
+<a class="hero-action outline" href="adauga.html">Publică anunț</a>
+<a class="hero-action valuation-action" href="evaluare.html">Evaluează mașina gratuit →</a>
+</div>
+</div>
+<div class="hero-image">
+<img alt="Mașini disponibile pe RoCarvio" decoding="async" fetchpriority="high" loading="eager" src="assets/img/Hero nou.webp?v=9779e05c988d"/>
+</div>
+</div>
+</section>
+<section aria-label="Filtre mașini" class="listing-filters" id="filtre">
+<div class="filtru">
+<label for="marca">Marcă</label>
+<select id="marca" name="marca">
+<option value="">Toate mărcile</option>
+<option>Abarth</option><option>Acura</option><option>Aiways</option><option>Alfa Romeo</option>
+<option>Alpine</option><option>Aston Martin</option><option>Audi</option><option>Bentley</option>
+<option>BMW</option><option>Bugatti</option><option>BYD</option><option>Cadillac</option>
+<option>Chevrolet</option><option>Chrysler</option><option>Citroen</option><option>Cupra</option>
+<option>Dacia</option><option>Daewoo</option><option>Daihatsu</option><option>Dodge</option>
+<option>DS Automobiles</option><option>Ferrari</option><option>Fiat</option><option>Ford</option>
+<option>Genesis</option><option>Honda</option><option>Hyundai</option><option>Infiniti</option>
+<option>Isuzu</option><option>Jaguar</option><option>Jeep</option><option>Kia</option>
+<option>Koenigsegg</option><option>Lada</option><option>Lamborghini</option><option>Lancia</option>
+<option>Land Rover</option><option>Lexus</option><option>Lotus</option><option>Maserati</option>
+<option>Mazda</option><option>McLaren</option><option>Mercedes-Benz</option><option>MG</option>
+<option>Mini</option><option>Mitsubishi</option><option>Nissan</option><option>Opel</option>
+<option>Pagani</option><option>Peugeot</option><option>Polestar</option><option>Porsche</option>
+<option>Renault</option><option>Rolls-Royce</option><option>Saab</option><option>Seat</option>
+<option>Skoda</option><option>Smart</option><option>SsangYong</option><option>Subaru</option>
+<option>Suzuki</option><option>Tesla</option><option>Toyota</option><option>Volkswagen</option>
+<option>Volvo</option><option>XPENG</option><option>Zeekr</option>
+</select>
+</div>
+<div class="filtru">
+<label for="model">Model</label>
+<input id="model" name="model" placeholder="Ex: A5, M3, Golf" type="text"/>
+</div>
+<div class="filtru listing-price-filter">
+<label for="pret">Preț maxim</label>
+<div class="price-input-group">
+<input id="pret" inputmode="numeric" list="listingPriceOptions" name="pret" pattern="[0-9. ]*" placeholder="Fără limită" type="text"/>
+<select aria-label="Moneda prețului" id="moneda" name="moneda">
+<option value="EUR">EUR</option><option value="RON">RON</option>
+</select>
+</div>
+<datalist id="listingPriceOptions">
+<option value="5000">5.000 €</option><option value="10000">10.000 €</option>
+<option value="15000">15.000 €</option><option value="20000">20.000 €</option>
+<option value="25000">25.000 €</option><option value="30000">30.000 €</option>
+<option value="40000">40.000 €</option><option value="50000">50.000 €</option>
+<option value="75000">75.000 €</option><option value="100000">100.000 €</option>
+<option value="150000">150.000 €</option><option value="200000">200.000 €</option>
+</datalist>
+</div>
+<div class="filtru">
+<label for="an">An fabricație</label>
+<select id="an" name="an">
+<option value="">Toți anii</option>
+<option>2026</option><option>2025</option><option>2024</option><option>2023</option>
+<option>2022</option><option>2021</option><option>2020</option><option>2019</option>
+<option>2018</option><option>2017</option><option>2016</option><option>2015</option>
+<option>2014</option><option>2013</option><option>2012</option><option>2011</option>
+<option>2010</option><option>2009</option><option>2008</option><option>2007</option>
+<option>2006</option><option>2005</option><option>2004</option><option>2003</option>
+<option>2002</option><option>2001</option><option>2000</option>
+</select>
+</div>
+<div class="filtru">
+<label for="combustibil">Combustibil</label>
+<select id="combustibil" name="combustibil">
+<option value="">Toate tipurile</option>
+<option>Benzină</option><option>Motorină</option><option>Hibrid</option>
+<option>Plug-in Hybrid</option><option>Electric</option><option>GPL</option>
+</select>
+</div>
+<div class="filtru">
+<label for="judet">Județ</label>
+<select id="judet" name="judet">
+<option value="">Toate județele</option>
+<option>Alba</option><option>Arad</option><option>Argeș</option><option>Bacău</option>
+<option>Bihor</option><option>Bistrița-Năsăud</option><option>Botoșani</option><option>Brăila</option>
+<option>Brașov</option><option>București</option><option>Buzău</option><option>Călărași</option>
+<option>Caraș-Severin</option><option>Cluj</option><option>Constanța</option><option>Covasna</option>
+<option>Dâmbovița</option><option>Dolj</option><option>Galați</option><option>Giurgiu</option>
+<option>Gorj</option><option>Harghita</option><option>Hunedoara</option><option>Ialomița</option>
+<option>Iași</option><option>Ilfov</option><option>Maramureș</option><option>Mehedinți</option>
+<option>Mureș</option><option>Neamț</option><option>Olt</option><option>Prahova</option>
+<option>Satu Mare</option><option>Sălaj</option><option>Sibiu</option><option>Suceava</option>
+<option>Teleorman</option><option>Timiș</option><option>Tulcea</option><option>Vâlcea</option>
+<option>Vaslui</option><option>Vrancea</option>
+</select>
+</div>
+<div class="advanced-filters" hidden="" id="advancedFilters">
+<div class="advanced-filters-heading">
+<div><span>CĂUTARE DETALIATĂ</span><h2>Filtre avansate</h2><p>Restrânge rezultatele după specificațiile importante pentru tine.</p></div>
+<button id="closeAdvancedFilters" type="button">Închide</button>
+</div>
+<div class="advanced-filters-grid">
+<div class="filtru"><label for="advancedPriceMin">Preț minim</label><input id="advancedPriceMin" name="advancedPriceMin" inputmode="numeric" pattern="[0-9. ]*" placeholder="Ex: 10.000" type="text"/></div>
+<div class="filtru"><label for="advancedYearMin">An de la</label><input id="advancedYearMin" name="advancedYearMin" inputmode="numeric" max="2026" min="1950" placeholder="Ex: 2018" type="number"/></div>
+<div class="filtru"><label for="advancedYearMax">An până la</label><input id="advancedYearMax" name="advancedYearMax" inputmode="numeric" max="2026" min="1950" placeholder="Ex: 2024" type="number"/></div>
+<div class="filtru"><label for="advancedKmMax">Kilometraj maxim</label><input id="advancedKmMax" name="advancedKmMax" inputmode="numeric" pattern="[0-9. ]*" placeholder="Ex: 120.000" type="text"/></div>
+<div class="filtru"><label for="advancedPowerMin">Putere minimă</label><input id="advancedPowerMin" name="advancedPowerMin" inputmode="numeric" min="0" placeholder="Ex: 150 CP" step="10" type="number"/></div>
+<div class="filtru"><label for="advancedBody">Caroserie</label><select id="advancedBody" name="advancedBody"><option value="">Toate caroseriile</option><option>Sedan</option><option>Break</option><option>Hatchback</option><option>SUV</option><option>Coupé</option><option>Cabriolet</option><option>Sportback</option><option>Monovolum</option><option>Pickup</option><option>Utilitară</option></select></div>
+<div class="filtru"><label for="advancedTransmission">Transmisie</label><select id="advancedTransmission" name="advancedTransmission"><option value="">Orice transmisie</option><option>Automată</option><option>Manuală</option></select></div>
+<div class="filtru"><label for="advancedColor">Culoare</label><select id="advancedColor" name="advancedColor"><option value="">Toate culorile</option><option>Alb</option><option>Negru</option><option>Gri</option><option>Argintiu</option><option>Albastru</option><option>Roșu</option><option>Verde</option><option>Maro</option><option>Galben</option><option>Portocaliu</option><option>Mov</option></select></div>
+<div class="filtru"><label for="advancedSellerType">Tip vânzător</label><select data-native-select="true" id="advancedSellerType" name="advancedSellerType"><option value="">Toți vânzătorii</option><option value="dealer">Dealer auto</option><option value="normal">Persoană fizică</option></select></div>
+</div>
+</div>
+<div class="listing-filter-actions">
+<button aria-controls="advancedFilters" aria-expanded="false" class="advanced-filters-toggle" id="toggleAdvancedFilters" type="button">Filtre avansate <span>＋</span></button>
+<button class="btn-search" id="applyFilters" type="button">Caută</button>
+<button class="btn-reset" id="resetFilters" type="button">Șterge filtrele</button>
+<button aria-pressed="false" class="btn-reset favorites-filter" id="favoritesOnly" type="button">♡ Doar favorite</button>
+<button class="btn-reset save-search-button" id="saveSearch" type="button">☆ Salvează căutarea</button>
+</div>
+<p class="save-search-feedback" hidden="" id="saveSearchFeedback"></p>
+</section>
+<section class="listing-results">
+<div class="listing-toolbar">
+<div>
+<p class="results-count"><strong>0</strong> anunțuri disponibile</p>
+<p class="results-note">Folosește filtrele pentru a găsi mașina potrivită.</p>
+</div>
+<label class="sort-control" for="sortare">
+                Sortează
+                <select id="sortare" name="sortare">
+<option value="recommended">Recomandate</option>
+<option value="price-asc">Preț crescător</option>
+<option value="price-desc">Preț descrescător</option>
+<option value="newest">Anunțuri noi</option>
+<option value="km-asc">Cei mai puțini kilometri</option>
+</select>
+</label>
+</div>
+<div class="cards listing-cards"></div>
+<nav aria-label="Navigare pagini" class="pagination" hidden=""></nav>
+</section>
+<footer>
+<div class="footer-grid">
+<div>
+<h2>
+<span style="color:#d4af37;">Ro</span><span style="color:#ffffff;">Carvio</span>
+</h2>
+<p>
+                Marketplace auto premium din România.
+            </p>
+<p>
+                Descoperă mașina visurilor tale.
+            </p>
+</div>
+<div>
+<h3>Navigare</h3>
+<a href="index.html">Acasă</a>
+<a href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a>
+<a href="contact.html">Contact</a>
+</div>
+<div>
+<h3>Legal</h3>
+<a href="termeni.html">Termeni și condiții</a>
+<a href="confidentialitate.html">Politica de confidențialitate</a>
+<a href="cookie.html">Politica cookie-urilor</a>
+<a href="siguranta.html">Centrul de siguranță</a>
+</div>
+<div>
+<h3>Contact</h3>
+<a class="footer-contact-row" href="tel:+40753465511"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M6.6 2.8 9.4 2a1.4 1.4 0 0 1 1.7.8l1.3 3.1a1.4 1.4 0 0 1-.3 1.5l-1.6 1.7a14.7 14.7 0 0 0 4.4 4.4l1.7-1.6a1.4 1.4 0 0 1 1.5-.3l3.1 1.3a1.4 1.4 0 0 1 .8 1.7l-.8 2.8a3 3 0 0 1-2.9 2.2C10.1 19.6 4.4 13.9 4.4 6a3 3 0 0 1 2.2-3.2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>0753 465 511</span></a>
+<a class="footer-contact-row" href="mailto:contact.rocarvio@gmail.com"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><path d="m4.2 7.2 7.8 6.1 7.8-6.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>contact.rocarvio@gmail.com</span></a>
+<div class="footer-contact-row footer-contact-location"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M12 21s6-5.6 6-12a6 6 0 1 0-12 0c0 6.4 6 12 6 12Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="9" fill="none" r="2" stroke="currentColor" stroke-width="1.8"></circle></svg><span>București, România</span></div>
+</div>
+</div>
+<div class="copyright">
+
+        © 2026 RoCarvio. Toate drepturile rezervate.
+
+    </div>
+</footer>
+</main>
+<aside aria-live="polite" class="compare-bar" id="compareBar"><div class="compare-bar-inner"><div class="compare-summary"><span class="compare-icon">⚖</span><div><strong id="compareCount">0 mașini selectate</strong><span id="compareNames">Alege două mașini pentru comparație.</span></div></div><div class="compare-bar-actions"><button class="compare-clear" id="compareClear" type="button">Șterge</button><a aria-disabled="true" class="compare-go disabled" href="compara.html" id="compareGo">Compară acum →</a></div></div></aside>
+<script defer="" src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script defer="" src="assets/js/data/car-brands.js?v=779b2fc4939f"></script>
+<script defer="" src="assets/js/data/car-models.js?v=6c4bd9ebcbf3"></script>
+<script defer="" src="assets/js/services/local-listings-feed.js?v=29567f73edf5" type="module"></script>
+<script src="assets/js/firebase/bridge.js?v=cbe726d68c6b" type="module"></script>
+<script defer="" src="assets/js/services/listing-published-at.js?v=be13a895d908"></script>
+<script defer="" src="assets/js/services/price-currency.js?v=08930c9afe54"></script>
+<script defer="" src="assets/js/services/favorites.js?v=3068fc5bf30a"></script>
+<script defer="" src="assets/js/components/listing-filters.js?v=12a44015f6f5"></script>
+<script defer="" src="assets/js/services/alerts.js?v=9a1f8576e9ed"></script>
+<script defer="" src="assets/js/services/compare.js?v=e5eab717fff5" type="module"></script> <script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/firebase/data-sync.js?v=434c32834f17" type="module"></script>
+<script src="assets/js/components/chatbot.js?v=2357c5c07795"></script>
+<script src="assets/js/core/card-image-link.js?v=f4ae1590f2ac"></script>
+<script defer="" src="assets/js/components/mobile-filter-controls.js?v=d9f56ebacfcf"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+<script defer="" src="assets/js/core/hero-press-feedback.js?v=25e8ca0de380"></script>
+</body>
+</html>

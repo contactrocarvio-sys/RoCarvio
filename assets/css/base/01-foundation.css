@@ -1,0 +1,76 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+
+    /* Canonical typography and spacing scale. Keep values stable across pages. */
+    --rc-text-2xs:9px;
+    --rc-text-xs:10px;
+    --rc-text-sm:11px;
+    --rc-text-body-sm:12px;
+    --rc-text-body:13px;
+    --rc-text-md:14px;
+    --rc-text-lg:15px;
+    --rc-text-base:16px;
+    --rc-text-title-sm:18px;
+    --rc-text-title:20px;
+    --rc-text-title-lg:24px;
+    --rc-leading-tight:1.2;
+    --rc-leading-snug:1.3;
+    --rc-leading-normal:1.4;
+    --rc-leading-relaxed:1.5;
+    --rc-leading-loose:1.6;
+    --rc-space-1:4px;
+    --rc-space-2:6px;
+    --rc-space-3:8px;
+    --rc-space-4:10px;
+    --rc-space-5:12px;
+    --rc-space-6:14px;
+    --rc-space-7:16px;
+    --rc-space-8:18px;
+    --rc-space-9:20px;
+    --rc-space-10:24px;
+    --rc-space-11:28px;
+    --rc-space-12:32px;
+    --rc-space-13:40px;
+    --rc-space-14:48px;
+
+    --app-height:100vh;
+    --app-height-safe:100vh;
+}
+
+@supports (height:100svh){
+    :root{
+        --app-height:100svh;
+        --app-height-safe:100svh;
+    }
+}
+
+@supports (height:100dvh){
+    :root{
+        --app-height:100dvh;
+        --app-height-safe:100dvh;
+    }
+}
+
+html,body{
+    min-height:100%;
+}
+
+body{
+    min-height:var(--app-height);
+    min-height:var(--app-height-safe);
+}
+
+/* Aliniere uniformă pentru informațiile din toate cardurile auto */
+.cards .card-content h3{
+    min-height:60px;
+}
+.cards .card-content .listing-published-at{
+    min-height:17px;
+}
+
+html.modal-page-locked,body.modal-page-locked{overflow:hidden;overscroll-behavior:none}

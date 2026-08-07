@@ -1,0 +1,26 @@
+.rocarvio-verified-icon {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  margin-left: 7px;
+  vertical-align: -3px;
+  background: #d4af37;
+  clip-path: polygon(50% 0,61% 10%,75% 5%,82% 19%,97% 22%,94% 38%,100% 50%,90% 61%,95% 76%,80% 82%,76% 97%,61% 93%,50% 100%,38% 90%,24% 96%,18% 81%,3% 76%,7% 61%,0 50%,10% 38%,5% 24%,20% 18%,24% 3%,39% 8%);
+}
+.rocarvio-verified-icon:after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  width: 7px;
+  height: 4px;
+  border-left: 2px solid #555b60;
+  border-bottom: 2px solid #555b60;
+  transform: rotate(-45deg);
+}
+.dealer-card-owner { display:flex; align-items:center; min-height:20px; margin:-2px 0 var(--rc-space-3)!important; color:#87929b!important; font-size:var(--rc-text-sm) !important; }
+.dealer-package-inline { display:block; margin-top:7px; color:#c7a83a; font-size:var(--rc-text-sm); font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+.has-dealer-logo{background-color:#111!important;background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important}
+

@@ -1,0 +1,799 @@
+/* =====================================================
+   ROCARVIO — OPTIMIZARE GLOBALĂ RESPONSIVE ȘI LIZIBILITATE
+   Telefon 320–600px · tabletă 601–1024px · laptop 1025–1600px · desktop mare
+===================================================== */
+:root{
+    --rc-page-max:1600px;
+    --rc-gutter:clamp(16px,4vw,64px);
+    --rc-section-space:clamp(48px,7vw,96px);
+    --rc-card-gap:clamp(16px,2.2vw,30px);
+}
+
+body{
+    -moz-osx-font-smoothing:grayscale;
+}
+
+main,section,article,aside,header,footer,form,fieldset,
+main > *,section > *,article > *,form > *{
+    min-width:0;
+}
+
+h1,h2,h3,h4{
+    text-wrap:balance;
+    overflow-wrap:break-word;
+}
+
+p,li,label,small,strong,a,button,input,select,textarea{
+    overflow-wrap:break-word;
+}
+
+input,select,textarea,button{
+    max-width:100%;
+}
+
+button,
+[role="button"],
+.btn-publica,.btn-search,.btn-reset,.hero-action,
+.contact-submit,.detail-contact-button,.detail-share-button,.detail-report-button,
+.valuation-submit,.publish-submit-area button,
+.dealer-public-heading > a,.dealer-public-plans button,
+.about-hero-actions a,.about-safety > a,.safety-report a{
+    min-height:44px;
+}
+
+/* Titluri de secțiune uniforme */
+.section-title{
+    gap:var(--rc-space-6) var(--rc-space-10);
+    flex-wrap:wrap;
+}
+.section-title h2{
+    font-size:clamp(27px,3vw,40px);
+    line-height:1.18;
+}
+.section-title a,
+.section-title button{
+    flex:0 0 auto;
+}
+
+/* Carduri auto: dimensiuni constante și text care nu dispare */
+.cards{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:var(--rc-card-gap);
+    align-items:stretch;
+}
+.cards .card img{
+    width:100%;
+    aspect-ratio:16/10;
+    height:auto;
+    min-height:210px;
+    object-fit:cover;
+}
+.cards .card-content h3{
+    min-height:calc(1.3em * 2);
+}
+.cards .card-content > p:not(.listing-published-at){
+    min-height:0;
+    color:#c7c7c7;
+    overflow:visible;
+}
+.cards .card-content h4{
+    min-height:0;
+}
+.cards .card-content .specs{
+    gap:var(--rc-space-3);
+}
+.cards .card-content .specs span{
+    min-height:44px;
+    overflow:visible;
+}
+.cards .card-content .listing-published-at{
+    color:#bdbdbd;
+    line-height:var(--rc-leading-relaxed);
+    overflow:visible;
+}
+.cards .card-content .card-actions,
+.cards .card-content > a{
+    margin-top:auto;
+}
+
+/* Secțiunile principale de pe Acasă */
+.recomandate,.recently-viewed,.dealer-public-section{
+    width:min(92%,var(--rc-page-max));
+    margin-left:auto;
+    margin-right:auto;
+}
+.recomandate{margin-bottom:var(--rc-section-space)}
+.recently-viewed{margin-bottom:var(--rc-section-space)}
+.recently-viewed-grid.cards{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.dealer-public-section{
+    margin-top:0;
+    margin-bottom:var(--rc-section-space);
+    padding:clamp(24px,4vw,52px);
+}
+.dealer-public-heading{
+    gap:var(--rc-space-9);
+    flex-wrap:wrap;
+}
+.dealer-public-heading > div{
+    flex:1 1 620px;
+}
+.dealer-public-heading > a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+.dealer-public-benefits{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:var(--rc-space-5);
+}
+.dealer-public-benefits > div{
+    min-width:0;
+}
+.dealer-public-benefits strong{
+    font-size:clamp(12px,1vw,14px);
+    line-height:var(--rc-leading-normal);
+}
+.dealer-public-benefits small{
+    font-size:clamp(11px,.85vw,12px);
+    line-height:1.55;
+}
+.dealer-public-plans{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(14px,2vw,22px);
+    align-items:stretch;
+}
+.dealer-public-plans article{
+    min-width:0;
+    height:100%;
+}
+.dealer-public-plans h3{
+    font-size:clamp(19px,1.7vw,25px);
+    line-height:var(--rc-leading-snug);
+}
+.dealer-public-plans li,
+.dealer-public-note,
+.dealer-plans-intro p{
+    font-size:clamp(11.5px,.9vw,13px);
+    line-height:1.65;
+}
+
+/* Beneficii, newsletter și footer */
+.beneficii{
+    padding:clamp(52px,7vw,88px) var(--rc-gutter);
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:var(--rc-card-gap);
+}
+.beneficiu{
+    min-width:0;
+    height:100%;
+}
+.beneficiu h3{
+    font-size:clamp(17px,1.4vw,21px);
+    line-height:var(--rc-leading-snug);
+}
+.beneficiu p{
+    font-size:clamp(12px,1vw,14px);
+    line-height:1.7;
+}
+.newsletter{
+    gap:var(--rc-space-10);
+    padding-left:var(--rc-gutter);
+    padding-right:var(--rc-gutter);
+}
+.newsletter-left,.newsletter-right{min-width:0}
+.newsletter h2{
+    font-size:clamp(25px,3vw,39px);
+    line-height:var(--rc-leading-tight);
+}
+.newsletter p{
+    font-size:clamp(13px,1.2vw,16px);
+    line-height:1.65;
+}
+.newsletter-right input{
+    min-width:0;
+}
+.footer-grid{
+    grid-template-columns:1.3fr repeat(3,minmax(150px,1fr));
+    gap:clamp(24px,4vw,55px);
+}
+.footer-grid > div{min-width:0}
+.footer-grid p,.footer-grid a{
+    font-size:clamp(12px,.9vw,14px);
+    line-height:1.65;
+}
+
+/* Hero principal și hero-uri interne */
+.hero-content{
+    width:min(92%,1700px);
+    min-width:0;
+}
+.hero-text h2{
+    font-size:clamp(48px,5.4vw,78px);
+}
+.hero-text p{
+    font-size:clamp(16px,1.4vw,20px);
+}
+.hero-buttons{
+    max-width:560px;
+}
+.hero-buttons .hero-action{
+    padding-inline:clamp(18px,2.4vw,38px);
+    text-align:center;
+}
+
+.page-hero,.listing-hero,.about-hero,.contact-hero,.publish-hero,
+.valuation-hero,.safety-hero,.legal-hero,.compare-hero,
+.account-heading,.seller-public-hero,.messages-heading{
+    min-width:0;
+}
+
+.about-hero h2,.contact-hero h2,.publish-hero h1,.valuation-hero h1,
+.safety-hero h1,.legal-hero h1,.compare-hero h1,.account-heading h1,
+.messages-heading h1,.seller-public-hero h1{
+    line-height:1.18;
+}
+
+/* Filtre și rezultate Mașini */
+.listing-page{
+    min-width:0;
+}
+.listing-filters{
+    width:min(92%,1500px);
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:var(--rc-space-7);
+}
+.listing-filters .filtru{
+    min-width:0;
+}
+.listing-filters .filtru label,
+.sort-control,
+.advanced-filters .filtru label{
+    font-size:clamp(12px,.9vw,14px);
+    line-height:var(--rc-leading-normal);
+}
+.listing-filters input,.listing-filters select,
+.advanced-filters input,.advanced-filters select{
+    min-width:0;
+}
+.listing-filter-actions{
+    min-width:0;
+    flex-wrap:wrap;
+}
+.listing-filter-actions > button{
+    flex:1 1 150px;
+    white-space:normal;
+}
+.listing-results{
+    width:min(92%,1600px);
+}
+.listing-toolbar{
+    gap:var(--rc-space-7);
+    flex-wrap:wrap;
+}
+.listing-toolbar > div{
+    flex:1 1 280px;
+}
+.sort-control{
+    min-width:min(100%,240px);
+}
+.sort-control select{
+    min-width:0;
+}
+.pagination{
+    flex-wrap:wrap;
+}
+
+/* Detalii anunț */
+.detail-main{
+    width:min(92%,1500px);
+}
+.detail-layout{
+    grid-template-columns:minmax(0,1.55fr) minmax(330px,.75fr);
+    gap:clamp(20px,2.5vw,32px);
+}
+.detail-main-image{
+    height:clamp(390px,42vw,590px);
+}
+.detail-summary{
+    min-width:0;
+}
+.detail-heading h1{
+    font-size:clamp(28px,3vw,38px);
+}
+.detail-price{
+    font-size:clamp(30px,3vw,40px);
+}
+.detail-specs strong,.detail-features span,
+.detail-section p,.seller-contact span,.seller-contact p{
+    font-size:clamp(12px,.95vw,14px);
+}
+.detail-content{
+    gap:clamp(18px,2.5vw,30px);
+}
+
+/* Formulare: publicare, autentificare, contact, evaluare */
+.publish-main,.auth-main,.valuation-main,.safety-main,.legal-main,
+.account-main,.messages-main,.seller-public-main{
+    width:min(92%,1500px);
+}
+.publish-section,.auth-card,.contact-form-card,.valuation-form,
+.account-panel,.seller-company-details{
+    min-width:0;
+}
+.publish-grid,.auth-two-columns,.valuation-fields,
+.contact-form-grid,.dealer-upgrade-business-fields{
+    min-width:0;
+}
+.publish-section label,.auth-card label,.contact-form-card label,
+.valuation-form label,.account-settings-card label,
+.seller-review-form label,.seller-message-form label{
+    font-size:clamp(12px,.9vw,14px);
+    line-height:1.45;
+}
+.publish-section input,.publish-section select,.publish-section textarea,
+.auth-card input,.auth-card select,.auth-card textarea,
+.contact-form-card input,.contact-form-card select,.contact-form-card textarea,
+.valuation-form input,.valuation-form select,.valuation-form textarea,
+.account-settings-card input,.account-settings-card select,.account-settings-card textarea{
+    font-size:clamp(13px,1vw,15px);
+}
+.publish-section-title p,.publish-description small,.publish-field-feedback,
+.publish-tuning-note,.publish-review p,.publish-review li,
+.auth-helper,.auth-feedback,.contact-form-note,.valuation-note,
+.account-heading p,.account-dashboard span,.account-dashboard b{
+    font-size:clamp(11px,.85vw,12.5px);
+    line-height:var(--rc-leading-loose);
+}
+.publish-photo-preview{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+/* Pagini de conținut, siguranță și profil dealer */
+.legal-content,.legal-main section:not(.legal-hero){
+    min-width:0;
+}
+.legal-main section:not(.legal-hero) p,
+.legal-main section:not(.legal-hero) li{
+    font-size:clamp(13px,1vw,15px);
+    line-height:1.8;
+}
+.about-story-grid,.about-values-grid,.about-steps-grid,
+.safety-quick,.safety-guides,.safety-check-grid,
+.valuation-how > div:last-child,.messages-help-grid,
+.seller-company-details-grid{
+    min-width:0;
+}
+.about-story-main p,.about-mission p,.about-values-grid p,.about-steps-grid p,
+.about-safety p,.safety-hero p,.safety-warning p,.safety-quick p,
+.safety-guides li,.safety-checklist p,.safety-check-grid label,
+.safety-report p,.valuation-how p,.messages-help-grid p,
+.seller-public-hero p,.seller-company-description,
+.seller-company-details-grid strong,.seller-company-details-grid a{
+    font-size:clamp(12px,.95vw,14px);
+    line-height:1.7;
+}
+
+/* Mesaje: nu micșora excesiv textul conversațiilor */
+.messages-workspace{
+    min-width:0;
+}
+.conversation-preview strong,.active-conversation-car h2{
+    font-size:clamp(13px,1vw,16px);
+}
+.conversation-preview-message,.active-conversation-car p,
+.message-bubble p,.messages-help-grid p,
+.conversation-reply textarea,.conversation-reply-status{
+    font-size:clamp(11.5px,.9vw,13px);
+    line-height:1.55;
+}
+.conversation-car-actions{
+    flex-wrap:wrap;
+}
+.conversation-car-actions > *{
+    white-space:normal;
+    text-align:center;
+}
+
+/* Comparație: pe ecrane mici păstrăm textul lizibil prin scroll orizontal */
+.compare-container{
+    min-width:0;
+}
+.compare-grid{
+    min-width:0;
+}
+
+/* TABLETĂ ȘI LAPTOP MIC */
+@media (max-width:1280px){
+    .cards,.recently-viewed-grid.cards{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .listing-filters{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .beneficii{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .footer-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width:1050px){
+    .detail-layout{
+        grid-template-columns:1fr;
+    }
+    .detail-summary{
+        position:static;
+    }
+    .dealer-public-benefits{
+        grid-template-columns:1fr;
+    }
+    .dealer-public-plans{
+        grid-template-columns:1fr;
+    }
+    .dealer-public-plans article{
+        max-width:760px;
+        width:100%;
+        margin-inline:auto;
+    }
+    .contact-layout,.valuation-layout,.legal-hero,
+    .contact-hero,.publish-hero,.about-hero{
+        grid-template-columns:1fr;
+    }
+    .about-story-grid{
+        grid-template-columns:1fr;
+    }
+    .about-values-grid,.about-steps-grid,
+    .valuation-how > div:last-child,.messages-help-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .contact-hero-image,.legal-hero-image,.about-hero-image{
+        width:100%;
+        max-width:760px;
+        margin-inline:auto;
+    }
+}
+
+/* TELEFON ȘI TABLETĂ PORTRET */
+@media (max-width:768px){
+    html{scroll-padding-top:100px}
+
+    body{
+        font-size:var(--rc-text-lg);
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,textarea{
+        font-size:var(--rc-text-base) !important;
+    }
+
+    .recomandate,.recently-viewed,.dealer-public-section,
+    .listing-filters,.listing-results,.detail-main,
+    .publish-main,.auth-main,.valuation-main,.safety-main,.legal-main,
+    .account-main,.messages-main,.seller-public-main,
+    .contact-hero,.contact-layout,.contact-faq{
+        width:calc(100% - 28px);
+    }
+
+    .section-title{
+        align-items:flex-start;
+        flex-direction:column;
+        margin-bottom:var(--rc-space-10);
+    }
+    .section-title a,.section-title button{
+        width:100%;
+        min-height:44px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+    }
+
+    .hero{
+        min-height:0;
+        padding:var(--rc-space-14) 0 42px;
+    }
+    .hero-content{
+        width:calc(100% - 28px);
+        gap:30px;
+        flex-direction:column;
+        text-align:center;
+    }
+    .hero-text h2{
+        max-width:100%;
+        margin-inline:auto;
+        font-size:clamp(36px,10vw,54px);
+        letter-spacing:-1px;
+    }
+    .hero-text p{
+        max-width:620px;
+        margin-inline:auto;
+        margin-bottom:30px;
+        font-size:var(--rc-text-lg);
+        line-height:1.7;
+    }
+    .hero-buttons{
+        width:100%;
+        max-width:560px;
+        margin-inline:auto;
+    }
+    .hero-image{
+        width:100%;
+        min-height:220px;
+        justify-content:center;
+    }
+    .hero-image::before{
+        width:min(90vw,520px);
+        height:min(90vw,520px);
+        right:50%;
+        transform:translate(50%,-50%);
+    }
+    .hero-image img,.hero-image img:hover{
+        width:min(760px,128vw);
+        max-width:none;
+        transform:none;
+    }
+
+    .cards,.recently-viewed-grid.cards{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .cards .card img{
+        min-height:180px;
+    }
+
+    .dealer-public-section{
+        padding:var(--rc-space-10) var(--rc-space-7);
+        border-radius:18px;
+    }
+    .dealer-public-heading{
+        align-items:stretch;
+        flex-direction:column;
+    }
+    .dealer-public-heading > a{
+        width:100%;
+    }
+
+    .beneficii{
+        padding:52px var(--rc-space-6);
+    }
+    .newsletter{
+        padding:34px var(--rc-space-8);
+        align-items:stretch;
+        flex-direction:column;
+        text-align:left;
+    }
+    .newsletter-right{
+        width:100%;
+        display:grid;
+        grid-template-columns:1fr;
+        gap:var(--rc-space-4);
+    }
+    .newsletter-right input,.newsletter-right button{
+        width:100%;
+        min-height:48px;
+    }
+    footer{
+        padding-left:var(--rc-space-8);
+        padding-right:var(--rc-space-8);
+    }
+
+    .listing-filters{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        padding:var(--rc-space-8);
+    }
+    .advanced-filters-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .listing-filter-actions{
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .listing-filter-actions > button{
+        width:100%;
+        min-height:48px;
+    }
+    .listing-toolbar{
+        align-items:stretch;
+        flex-direction:column;
+    }
+    .sort-control{
+        width:100%;
+    }
+
+    .detail-main{
+        padding-top:26px;
+    }
+    .detail-main-image{
+        height:clamp(270px,72vw,460px);
+    }
+    .detail-content{
+        grid-template-columns:1fr;
+    }
+    .detail-summary,.detail-section,.seller-profile-section,
+    .seller-company-details{
+        padding:22px var(--rc-space-7);
+    }
+    .detail-thumbnails{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+
+    .publish-hero,.contact-hero,.legal-hero,
+    .valuation-hero,.safety-hero,.about-hero,
+    .account-heading,.seller-public-hero,.messages-heading{
+        min-height:0;
+        padding:26px var(--rc-space-8);
+    }
+    .publish-hero h1,.contact-hero h2,.legal-hero h1,
+    .valuation-hero h1,.safety-hero h1,.about-hero h2,
+    .account-heading h1,.messages-heading h1{
+        font-size:clamp(30px,8vw,40px);
+    }
+    .publish-section,.auth-card,.contact-form-card,.contact-info-card,
+    .contact-alert-card,.valuation-form,.valuation-result,
+    .safety-warning,.safety-checklist,.safety-report{
+        padding:22px var(--rc-space-7);
+    }
+    .publish-grid,.auth-two-columns,.valuation-fields,
+    .contact-form-grid,.dealer-upgrade-business-fields,
+    .seller-company-details-grid{
+        grid-template-columns:1fr;
+    }
+    .publish-photo-preview{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .publish-equipment fieldset,
+    .publish-brand-equipment > div{
+        grid-template-columns:1fr;
+    }
+    .publish-submit-area,.about-safety,.safety-report{
+        align-items:stretch;
+        flex-direction:column;
+    }
+    .publish-submit-area button,.about-safety > a,.safety-report a{
+        width:100%;
+        justify-content:center;
+        text-align:center;
+    }
+
+    .about-values-grid,.about-steps-grid,
+    .valuation-how > div:last-child,.messages-help-grid,
+    .safety-quick,.safety-guides,.safety-check-grid{
+        grid-template-columns:1fr;
+    }
+
+    .messages-workspace{
+        grid-template-columns:1fr;
+        overflow:visible;
+    }
+    .messages-sidebar{
+        border-right:0;
+        border-bottom:1px solid rgba(255,255,255,.09);
+    }
+    .active-conversation-car{
+        grid-template-columns:58px minmax(0,1fr);
+    }
+    .conversation-car-actions{
+        grid-column:1/-1;
+        width:100%;
+    }
+    .conversation-car-actions > *{
+        flex:1 1 120px;
+        justify-content:center;
+    }
+
+    .compare-container{
+        width:calc(100% - 20px);
+        overflow-x:auto;
+        overscroll-behavior-inline:contain;
+        -webkit-overflow-scrolling:touch;
+    }
+    .compare-grid{
+        min-width:720px;
+    }
+    .compare-car-head img{
+        height:140px;
+    }
+    .dealer-public-heading > div,
+    .listing-toolbar > div{
+        flex:0 1 auto;
+    }
+}
+
+/* TELEFON MIC */
+@media (max-width:560px){
+    .cards,.recently-viewed-grid.cards,
+    .beneficii,.footer-grid,
+    .listing-filters,.advanced-filters-grid,
+    .listing-filter-actions{
+        grid-template-columns:1fr;
+    }
+
+    .cards .card{
+        width:100%;
+    }
+    .cards .card img{
+        min-height:0;
+        aspect-ratio:16/10;
+    }
+    .cards .card-content h3{
+        font-size:var(--rc-text-title);
+        -webkit-line-clamp:unset;
+        display:block;
+        overflow:visible;
+    }
+    .cards .card-content .specs{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+
+    .hero-buttons{
+        grid-template-columns:1fr;
+    }
+    .hero-buttons .valuation-action{
+        grid-column:auto;
+    }
+
+    .dealer-public-plans article{
+        padding-left:var(--rc-space-7);
+        padding-right:var(--rc-space-7);
+    }
+
+    .footer-grid{
+        text-align:left;
+    }
+    .footer-grid a{
+        min-height:34px;
+        display:flex;
+        align-items:center;
+    }
+
+    .detail-specs,.detail-features{
+        grid-template-columns:1fr;
+    }
+    .detail-main-image{
+        height:clamp(235px,72vw,360px);
+    }
+    .detail-thumbnails button{
+        min-height:64px;
+    }
+
+    .publish-photo-preview{
+        grid-template-columns:1fr;
+    }
+    .publish-photo-preview > div{
+        height:auto;
+        aspect-ratio:16/10;
+    }
+
+    .conversation-reply{
+        grid-template-columns:1fr;
+    }
+    .conversation-reply button{
+        min-height:48px;
+    }
+}
+
+/* Ecrane foarte înguste: evită orice tăiere accidentală */
+@media (max-width:360px){
+    body{min-width:0}
+    .recomandate,.recently-viewed,.dealer-public-section,
+    .listing-filters,.listing-results,.detail-main,
+    .publish-main,.auth-main,.valuation-main,.safety-main,.legal-main,
+    .account-main,.messages-main,.seller-public-main,
+    .contact-hero,.contact-layout,.contact-faq,
+    .hero-content{
+        width:calc(100% - 20px);
+    }
+    .cards .card-content{
+        padding:var(--rc-space-7) var(--rc-space-6);
+    }
+    .cards .card-content .specs span{
+        padding-inline:4px;
+        font-size:var(--rc-text-xs);
+    }
+}
+
+
+/* Corecție pentru flex în coloană: flex-basis-ul de desktop nu devine înălțime pe mobil */

@@ -1,0 +1,69 @@
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { firebaseDb } from "../firebase/config.js";
+import { listingPhotoSources } from "../services/listing-media.js";
+import { normalizeListingTimestamps } from "../services/listing-lifecycle.js";
+
+const LISTINGS_KEY = "rocarvioLocalListings";
+const listingId = new URLSearchParams(window.location.search).get("id");
+
+const readCachedListings = () => {
+    try {
+        const value = JSON.parse(localStorage.getItem(LISTINGS_KEY) || "[]");
+        return Array.isArray(value) ? value : [];
+    } catch {
+        return [];
+    }
+};
+
+const normalizeListing = (data, id) => {
+    const listing = normalizeListingTimestamps({ ...data, id: String(id) });
+    listing.photos = listingPhotoSources(listing);
+    listing.mainPhoto = listing.photos[0] || "";
+    return listing;
+};
+
+const cacheListing = (listing) => {
+    window.RoCarvioCurrentListing = listing;
+    const listings = readCachedListings();
+    const firstPhoto = listingPhotoSources(listing)[0] || "";
+    const cacheListingValue = {
+        ...listing,
+        // În cache păstrăm doar fotografia principală; galeria completă rămâne în
+        // window.RoCarvioCurrentListing, citită direct din Firestore.
+        photos: firstPhoto ? [firstPhoto] : [],
+    };
+    const index = listings.findIndex((item) => String(item.id) === String(listing.id));
+    if (index >= 0) listings[index] = { ...listings[index], ...cacheListingValue };
+    else listings.push(cacheListingValue);
+    try {
+        localStorage.setItem(LISTINGS_KEY, JSON.stringify(listings));
+    } catch (error) {
+        console.warn("RoCarvio: anunțul este afișat direct din Firebase; cache-ul local este plin.", error);
+    }
+};
+
+try {
+    if (listingId) {
+        const snapshot = await getDoc(doc(firebaseDb, "listings", String(listingId)));
+        if (snapshot.exists()) {
+            const remoteListing = normalizeListing(snapshot.data(), snapshot.id);
+            if (!remoteListing.photos.length) {
+                const cachedListing = readCachedListings()
+                    .find((item) => String(item.id) === String(snapshot.id));
+                remoteListing.photos = listingPhotoSources(cachedListing || {});
+            }
+            cacheListing(remoteListing);
+        }
+    }
+} catch (error) {
+    console.warn("RoCarvio: anunțul nu a putut fi citit momentan din Firebase; se folosește cache-ul local.", error);
+}
+
+try {
+    await import("./anunt-local.js?v=20260803-engine-emissions-3");
+} finally {
+    document.documentElement.classList.remove("rocarvio-detail-loading");
+}

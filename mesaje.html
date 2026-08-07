@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<style>html,body{background:#080808}</style>
+<title>Mesajele mele - RoCarvio</title>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+
+</head>
+<body class="messages-page">
+<header>
+<div class="logo-brand">
+<a class="logo-link" href="index.html">
+<img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/>
+<h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1>
+</a>
+</div>
+<nav>
+<a href="index.html">Acasă</a>
+<a href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a>
+<a href="contact.html">Contact</a>
+</nav>
+<div class="header-buttons">
+<a class="favorites-link" href="masini.html?favorite=1">Favorite</a>
+<a class="messages-link" href="mesaje.html">Mesaje</a>
+<a class="login-link" href="login.html">Login</a>
+</div>
+</header>
+<main class="messages-main">
+<div class="messages-heading">
+<span>CONVERSAȚII</span>
+<div class="messages-heading-title">
+<img alt="" aria-hidden="true" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/>
+<h1>Mesajele mele</h1>
+</div>
+<p>Discuțiile tale despre anunțurile RoCarvio.</p>
+</div>
+<section class="messages-workspace" id="messagesWorkspace">
+<aside class="messages-sidebar">
+<div class="messages-sidebar-heading">
+<div><span>INBOX</span><h2>Conversații</h2></div>
+<b id="conversationCount">0</b>
+</div>
+<label class="messages-search" for="conversationSearch">
+<span>⌕</span>
+<input id="conversationSearch" name="conversationSearch" placeholder="Caută după mașină sau persoană" type="search"/>
+</label>
+<div class="conversations-list" id="conversationsList"></div>
+</aside>
+<section class="active-conversation" hidden="" id="activeConversation">
+<div class="active-conversation-car">
+<img alt="" id="activeConversationImage"/>
+<div><span>DISCUȚIE DESPRE ANUNȚ</span><h2 id="activeConversationTitle"></h2><p id="activeConversationPerson"></p></div>
+<div class="conversation-car-actions">
+<button class="conversation-report" id="reportConversation" type="button">Raportează</button>
+<button class="conversation-block" id="blockConversationUser" type="button">Blochează</button>
+<button class="conversation-delete" id="deleteConversation" type="button">Șterge conversația</button>
+<a href="#" id="activeConversationListing">Vezi anunțul</a>
+</div>
+</div>
+<div class="conversation-messages" id="activeConversationMessages"></div>
+<form class="conversation-reply" id="conversationReplyForm">
+<textarea aria-label="Mesajul tău" id="conversationReplyText" name="conversationReplyText" maxlength="500" placeholder="Scrie un mesaj..." required="" rows="2"></textarea>
+<button type="submit">Trimite</button>
+<small class="conversation-reply-status" id="conversationReplyStatus">Nu trimite date bancare și nu plăti în avans fără verificarea mașinii.</small>
+</form>
+</section>
+<div class="conversation-placeholder" id="conversationPlaceholder">
+<div>✦</div>
+<h2>Alege o conversație</h2>
+<p>Selectează o discuție din stânga pentru a vedea toate mesajele.</p>
+</div>
+</section>
+<div class="messages-empty" hidden="" id="messagesEmpty">
+<div>✦</div>
+<h2>Nu ai încă mesaje</h2>
+<p>Deschide un anunț și contactează vânzătorul pentru a începe prima conversație.</p>
+<a href="masini.html">Descoperă mașinile</a>
+</div>
+<section class="messages-help">
+<div class="messages-help-heading">
+<div><span>RECOMANDĂRI ROCARVIO</span><h2>Discută și cumpără în siguranță</h2></div>
+<div class="messages-help-actions">
+<a href="masini.html">Vezi mașinile</a>
+<a href="cont.html#anunturile-mele">Anunțurile mele</a>
+</div>
+</div>
+<div class="messages-help-grid">
+<article><b>01</b><div><h3>Păstrează discuția aici</h3><p>Mesajele din aplicație te ajută să păstrezi toate detaliile într-un singur loc.</p></div></article>
+<article><b>02</b><div><h3>Verifică mașina</h3><p>Programează o vizionare și o verificare într-un service înainte de cumpărare.</p></div></article>
+<article><b>03</b><div><h3>Evită plata în avans</h3><p>Nu trimite bani și nu comunica date bancare înainte să verifici mașina și actele.</p></div></article>
+</div>
+</section>
+</main>
+<div class="conversation-report-modal" hidden="" id="conversationReportModal">
+<form class="conversation-report-card" id="conversationReportForm">
+<button aria-label="Închide" id="closeConversationReport" type="button">×</button>
+<span>SIGURANȚĂ ROCARVIO</span><h2>Raportează conversația</h2>
+<p>Spune-ne pe scurt ce s-a întâmplat. Echipa RoCarvio va putea analiza conversația raportată.</p>
+<label for="conversationReportReason">Motiv<select id="conversationReportReason" name="conversationReportReason" required=""><option value="">Alege motivul</option><option>Tentativă de fraudă</option><option>Link suspect</option><option>Limbaj nepotrivit</option><option>Spam</option><option>Alt motiv</option></select></label>
+<label for="conversationReportDetails">Detalii<textarea id="conversationReportDetails" name="conversationReportDetails" maxlength="500" placeholder="Descrie situația" required="" rows="4"></textarea></label>
+<div><button id="cancelConversationReport" type="button">Renunță</button><button type="submit">Trimite raportarea</button></div>
+</form>
+</div>
+<script src="assets/js/services/email-notifications.js?v=7d45c469f1f5"></script>
+<script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/data/demo-listings.js?v=84737d7ad80d"></script>
+<script data-load-script="mesaje.js?v=8af79fd79e60" data-require-auth="" src="assets/js/firebase/bootstrap.js?v=7e3e02ac47cd" type="module"></script>
+<script src="assets/js/firebase/bridge.js?v=cbe726d68c6b" type="module"></script>
+<script src="assets/js/firebase/data-sync.js?v=434c32834f17" type="module"></script>
+<script src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script src="assets/js/components/chatbot.js?v=2357c5c07795"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+</body>
+</html>

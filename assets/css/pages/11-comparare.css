@@ -1,0 +1,618 @@
+/*==================================================
+                  COMPARARE MAȘINI
+==================================================*/
+
+.card-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:var(--rc-space-4);
+}
+
+.card-actions .details-link{
+    display:block;
+}
+
+.card-actions .details-link button,
+.compare-btn{
+    width:100%;
+    height:48px;
+    border-radius:12px;
+    font-size:var(--rc-text-md);
+    font-weight:600;
+}
+
+.compare-btn{
+    border:1px solid #d4af37;
+    background:#fff;
+    color:#a27c12;
+}
+
+.compare-btn:hover,
+.compare-btn.selected{
+    background:#111;
+    border-color:#111;
+    color:#d4af37;
+    transform:translateY(-3px);
+}
+
+.compare-bar{
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    z-index:1000;
+    width:min(940px,calc(100% - 30px));
+    transform:translate(-50%,140%);
+    opacity:0;
+    pointer-events:none;
+    transition:.38s ease;
+}
+
+.compare-bar.visible{
+    transform:translate(-50%,0);
+    opacity:1;
+    pointer-events:auto;
+}
+
+.compare-bar-inner{
+    min-height:84px;
+    padding:15px var(--rc-space-8);
+    border:1px solid rgba(212,175,55,.42);
+    border-radius:20px;
+    background:rgba(11,11,11,.96);
+    box-shadow:0 22px 60px rgba(0,0,0,.32);
+    backdrop-filter:blur(16px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:25px;
+}
+
+.compare-summary{
+    display:flex;
+    align-items:center;
+    gap:var(--rc-space-6);
+    min-width:0;
+}
+
+.compare-icon{
+    width:48px;
+    height:48px;
+    flex:0 0 48px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(212,175,55,.55);
+    border-radius:12px;
+    background:linear-gradient(145deg,#1d1d1d,#0b0b0b);
+    color:#d4af37;
+    font-size:var(--rc-text-body);
+    font-weight:800;
+    letter-spacing:.3px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.03);
+}
+
+.compare-summary strong,
+.compare-summary span{
+    display:block;
+}
+
+.compare-summary strong{
+    color:#fff;
+    font-size:var(--rc-text-base);
+    margin-bottom:3px;
+}
+
+.compare-summary span{
+    max-width:470px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#aaa;
+    font-size:var(--rc-text-body);
+}
+
+.compare-bar-actions{
+    display:flex;
+    align-items:center;
+    gap:var(--rc-space-4);
+}
+
+.compare-clear,
+.compare-go{
+    height:46px;
+    padding:0 var(--rc-space-9);
+    border-radius:11px;
+    font-weight:600;
+    font-size:var(--rc-text-md);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.compare-clear{
+    border:1px solid rgba(255,255,255,.16);
+    background:transparent;
+    color:#ccc;
+}
+
+.compare-clear:hover{
+    border-color:#d4af37;
+    color:#d4af37;
+}
+
+.compare-go{
+    background:#d4af37;
+    color:#fff;
+}
+
+.compare-go:hover{
+    background:#be9820;
+    transform:translateY(-2px);
+}
+
+.compare-go.disabled{
+    opacity:.42;
+    pointer-events:none;
+}
+
+.compare-page{
+    min-height:var(--app-height);
+    background:#f4f5f7;
+    padding-bottom:90px;
+}
+
+.compare-hero{
+    padding:75px 7% 115px;
+    text-align:center;
+    background:linear-gradient(135deg,#050505 0%,#111 100%);
+    color:#fff;
+}
+
+.compare-hero h1{
+    font-size:52px;
+    line-height:1.15;
+    margin:var(--rc-space-3) 0 15px;
+}
+
+.compare-hero > p:last-child{
+    color:#bdbdbd;
+    font-size:17px;
+}
+
+.compare-container{
+    width:90%;
+    max-width:1200px;
+    margin:-65px auto 0;
+}
+
+.compare-grid{
+    display:grid;
+    grid-template-columns:220px repeat(2,minmax(0,1fr));
+    overflow:hidden;
+    border-radius:22px;
+    background:#fff;
+}
+
+.compare-car-head{
+    text-align:center;
+}
+
+.compare-car-head img{
+    width:100%;
+    height:210px;
+    object-fit:cover;
+}
+
+.compare-car-head h2{
+    color:#222;
+    margin-bottom:7px;
+}
+
+.compare-car-head strong{
+    color:#b88a12;
+}
+
+.compare-label{
+    background:#f7f7f7;
+    color:#555;
+    font-weight:600;
+}
+
+.compare-top-label{
+    border-top:none;
+    display:flex;
+    align-items:center;
+}
+
+.compare-value{
+    color:#222;
+    text-align:center;
+    font-weight:500;
+}
+
+.compare-page-actions{
+    margin-top:25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+
+.compare-back,
+.compare-clear-page,
+.compare-empty a{
+    padding:13px 21px;
+    border-radius:11px;
+    font-weight:600;
+}
+
+.compare-back{
+    background:#111;
+    color:#fff;
+}
+
+.compare-clear-page{
+    border:1px solid #d4af37;
+    background:#fff;
+    color:#9d7814;
+}
+
+.compare-empty{
+    padding:70px 25px;
+    text-align:center;
+    border-radius:22px;
+    background:#fff;
+    box-shadow:0 22px 60px rgba(0,0,0,.10);
+}
+
+.compare-empty-icon{
+    font-size:48px;
+    margin-bottom:var(--rc-space-6);
+}
+
+.compare-empty h2{
+    font-size:30px;
+    margin-bottom:var(--rc-space-4);
+}
+
+.compare-empty p{
+    color:#777;
+    margin-bottom:25px;
+}
+
+.compare-empty a{
+    display:inline-block;
+    background:#d4af37;
+    color:#fff;
+}
+
+@media(max-width:760px){
+    .card-actions{
+        grid-template-columns:1fr;
+    }
+
+    .compare-bar-inner{
+        flex-direction:column;
+    }
+
+    .compare-bar-actions{
+        width:100%;
+    }
+
+    .compare-clear,
+    .compare-go{
+        flex:1;
+    }
+
+    .compare-grid{
+        grid-template-columns:125px repeat(2,minmax(190px,1fr));
+        overflow-x:auto;
+    }
+
+    .compare-car-head{
+        padding:var(--rc-space-6);
+    }
+
+    .compare-car-head img{
+        height:145px;
+    }
+
+    .compare-hero h1{
+        font-size:38px;
+    }
+
+    .compare-page-actions{
+        flex-direction:column;
+    }
+
+    .compare-back,
+    .compare-clear-page{
+        width:100%;
+        text-align:center;
+    }
+}
+
+/* Navigatie desktop mai clara si mai bine proportionata */
+@media(min-width:901px){
+    header nav{gap:clamp(28px,3.2vw,52px)}
+    header nav a{
+        letter-spacing:.05px;
+    }
+    header .header-buttons > a{
+        min-height:46px;
+        line-height:var(--rc-leading-tight);
+    }
+}
+
+/* Sistem tipografic final: lizibil si uniform pe toate dispozitivele */
+body p,
+body li{line-height:1.7}
+
+button,
+input,
+select,
+textarea{
+    font-size:var(--rc-text-md);
+    line-height:1.45;
+}
+button,
+.btn,
+[class*="button"],
+[class*="submit"]{font-weight:700}
+
+.listing-kicker,
+.section-title > span,
+.dealer-public-heading > div > span,
+.dealer-section-heading > span,
+.contact-section-heading > span,
+.account-section-heading > span,
+.messages-heading > span,
+.publish-section-heading > span{
+    font-size:var(--rc-text-sm);
+    line-height:var(--rc-leading-normal);
+}
+
+/* Carduri auto */
+.cards .card-content h3{
+    min-height:54px;
+}
+.cards .card-content > p,
+.cards .card-content .listing-published-at{
+    font-size:var(--rc-text-body);
+    line-height:1.55;
+}
+.cards .card-content button,
+.cards .card-content > a{
+    font-size:var(--rc-text-md);
+}
+.badge,
+.listing-status{font-size:var(--rc-text-sm)}
+
+/* Formulare, filtre si texte ajutatoare */
+.filtru label,
+.form-group label,
+.auth-form label,
+.settings-form label,
+.feedback-form label,
+.dealer-form label,
+.publish-section label{
+    font-size:var(--rc-text-body);
+    line-height:1.45;
+}
+.form-hint,
+.field-hint,
+.auth-help,
+.publish-section small,
+.feedback-copy,
+.dealer-public-note{
+    font-size:var(--rc-text-body-sm);
+    line-height:var(--rc-leading-loose);
+}
+
+/* Detaliu anunt, cont, dealer, mesaje si pagini informative */
+.detail-heading p,
+.detail-published-date,
+.seller-meta,
+.account-email,
+.dashboard-card p,
+.dealer-stat span,
+.dealer-section-heading p,
+.notification-card p,
+.message-preview,
+.contact-card p,
+.legal-content p,
+.legal-content li{
+    font-size:var(--rc-text-body);
+}
+.detail-specs span,
+.detail-extra-grid span{font-size:var(--rc-text-body-sm)}
+.detail-specs strong,
+.detail-extra-grid strong{font-size:var(--rc-text-md)}
+.dashboard-card h3,
+.contact-card h3{font-size:var(--rc-text-title-sm)}
+
+/* Comparatie */
+.compare-label{font-size:var(--rc-text-body);line-height:var(--rc-leading-relaxed)}
+.compare-value,
+.compare-value > strong{font-size:var(--rc-text-md);line-height:var(--rc-leading-relaxed)}
+.compare-equipment li{font-size:var(--rc-text-body)}
+footer h3{font-size:var(--rc-text-base)}
+
+@media(max-width:900px){
+    body{font-size:var(--rc-text-lg)}
+    body small{font-size:var(--rc-text-sm)}
+    button{font-size:var(--rc-text-body)}
+    input,
+    select,
+    textarea{font-size:var(--rc-text-base) !important}
+
+    .cards .card-content h3{
+        min-height:0;
+        font-size:var(--rc-text-title-sm);
+    }
+    .cards .card-content > p,
+    .cards .card-content .listing-published-at{font-size:var(--rc-text-body)}
+    .cards .card-content h4{font-size:21px}
+    .cards .card-content .specs span{font-size:var(--rc-text-body-sm)}
+    .cards .card-content button,
+    .cards .card-content > a{font-size:var(--rc-text-body)}
+
+    .detail-heading p,
+    .detail-published-date,
+    .dashboard-card p,
+    .dealer-section-heading p,
+    .notification-card p,
+    .message-preview{font-size:var(--rc-text-body-sm)}
+
+    .compare-top-label{font-size:var(--rc-text-xs)}
+    .compare-section-title span{font-size:var(--rc-text-2xs)}
+    .compare-section-title strong{font-size:var(--rc-text-md)}
+    .compare-car-head h2{font-size:var(--rc-text-body)}
+    .compare-car-head strong{font-size:var(--rc-text-md)}
+    .compare-label{font-size:var(--rc-text-sm)}
+    .compare-value,
+    .compare-value > strong{font-size:var(--rc-text-body-sm)}
+    .compare-equipment li{font-size:var(--rc-text-sm)}
+
+    footer,
+    footer p,
+    footer a,
+    footer li{font-size:var(--rc-text-body-sm)}
+}
+
+@media(max-width:480px){
+    .cards .card-content{padding:var(--rc-space-8)}
+    .cards .card-content h3{font-size:17px}
+    .cards .card-content > p{font-size:var(--rc-text-body-sm)}
+    .cards .card-content h4{font-size:var(--rc-text-title)}
+    .cards .card-content .specs span{
+        min-height:44px;
+        padding:7px 5px;
+        font-size:var(--rc-text-sm);
+    }
+    .compare-label{font-size:10.5px}
+    .compare-value,
+    .compare-value > strong{font-size:var(--rc-text-sm)}
+    .compare-equipment li{font-size:var(--rc-text-xs)}
+}
+
+/* Planurile dealer de pe Acasa: text mare si contrast ridicat */
+.home-page .dealer-public-heading > div > span{font-size:var(--rc-text-body-sm)}
+.home-page .dealer-public-heading h2{font-size:32px;line-height:1.25}
+.home-page .dealer-public-heading p{
+    max-width:800px;
+    color:#bcbcbc;
+    font-size:var(--rc-text-md);
+    line-height:1.7;
+}
+.home-page .dealer-public-plans{gap:var(--rc-space-8)}
+.home-page .dealer-public-plans article{
+    min-height:315px;
+    padding:var(--rc-space-11);
+    display:flex;
+    flex-direction:column;
+}
+.home-page .dealer-public-plans article > span{
+    font-size:var(--rc-text-body-sm);
+    letter-spacing:1.4px;
+}
+.home-page .dealer-public-plans article > b{
+    padding:5px 9px;
+    font-size:var(--rc-text-2xs);
+}
+.home-page .dealer-public-plans h3{
+    margin:var(--rc-space-3) 0 13px;
+    font-size:21px;
+    line-height:1.35;
+}
+.home-page .dealer-public-plans article > strong{
+    font-size:34px;
+    line-height:var(--rc-leading-tight);
+}
+.home-page .dealer-public-plans article > strong small{
+    color:#aaa;
+    font-size:var(--rc-text-body-sm);
+}
+.home-page .dealer-public-plans ul{
+    margin:var(--rc-space-9) 0 0;
+    gap:var(--rc-space-4);
+}
+.home-page .dealer-public-plans li{
+    color:#c2c2c2;
+    font-size:var(--rc-text-body);
+    line-height:1.55;
+}
+.home-page .dealer-public-plans article > button{
+    height:49px;
+    margin-top:auto;
+    padding:0 var(--rc-space-6);
+    font-size:var(--rc-text-body);
+}
+.home-page .dealer-public-note{
+    margin-top:var(--rc-space-8);
+    color:#aaa;
+    font-size:var(--rc-text-body-sm);
+}
+
+@media(max-width:900px){
+    .home-page .dealer-public-heading h2{font-size:26px}
+    .home-page .dealer-public-heading p{font-size:var(--rc-text-body)}
+    .home-page .dealer-public-plans article{
+        min-height:285px;
+        padding:23px;
+    }
+    .home-page .dealer-public-plans h3{font-size:var(--rc-text-title)}
+    .home-page .dealer-public-plans article > strong{font-size:30px}
+    .home-page .dealer-public-plans li{font-size:var(--rc-text-body)}
+    .home-page .dealer-public-plans article > button{font-size:var(--rc-text-body)}
+}
+
+/* Titlul principal al comparatiei centrat pe telefon */
+@media(max-width:600px){
+    .compare-section-title.compare-cars-title{
+        min-height:76px;
+        padding:var(--rc-space-6) var(--rc-space-4);
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        flex-direction:column;
+    }
+    .compare-section-title.compare-cars-title span,
+    .compare-section-title.compare-cars-title strong{
+        width:100%;
+        text-align:center;
+    }
+    .compare-section-title.compare-cars-title span{
+        font-size:var(--rc-text-2xs);
+        letter-spacing:1.5px;
+    }
+    .compare-section-title.compare-cars-title strong{
+        font-size:19px;
+        line-height:1.25;
+    }
+}
+
+/* Un singur fundal deschis pe pagina Acasa */
+.home-page,
+.home-page main,
+.home-page .recomandate,
+.home-page .recently-viewed,
+.home-page .beneficii{
+    background:#f3f3f3;
+}
+.home-page .beneficii{
+    background-image:none;
+}
+.home-page .beneficii + .newsletter{
+    margin-top:0;
+}
+
+/* Beneficii si newsletter intr-o singura zona inchisa */
+.home-page .beneficii{
+    background:#0b0b0b;
+    border-top:1px solid rgba(212,175,55,.24);
+    border-bottom:0;
+}
+.home-page .beneficii + .newsletter{
+    background:#0b0b0b;
+    border-top:1px solid rgba(212,175,55,.50);
+}

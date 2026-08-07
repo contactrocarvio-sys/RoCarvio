@@ -1,0 +1,43 @@
+/*==========================
+      CHATBOT ROCARVIO
+==========================*/
+
+.rocarvio-chatbot{position:fixed;right:20px;bottom:20px;z-index:3600;font-family:'Poppins',sans-serif}
+.chatbot-launcher{height:58px;padding:5px 17px 5px var(--rc-space-2);border:1px solid rgba(212,175,55,.55);border-radius:30px;background:linear-gradient(180deg,#161616,#080808);box-shadow:0 14px 38px rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;gap:var(--rc-space-3);font-weight:700}
+.chatbot-launcher img{width:46px;height:46px;border-radius:50%;object-fit:contain;background:#111}
+.chatbot-launcher span{font-size:var(--rc-text-body-sm)}
+.rocarvio-chatbot.open .chatbot-launcher{display:none}
+.chatbot-panel{position:absolute;right:0;bottom:0;width:min(390px,calc(100vw - 24px));height:min(610px,calc(var(--app-height) - 110px));height:min(610px,calc(var(--app-height-safe) - 110px));overflow:hidden;border:1px solid rgba(212,175,55,.42);border-radius:20px;background:#0b0b0b;box-shadow:0 26px 75px rgba(0,0,0,.55);display:grid;grid-template-rows:auto 1fr auto auto auto}
+.chatbot-panel[hidden]{display:none}
+.chatbot-header{padding:var(--rc-space-6) 15px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(135deg,#181818,#090909);display:flex;align-items:center;justify-content:space-between}
+.chatbot-brand{display:flex;align-items:center;gap:var(--rc-space-4)}
+.chatbot-brand img{width:43px;height:43px;object-fit:contain}
+.chatbot-brand strong,.chatbot-brand small{display:block}
+.chatbot-brand strong{color:#ddd;font-size:var(--rc-text-base)}
+.chatbot-brand strong span{color:#d4af37}
+.chatbot-brand small{margin-top:2px;color:#6fbd91}
+.chatbot-close{width:34px;height:34px;border:1px solid #353535;border-radius:50%;background:#1b1b1b;color:#fff;font-size:var(--rc-text-title)}
+.chatbot-messages{padding:var(--rc-space-7);overflow-y:auto;display:flex;align-items:flex-start;flex-direction:column;gap:var(--rc-space-4);scrollbar-width:thin;scrollbar-color:#d4af37 #181818}
+.chatbot-message{max-width:86%;padding:var(--rc-space-4) var(--rc-space-5);border-radius:13px}
+.chatbot-message p{line-height:1.65}
+.chatbot-message.bot{align-self:flex-start;border:1px solid #292929;border-bottom-left-radius:4px;background:#181818;color:#ccc}
+.chatbot-message.user{align-self:flex-end;border-bottom-right-radius:4px;background:#d4af37;color:#111}
+.chatbot-message a{display:inline-block;margin-top:7px;color:#d4af37;font-weight:700}
+.chatbot-message.user a{color:#111}
+.chatbot-quick-actions{padding:9px var(--rc-space-5);border-top:1px solid rgba(255,255,255,.07);display:flex;gap:var(--rc-space-2);overflow-x:auto}
+.chatbot-quick-actions button{min-width:max-content;padding:7px 9px;border:1px solid #333;border-radius:18px;background:#171717;color:#bbb}
+.chatbot-quick-actions button:hover{border-color:#d4af37;color:#d4af37}
+.chatbot-form{padding:var(--rc-space-4) var(--rc-space-5);display:grid;grid-template-columns:1fr 43px;gap:7px}
+.chatbot-form input{height:43px;padding:0 var(--rc-space-5);border:1px solid #333;border-radius:10px;background:#171717;color:#fff;font:inherit;outline:none}
+.chatbot-form input:focus{border-color:#d4af37}
+.chatbot-form button{width:43px;height:43px;border:0;border-radius:10px;background:#d4af37;color:#111;font-size:var(--rc-text-base)}
+.chatbot-disclaimer{padding:0 var(--rc-space-5) var(--rc-space-4);color:#666;text-align:center}
+
+@media(max-width:600px){
+    .rocarvio-chatbot{right:10px;bottom:10px}
+    .chatbot-launcher{height:54px;padding-right:var(--rc-space-6)}
+    .chatbot-launcher img{width:42px;height:42px}
+    body.chatbot-is-open{overflow:hidden}
+    .rocarvio-chatbot.open{inset:88px 10px 10px;z-index:9800}
+    .rocarvio-chatbot.open .chatbot-panel{position:fixed;inset:88px 10px 10px;width:auto;height:auto;max-height:none;border-radius:16px}
+}

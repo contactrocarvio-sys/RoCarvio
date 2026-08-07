@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<style>html,body{background:#080808}</style>
+<title>Login și înregistrare - RoCarvio</title>
+<meta content="Autentifică-te sau creează un cont RoCarvio pentru favorite, mesaje și anunțuri auto." name="description"/>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
+
+
+</head>
+<body class="auth-page">
+<header>
+<div class="logo-brand">
+<a class="logo-link" href="index.html">
+<img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/>
+<h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1>
+</a>
+</div>
+<nav>
+<a href="index.html">Acasă</a>
+<a href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a>
+<a href="contact.html">Contact</a>
+</nav>
+<div class="header-buttons">
+<a class="favorites-link" href="masini.html?favorite=1">Favorite <span class="favorites-count">0</span></a>
+<a class="messages-link" href="mesaje.html">Mesaje</a>
+<a class="btn-publica" href="adauga.html">Publică gratuit</a>
+<a class="login-link activ-auth" href="login.html">Login</a>
+</div>
+</header>
+<main class="auth-main">
+<section class="auth-showcase">
+<div>
+<span>CONT ROCARVIO</span>
+<h1>Tot ce contează, într-un singur loc</h1>
+<p>Salvează mașini, discută cu vânzătorii și administrează anunțurile tale.</p>
+</div>
+<ul>
+<li><b>✓</b> Favorite sincronizate</li>
+<li><b>✓</b> Mesaje legate de anunț</li>
+<li><b>✓</b> Administrarea mașinilor publicate</li>
+<li><b>✓</b> Istoricul solicitărilor</li>
+</ul>
+<img alt="Mașină premium RoCarvio" decoding="async" fetchpriority="high" loading="eager" src="assets/img/Hero nou.webp?v=9779e05c988d"/>
+</section>
+<section class="auth-card">
+<div aria-label="Autentificare și înregistrare" class="auth-tabs" role="tablist">
+<button aria-selected="true" class="active" id="loginTab" role="tab" type="button">Autentificare</button>
+<button aria-selected="false" id="registerTab" role="tab" type="button">Creează cont</button>
+</div>
+<form class="auth-form active" id="loginForm">
+<div class="auth-heading">
+<h2>Bine ai revenit</h2>
+<p>Introdu datele contului tău RoCarvio.</p>
+</div>
+<label for="loginEmail">
+                    Adresă de email
+                    <input autocomplete="email" id="loginEmail" name="loginEmail" placeholder="nume@email.ro" required="" type="email"/>
+</label>
+<label for="loginPassword">
+                    Parolă
+                    <span class="password-field">
+<input autocomplete="current-password" id="loginPassword" name="loginPassword" minlength="8" placeholder="Minimum 8 caractere" required="" type="password"/>
+<button aria-label="Arată parola" class="toggle-password" data-target="loginPassword" type="button">Arată</button>
+</span>
+</label>
+<div class="auth-options">
+<label class="auth-check" for="rememberUser"><input id="rememberUser" name="rememberUser" type="checkbox"/><span>Ține-mă minte</span></label>
+<button class="forgot-password" id="forgotPassword" type="button">Ai uitat parola?</button>
+</div>
+<button class="auth-submit" type="submit">Intră în cont</button>
+<div class="auth-divider"><span>sau</span></div>
+<div class="auth-provider-grid">
+<button class="auth-provider auth-google" id="loginGoogle" type="button"><i aria-hidden="true" class="auth-provider-icon fa-brands fa-google"></i><span>Continuă cu Google</span></button>
+</div>
+<p class="auth-feedback" hidden="" id="loginFeedback" role="status"></p>
+</form>
+<form class="auth-form" hidden="" id="registerForm">
+<div class="auth-heading">
+<h2>Creează un cont</h2>
+<p>Durează mai puțin de un minut.</p>
+</div>
+<div class="auth-two-columns">
+<label for="registerFirstName">
+                        Prenume
+                        <input autocomplete="given-name" id="registerFirstName" name="registerFirstName" maxlength="50" placeholder="Prenume" required="" type="text"/>
+</label>
+<label for="registerLastName">
+                        Nume
+                        <input autocomplete="family-name" id="registerLastName" name="registerLastName" maxlength="50" placeholder="Nume" required="" type="text"/>
+</label>
+</div>
+<label for="registerEmail">
+                    Adresă de email
+                    <input autocomplete="email" id="registerEmail" name="registerEmail" maxlength="120" placeholder="nume@email.ro" required="" type="email"/>
+</label>
+<fieldset class="account-type-choice">
+<legend>Alege tipul contului</legend>
+<div>
+<label for="accounttype">
+<input id="accounttype" checked="" name="accountType" type="radio" value="normal"/>
+<span><b>Cont normal</b><small>Cumpără sau vinde mașina personală</small></span>
+</label>
+<label for="accounttype-1">
+<input id="accounttype-1" name="accountType" type="radio" value="dealer"/>
+<span><b>Cont dealer auto</b><small>Exclusiv pentru parc auto, firmă sau activitate profesională cu CUI</small></span>
+</label>
+</div>
+</fieldset>
+<div class="auth-dealer-business-fields" hidden="" id="dealerBusinessFields" style="display:none">
+<div class="auth-dealer-business-intro"><strong>Date profesionale obligatorii</strong><small>Contul dealer nu este destinat vânzării unei singure mașini personale și se creează momentan cu email și parolă.</small></div>
+<label for="registerCompanyName">Denumirea firmei sau a parcului<input disabled="" id="registerCompanyName" name="registerCompanyName" maxlength="100" placeholder="Ex.: Parc Auto RoCarvio" type="text"/></label>
+<label for="registerCompanyCui">CUI / CIF<input disabled="" id="registerCompanyCui" name="registerCompanyCui" maxlength="30" placeholder="Ex.: RO12345678" type="text"/></label>
+<label class="auth-check auth-dealer-declaration" for="registerDealerDeclaration"><input disabled="" id="registerDealerDeclaration" name="registerDealerDeclaration" type="checkbox"/><span>Confirm că reprezint o firmă, un parc auto sau desfășor activitate profesională de comercializare auto.</span></label>
+</div>
+<label hidden="" id="dealerPlanField" style="display:none" for="registerDealerPlan">
+                    Abonament dealer *
+                    <select disabled="" id="registerDealerPlan" name="registerDealerPlan">
+<option value="">Alege abonamentul</option>
+<option value="Start">RoCarvio Essential — 5 promovări — 149 lei/30 zile</option>
+<option value="Pro">RoCarvio Performance — 15 promovări + CRM — 299 lei/30 zile</option>
+<option value="Business">RoCarvio Signature — 30 promovări + export CRM — 499 lei/30 zile</option>
+</select>
+<small>Publicarea este gratuită și nelimitată. Planurile profesionale adaugă promovări și instrumente pentru dealer. Dacă vinzi o singură mașină personală, creează un cont normal și folosește promovarea individuală. <a href="planuri-dealer.html" target="_blank">Compară planurile</a>.</small>
+</label>
+<label for="registerPassword">
+                    Parolă
+                    <span class="password-field">
+<input autocomplete="new-password" id="registerPassword" name="registerPassword" minlength="8" placeholder="Minimum 8 caractere" required="" type="password"/>
+<button aria-label="Arată parola" class="toggle-password" data-target="registerPassword" type="button">Arată</button>
+</span>
+</label>
+<div class="password-strength">
+<span id="strengthBar"></span>
+</div>
+<p class="password-hint" id="passwordHint">Folosește minimum 8 caractere, o literă mare și o cifră.</p>
+<label class="auth-check auth-terms" for="acceptTerms">
+<input id="acceptTerms" name="acceptTerms" required="" type="checkbox"/>
+<span>Sunt de acord cu <a href="termeni.html">Termenii și condițiile</a> și am citit <a href="confidentialitate.html">Politica de confidențialitate</a>.</span>
+</label>
+<button class="auth-submit" type="submit">Creează contul</button>
+<div class="auth-divider"><span>sau</span></div>
+<div class="auth-provider-grid">
+<button class="auth-provider auth-google" id="registerGoogle" type="button"><i aria-hidden="true" class="auth-provider-icon fa-brands fa-google"></i><span>Creează cont cu Google</span></button>
+</div>
+<p class="auth-feedback" hidden="" id="registerFeedback" role="status"></p>
+</form>
+</section>
+</main>
+<footer>
+<div class="footer-grid">
+<div>
+<h2><span style="color:#d4af37;">Ro</span>Carvio</h2>
+<p>Marketplace auto premium din România.</p>
+<p>Descoperă mașina visurilor tale.</p>
+</div>
+<div>
+<h3>Navigare</h3>
+<a href="index.html">Acasă</a><a href="masini.html">Mașini</a>
+<a href="despre noi.html">Despre noi</a><a href="contact.html">Contact</a>
+</div>
+<div>
+<h3>Legal</h3>
+<a href="termeni.html">Termeni și condiții</a><a href="confidentialitate.html">Politica de confidențialitate</a>
+<a href="cookie.html">Politica Cookie</a>
+</div>
+<div>
+<h3>Contact</h3>
+<a class="footer-contact-row" href="tel:+40753465511"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M6.6 2.8 9.4 2a1.4 1.4 0 0 1 1.7.8l1.3 3.1a1.4 1.4 0 0 1-.3 1.5l-1.6 1.7a14.7 14.7 0 0 0 4.4 4.4l1.7-1.6a1.4 1.4 0 0 1 1.5-.3l3.1 1.3a1.4 1.4 0 0 1 .8 1.7l-.8 2.8a3 3 0 0 1-2.9 2.2C10.1 19.6 4.4 13.9 4.4 6a3 3 0 0 1 2.2-3.2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>0753 465 511</span></a><a class="footer-contact-row" href="mailto:contact.rocarvio@gmail.com"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><path d="m4.2 7.2 7.8 6.1 7.8-6.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>contact.rocarvio@gmail.com</span></a><div class="footer-contact-row footer-contact-location"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M12 21s6-5.6 6-12a6 6 0 1 0-12 0c0 6.4 6 12 6 12Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="12" cy="9" fill="none" r="2" stroke="currentColor" stroke-width="1.8"></circle></svg><span>București, România</span></div>
+</div>
+</div>
+<div class="copyright">© 2026 RoCarvio. Toate drepturile rezervate.</div>
+</footer>
+<script src="assets/js/services/favorites.js?v=3068fc5bf30a"></script>
+<script src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script src="assets/js/pages/auth.js?v=6e537aadff82" type="module"></script>
+<script src="assets/js/firebase/auth.js?v=290dab13ffc7" type="module"></script>
+<script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/components/chatbot.js?v=2357c5c07795"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+</body>
+</html>

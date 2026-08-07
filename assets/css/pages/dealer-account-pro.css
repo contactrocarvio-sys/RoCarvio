@@ -1,0 +1,241 @@
+/* RoCarvio · experiență profesională pentru contul dealer */
+.dealer-account-mode .dealer-profile-in-hero {
+  position: relative;
+  align-items: center;
+}
+
+.dealer-account-mode .dealer-profile-in-hero .account-avatar {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  padding: 9px;
+  border: 1px solid rgba(212,175,55,.62);
+  border-radius: 19px;
+  background: linear-gradient(145deg,#1b2024,#0c0f11);
+  color: #d4af37;
+  box-shadow: 0 14px 34px rgba(0,0,0,.3);
+}
+
+.dealer-account-mode .dealer-profile-in-hero .account-avatar img {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 10px;
+  object-fit: contain;
+  transform: none !important;
+}
+
+.dealer-account-mode .dealer-profile-in-hero h2 {
+  max-width: 250px;
+  margin: 3px auto 0;
+  line-height: 1.25;
+}
+
+.dealer-account-mode .dealer-profile-in-hero > p {
+  max-width: 250px;
+  margin-inline: auto;
+}
+
+.dealer-account-mode .dealer-profile-in-hero > span {
+  border-color: rgba(212,175,55,.5);
+  background: rgba(212,175,55,.08);
+}
+
+.dealer-account-mode .dealer-profile-in-hero .account-photo-actions {
+  width: min(100%,240px);
+  margin: var(--rc-space-6) auto 0;
+}
+
+.dealer-account-mode .dealer-branding-shortcut {
+  border-color: #d4af37;
+  background: #d4af37;
+  color: #111;
+}
+
+.dealer-account-mode .dealer-branding-shortcut:hover {
+  border-color: #e1c45e;
+  background: #e1c45e;
+  color: #111;
+}
+
+.dealer-account-mode .dealer-public-profile-shortcut {
+  border-color: #495159;
+  background: #171c20;
+  color: #eef1f3;
+}
+
+.dealer-account-mode .dealer-public-profile-shortcut:hover {
+  border-color: #d4af37;
+  color: #e5c95f;
+}
+
+.dealer-account-mode .account-heading-actions .dealer-publish-button {
+  border-color: #d4af37;
+  background: #d4af37;
+  color: #111;
+}
+
+.dealer-account-mode .account-heading-actions .dealer-publish-button:hover {
+  border-color: #e1c45e;
+  background: #e1c45e;
+  color: #111;
+}
+
+.dealer-promotion-center {
+  margin-top: var(--rc-space-8);
+  padding: 21px;
+  border: 1px solid rgba(212,175,55,.38);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 88% 10%,rgba(212,175,55,.13),transparent 35%),
+    linear-gradient(145deg,#151a1e,#0c1013);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(260px,.58fr);
+  align-items: center;
+  gap: var(--rc-space-10);
+}
+
+.dealer-promotion-copy > span {
+  color: #d4af37;
+  font-size: var(--rc-text-sm);
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.dealer-promotion-copy h3 {
+  margin: var(--rc-space-2) 0 5px;
+  color: #fff;
+  font-size: 21px;
+  line-height: var(--rc-leading-snug);
+}
+
+.dealer-promotion-copy p {
+  max-width: 680px;
+  margin: 0;
+  color: #abb3b9;
+  font-size: var(--rc-text-body);
+  line-height: 1.7;
+}
+
+.dealer-promotion-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.dealer-promotion-actions > div {
+  grid-column: 1 / -1;
+  padding: 13px var(--rc-space-6);
+  border: 1px solid #353d43;
+  border-radius: 10px;
+  background: rgba(7,9,10,.62);
+}
+
+.dealer-promotion-actions strong,
+.dealer-promotion-actions span {
+  display: block;
+}
+
+.dealer-promotion-actions strong {
+  color: #f7f8f9;
+  font-size: 17px;
+}
+
+.dealer-promotion-actions span {
+  margin-top: 2px;
+  color: #8f999f;
+  font-size: var(--rc-text-sm);
+}
+
+.dealer-promotion-actions button {
+  min-height: 45px;
+  padding: var(--rc-space-4) var(--rc-space-5);
+  border: 1px solid #424a50;
+  border-radius: 9px;
+  background: #1a2024;
+  color: #e7eaec;
+  font: 700 12px Poppins,sans-serif;
+  cursor: pointer;
+}
+
+.dealer-promotion-actions button:hover {
+  border-color: #d4af37;
+  color: #e7ca63;
+}
+
+.dealer-promotion-actions button.primary {
+  border-color: #d4af37;
+  background: #d4af37;
+  color: #111;
+}
+
+.dealer-promotion-actions button.primary:hover {
+  background: #e1c45e;
+  color: #111;
+}
+
+.dealer-account-mode .account-listings {
+  scroll-margin-top: 105px;
+}
+
+.dealer-account-mode .account-listings-grid .listing-promote {
+  border-color: #d4af37;
+  background: rgba(212,175,55,.1);
+  color: #e8ce70;
+}
+
+.dealer-account-mode .account-listings-grid .listing-promote:hover {
+  background: #d4af37;
+  color: #111;
+}
+
+.dealer-account-mode .account-listings-grid .listing-promote:disabled {
+  border-color: #3d454a;
+  background: #171c1f;
+  color: #8f999f;
+  cursor: default;
+  opacity: .82;
+}
+
+.dealer-account-mode .dealer-branding {
+  scroll-margin-top: 105px;
+}
+
+@media (max-width: 1050px) {
+  .dealer-promotion-center {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .dealer-account-mode .dealer-profile-in-hero .account-avatar {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+  }
+
+  .dealer-promotion-center {
+    padding: var(--rc-space-8);
+    gap: var(--rc-space-8);
+  }
+
+  .dealer-promotion-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .dealer-promotion-actions > div {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 430px) {
+  .dealer-promotion-center {
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .dealer-promotion-copy h3 {
+    font-size: 19px;
+  }
+}
+

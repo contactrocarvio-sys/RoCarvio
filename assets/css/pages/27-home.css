@@ -1,0 +1,234 @@
+/* =========================================================
+   ROCARVIO · HOME FINAL: CARDURI STÂNGA + HERO + ÎNCĂRCARE
+   ========================================================= */
+
+.home-page .recomandate .cards:not([data-loaded="true"]):empty::before{
+    content:"";
+    width:min(360px,100%);
+    min-height:520px;
+    background:
+        linear-gradient(100deg,transparent 25%,rgba(255,255,255,.08) 42%,transparent 58%) 0 0/220% 100%,
+        linear-gradient(180deg,#171717 0%,#0b0b0b 100%);
+    box-shadow:0 18px 38px rgba(0,0,0,.14);
+}
+
+@keyframes home-card-loading{
+    to{background-position:-220% 0,0 0}
+}
+
+@media (min-width:769px) and (max-width:1600px){
+    .home-page .hero{
+        min-height:720px;
+    }
+    .home-page .hero-buttons{
+        margin-bottom:0;
+    }
+}
+
+@media (max-width:768px){
+    .home-page .recomandate .card,
+    .home-page .recently-viewed-grid.cards .card{
+        width:100%;
+    }
+    .home-page .recomandate .cards:not([data-loaded="true"]):empty::before{
+        width:100%;
+        min-height:470px;
+    }
+}
+
+
+
+/* ROCARVIO · HOME STABIL FINAL · 30.07.2026 */
+.home-page .recomandate .card,
+.home-page .recently-viewed-grid.cards .card{
+    max-width:360px;
+}
+.home-page .hero-buttons{
+    position:relative;
+    z-index:5;
+    margin-bottom:0 !important;
+}
+.home-page .hero-buttons .valuation-action{
+    margin-bottom:0 !important;
+}
+@media (min-width:769px) and (max-width:1600px){
+    .home-page .hero{
+        height:auto!important;
+        min-height:740px!important;
+        padding:56px 0 118px!important;
+        overflow:hidden;
+    }
+    .home-page .hero-content{
+        min-height:0;
+        align-items:center;
+    }
+}
+@media (max-width:768px){
+    .home-page .recomandate .cards,
+    .home-page .recently-viewed-grid.cards{
+        grid-template-columns:1fr!important;
+        justify-content:stretch!important;
+    }
+    .home-page .recomandate .card,
+    .home-page .recently-viewed-grid.cards .card{
+        max-width:none;
+    }
+}
+
+/* Stări de încărcare, media cardurilor și layoutul paginii de detaliu */
+
+/* Starea de încărcare a listării recomandate */
+.home-page .recomandate .cards:not([data-loaded="true"]):empty::before{
+    content:"Se încarcă anunțurile…";
+    grid-column:1 / -1;
+    width:100%;
+    min-height:72px;
+    padding:var(--rc-space-9) 22px;
+    border:1px dashed rgba(212,175,55,.28);
+    border-radius:14px;
+    background:rgba(212,175,55,.035);
+    color:#777;
+    font-size:var(--rc-text-body);
+    font-weight:600;
+    animation:none;
+    display:flex;
+    align-items:center;
+}
+
+/* Media cardurilor de pe pagina principală */
+.home-page .cards .card > img{
+    width:100%;
+    height:240px!important;
+    min-height:240px!important;
+    aspect-ratio:auto!important;
+    object-fit:contain!important;
+    object-position:center!important;
+    background:linear-gradient(180deg,#171717 0%,#0b0b0b 100%);
+}
+
+/* Layoutul independent al coloanei de detalii și al contactului */
+.detail-main{
+    display:block!important;
+}
+.detail-main > .detail-breadcrumb{
+    margin-bottom:25px !important;
+}
+.detail-layout.detail-layout-independent{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.55fr) minmax(330px,.75fr);
+    gap:clamp(20px,2.5vw,32px);
+    align-items:start;
+}
+.detail-left-column{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+}
+.detail-layout-independent .detail-gallery,
+.detail-layout-independent .detail-summary{
+    grid-column:auto !important;
+    grid-row:auto !important;
+}
+.detail-layout-independent .detail-summary{
+    position:sticky;
+    top:120px;
+}
+.detail-left-column > .local-detail-content,
+.detail-left-column > .detail-recently-viewed{
+    width:100%;
+    margin:0;
+}
+.detail-left-column > .detail-recently-viewed{
+    margin-bottom:var(--rc-space-13);
+}
+
+@media(max-width:1050px){
+    .detail-layout.detail-layout-independent{
+        grid-template-columns:1fr;
+    }
+    .detail-left-column{
+        display:contents;
+    }
+    .detail-layout-independent .detail-gallery{order:1}
+    .detail-layout-independent .detail-summary{
+        order:2;
+        position:static;
+    }
+    .detail-layout-independent .local-detail-content{order:3}
+    .detail-layout-independent .detail-recently-viewed{order:4}
+}
+
+@media(max-width:560px){
+    .cards .card > img{
+        height:220px!important;
+        min-height:220px!important;
+    }
+}
+
+/* =========================================================
+   ROCARVIO · CARDURI HOME CA ÎN LAYOUT-UL DE REFERINȚĂ
+   30.07.2026
+   ========================================================= */
+/* Pe desktop: patru coloane egale, pornite din stânga. */
+.home-page .recomandate .cards,
+.home-page .recently-viewed-grid.cards{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:30px!important;
+    justify-content:stretch!important;
+    align-items:stretch!important;
+}
+
+.home-page .recomandate .card,
+.home-page .recently-viewed-grid.cards .card{
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    height:100%!important;
+}
+
+/* Imagine plină, uniformă, fără benzile negre laterale. */
+.home-page .recomandate .card > img,
+.home-page .recently-viewed-grid.cards .card > img{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:16 / 10!important;
+    object-fit:cover!important;
+    object-position:center!important;
+    background:#0b0b0b!important;
+}
+
+/* Păstrează informațiile și butoanele aliniate la aceeași înălțime. */
+.home-page .recomandate .card-content,
+.home-page .recently-viewed-grid.cards .card-content{
+    display:flex!important;
+    flex:1!important;
+    flex-direction:column!important;
+}
+
+@media (max-width:1250px){
+    .home-page .recomandate .cards,
+    .home-page .recently-viewed-grid.cards{
+        grid-template-columns:repeat(3,minmax(0,1fr))!important;
+        gap:var(--rc-space-10)!important;
+    }
+}
+
+@media (max-width:920px){
+    .home-page .recomandate .cards,
+    .home-page .recently-viewed-grid.cards{
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:var(--rc-space-9)!important;
+    }
+}
+
+@media (max-width:600px){
+    .home-page .recomandate .cards,
+    .home-page .recently-viewed-grid.cards{
+        grid-template-columns:1fr!important;
+        gap:var(--rc-space-8)!important;
+    }
+}

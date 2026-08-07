@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administrare · RoCarvio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base/01-foundation.css?v=7aea949eda4c">
+  <link rel="stylesheet" href="assets/css/pages/admin.css?v=aaa5e4fc7b89">
+  <link href="assets/css/responsive/responsive-core.css?v=88cfcbff6331" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/css/pages/admin-features.css?v=e8c32d5d5d61">
+  <link href="assets/css/base/uniform.css?v=370e90a62d19" rel="stylesheet"/>
+</head>
+<body>
+  <div class="admin-loading" id="adminLoading"><span></span><p>Verificăm accesul de administrator…</p></div>
+  <div class="admin-app" id="adminApp" hidden>
+    <aside class="admin-sidebar" id="adminSidebar">
+      <button aria-label="Închide meniul" class="admin-sidebar-close" id="adminSidebarClose" type="button">×</button>
+      <a class="admin-brand" href="index.html"><img src="assets/img/Logo.webp?v=5b58abead1f0" alt=""><b><i>Ro</i>Carvio</b></a>
+      <p class="admin-kicker">Panou de administrare</p>
+      <nav aria-label="Administrare">
+        <button class="active" data-section="overview">Privire de ansamblu</button>
+        <button data-section="listings">Anunțuri</button>
+        <button data-section="users">Utilizatori</button>
+        <button data-section="requests">Solicitări</button>
+      </nav>
+      <div class="admin-account"><span id="adminInitials">AD</span><div><b id="adminName">Administrator</b><small id="adminEmail"></small></div></div>
+      <button class="admin-signout" id="adminSignout">Deconectare</button>
+    </aside>
+    <button aria-label="Închide meniul lateral" class="admin-sidebar-backdrop" hidden id="adminSidebarBackdrop" type="button"></button>
+
+    <main class="admin-main">
+      <header class="admin-topbar"><button aria-controls="adminSidebar" aria-expanded="false" class="menu-button" id="menuButton" aria-label="Deschide meniul">☰</button><div><p>RoCarvio Control Center</p><h1 id="sectionTitle">Privire de ansamblu</h1></div><a class="admin-site-link" href="index.html"><img src="assets/img/Logo.webp?v=5b58abead1f0" alt=""><span>Mergi către site</span></a></header>
+      <div class="admin-notice" id="adminNotice" hidden></div>
+
+      <section class="admin-section active" id="overview">
+        <div class="metric-grid">
+          <article><span>Anunțuri totale</span><strong id="metricListings">—</strong><small id="metricActive">Se încarcă</small></article>
+          <article><span>Utilizatori</span><strong id="metricUsers">—</strong><small>Conturi înregistrate</small></article>
+          <article><span>Solicitări noi</span><strong id="metricRequests">—</strong><small>Contact și feedback</small></article>
+          <article><span>Anunțuri promovate</span><strong id="metricPromoted">—</strong><small>Vizibile prioritar</small></article>
+        </div>
+        <div class="panel"><div class="panel-heading"><div><p>Activitate recentă</p><h2>Ultimele anunțuri</h2></div><button data-go="listings">Vezi toate</button></div><div class="table-wrap"><table><thead><tr><th>Anunț</th><th>Proprietar</th><th>Stare</th><th>Publicat</th></tr></thead><tbody id="recentListings"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-section" id="listings">
+        <div class="panel"><div class="panel-heading"><div><p>Conținut marketplace</p><h2>Administrare anunțuri</h2></div><input class="admin-search" id="listingSearch" name="listingSearch" type="search" placeholder="Caută marcă, model sau proprietar"></div><div class="table-wrap"><table><thead><tr><th>Anunț</th><th>Proprietar</th><th>Preț</th><th>Stare</th><th>Promovare</th><th>Acțiuni</th></tr></thead><tbody id="listingsTable"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-section" id="users">
+        <div class="panel"><div class="panel-heading"><div><p>Comunitate</p><h2>Utilizatori</h2></div><input class="admin-search" id="userSearch" name="userSearch" type="search" placeholder="Caută nume sau email"></div><div class="table-wrap"><table><thead><tr><th>Utilizator</th><th>Tip cont</th><th>Stare</th><th>Creat</th><th>Acțiuni</th></tr></thead><tbody id="usersTable"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-section" id="requests">
+        <div class="panel"><div class="panel-heading"><div><p>Inbox operațional</p><h2>Solicitări și feedback</h2></div><select id="requestFilter" name="requestFilter"><option value="all">Toate</option><option value="contact">Contact</option><option value="feedback">Feedback</option></select></div><div class="request-list" id="requestsList"></div></div>
+      </section>
+    </main>
+  </div>
+  <div class="admin-promotion-modal" hidden id="adminPromotionModal" role="dialog" aria-modal="true" aria-labelledby="adminPromotionTitle">
+    <form class="admin-promotion-card" id="adminPromotionForm">
+      <button aria-label="Închide" class="admin-promotion-close" id="closeAdminPromotion" type="button">×</button>
+      <p>VIZIBILITATE ANUNȚ</p>
+      <h2 id="adminPromotionTitle">Promovează anunțul</h2>
+      <span id="adminPromotionListingName"></span>
+      <strong class="admin-promotion-status" id="adminPromotionStatus"></strong>
+      <div class="admin-promotion-options">
+        <select id="adminpromotionplan" class="user-plan-select admin-promotion-select" name="adminPromotionPlan" aria-label="Plan de promovare">
+          <option value="7">Boost · 7 zile</option>
+          <option value="15" selected>Plus · 15 zile</option>
+          <option value="30">Max · 30 zile</option>
+        </select>
+      </div>
+      <p class="admin-promotion-note">Promovarea este aplicată imediat de administrator; nu inițiază o plată pentru proprietarul anunțului.</p>
+      <div class="admin-promotion-actions"><button class="danger" hidden id="stopAdminPromotion" type="button">Oprește promovarea</button><button id="cancelAdminPromotion" type="button">Renunță</button><button class="primary" type="submit">Aplică promovarea</button></div>
+    </form>
+  </div>
+  <script type="module" src="assets/js/pages/admin.js?v=b538a1434c61"></script>
+</body>
+</html>

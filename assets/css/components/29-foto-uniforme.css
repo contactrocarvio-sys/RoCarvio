@@ -1,0 +1,251 @@
+/* =========================================================
+   ROCARVIO · ÎNCADRARE FOTO FINALĂ, UNIFORMĂ PE TOATE PAGINILE
+   ========================================================= */
+.card > img,
+.listing-cards .card > img,
+.recently-viewed-grid .card > img,
+.account-listings-grid article > img,
+.publish-photo-preview > div {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 10 !important;
+}
+
+.card > img,
+.listing-cards .card > img,
+.recently-viewed-grid .card > img,
+.account-listings-grid article > img,
+.publish-photo-preview > div > img {
+  object-fit: cover !important;
+  object-position: center !important;
+  background: #090b0d !important;
+}
+
+.detail-main-image,
+.detail-gallery .local-main-image,
+.detail-thumbnails button,
+.detail-gallery #localThumbnails button {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 10 !important;
+  overflow: hidden !important;
+  background: #090b0d !important;
+}
+
+.detail-main-image img,
+.detail-gallery .local-main-image img,
+.detail-thumbnails img,
+.detail-gallery #localThumbnails img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+.image-lightbox img,
+.local-lightbox img,
+#localLightbox img {
+  object-fit: contain !important;
+}
+
+/* 01.08.2026 · detalii și salvare sigură pentru editorul imaginilor */
+.image-editor-details{
+    margin:var(--rc-space-3) 0 var(--rc-space-6)!important;
+    padding:9px 11px;
+    border:1px solid rgba(212,175,55,.18);
+    border-radius:9px;
+    background:rgba(212,175,55,.06);
+    color:#c9cdd0!important;
+    font-size:var(--rc-text-2xs) !important;
+    line-height:1.55!important;
+    overflow-wrap:anywhere;
+}
+.image-editor-details:empty{display:none}
+.profile-editor-actions button:disabled{opacity:.58;cursor:wait}
+@media(max-width:600px){
+    .profile-editor{padding:9px}
+    
+    .profile-editor-card{border-radius:14px}
+}
+.profile-editor-preview canvas{display:block;width:100%;height:100%;pointer-events:none}
+.profile-editor-preview img[hidden]{display:none!important}
+.profile-editor-controls label{grid-template-columns:135px minmax(0,1fr) 58px}
+.profile-editor-controls label span{min-width:0}
+.profile-editor-controls output{color:#d4af37;font-size:var(--rc-text-2xs);text-align:right}
+@media(max-width:600px){
+    .profile-editor-controls label{grid-template-columns:minmax(0,1fr) 58px;gap:7px}
+    .profile-editor-controls label span{grid-column:1 / -1}
+    .profile-editor-actions{grid-template-columns:.85fr 1.15fr}
+    .profile-editor-actions button{min-width:0;padding:0 var(--rc-space-3);font-size:var(--rc-text-sm)}
+}
+
+/* 01.08.2026 · editor tactil natural și indicații clare */
+.account-photo-requirements{
+    display:block;
+    margin-top:var(--rc-space-1);
+    color:#8f969b;
+    font-size:var(--rc-text-2xs);
+    line-height:1.55;
+    text-align:left;
+}
+.account-mobile-actions-toggle{display:none}
+.profile-editor-preview{position:relative}
+.image-editor-gesture-hint{
+    position:absolute;
+    left:50%;
+    bottom:9px;
+    z-index:2;
+    max-width:calc(100% - 18px);
+    padding:5px 9px;
+    transform:translateX(-50%);
+    border:1px solid rgba(255,255,255,.13);
+    border-radius:999px;
+    background:rgba(5,7,9,.72);
+    color:#f2f2f2;
+    font-size:8px;
+    font-weight:700;
+    line-height:var(--rc-leading-tight);
+    white-space:nowrap;
+    pointer-events:none;
+    backdrop-filter:blur(8px);
+}
+.image-editor-quick-tools{
+    width:min(330px,100%);
+    margin:-8px auto 17px;
+    display:grid;
+    grid-template-columns:54px minmax(0,1fr) 54px;
+    gap:var(--rc-space-3);
+}
+.image-editor-quick-tools button{
+    min-width:0;
+    min-height:43px;
+    padding:var(--rc-space-3) var(--rc-space-4);
+    border:1px solid #3b4349;
+    border-radius:10px;
+    background:#1a1f23;
+    color:#f2f3f4;
+    font:700 12px Poppins,sans-serif;
+    cursor:pointer;
+    touch-action:manipulation;
+}
+.image-editor-quick-tools button:first-child,
+.image-editor-quick-tools button:last-child{
+    border-color:rgba(212,175,55,.55);
+    color:#e4c451;
+    font-size:21px;
+}
+.image-editor-quick-tools button:active{transform:scale(.97)}
+@media(max-width:600px){
+    .profile-editor-card>p:not(.image-editor-details){font-size:var(--rc-text-sm);line-height:1.55}
+    .profile-editor-preview{width:min(230px,68vw);height:min(230px,68vw);margin:15px auto var(--rc-space-8)}
+    .image-editor-quick-tools{margin-top:-5px;margin-bottom:var(--rc-space-6)}
+    .profile-editor-controls{gap:15px}
+}
+
+
+/* =========================================================
+   ROCARVIO · CARDURI ȘI GALERIE FOTO CU FORMAT UNIC · 01.08.2026
+   ========================================================= */
+/*
+   Aceste reguli sunt intenționat foarte specifice: în fișier există
+   reguli mai vechi cu object-fit:contain!important. Toate fotografiile
+   auto sunt afișate acum în același cadru 16:10, fără benzi laterale.
+*/
+html body.home-page .recomandate .cards .card.local-feed-card > img.uniform-listing-image,
+html body.home-page .recently-viewed-grid.cards .card > img,
+html body.listing-page-body .listing-cards .card.local-feed-card > img.uniform-listing-image,
+html body.listing-page-body .listing-cards .card > img,
+html body .account-listings-grid article > img,
+html body .recently-viewed-grid .card > img {
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:16 / 10!important;
+    object-fit:cover!important;
+    object-position:center!important;
+    background:#090b0d!important;
+    background-image:none!important;
+    transform:none!important;
+}
+
+html body.home-page .recently-viewed-grid.cards .recently-viewed-card {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+html body.home-page .recently-viewed-grid.cards .recently-viewed-card .card-content {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+/* Galeria din pagina anunțului păstrează aceeași ramă pentru fiecare fotografie. */
+html body.detail-page #openLocalGallery.detail-main-image.local-main-image,
+html body.detail-page #localThumbnails.detail-thumbnails > button {
+    width:100%!important;
+    height:auto!important;
+    min-height:0 !important;
+    aspect-ratio:16 / 10!important;
+    overflow:hidden!important;
+    background:#090b0d!important;
+}
+html body.detail-page #openLocalGallery.detail-main-image.local-main-image::before {
+    display:none!important;
+}
+html body.detail-page #localMainImage,
+html body.detail-page #localThumbnails.detail-thumbnails > button > img {
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none !important;
+    max-height:none !important;
+    object-fit:cover!important;
+    object-position:center!important;
+    background:#090b0d!important;
+    transform:none!important;
+}
+
+/* În vizualizarea mărită, toate pozele au exact aceeași dimensiune vizuală. */
+html body.detail-page #localLightbox.image-lightbox {
+    padding:clamp(14px,3vw,36px)!important;
+    place-items:center !important;
+}
+html body.detail-page #localLightbox.image-lightbox::before {
+    display:none!important;
+}
+html body.detail-page #localLightboxImage {
+    width:min(1180px,calc(100vw - 72px))!important;
+    max-width:calc(100vw - 72px)!important;
+    max-height:calc(var(--app-height) - 72px)!important;
+    max-height:calc(var(--app-height-safe) - 72px)!important;
+    aspect-ratio:16 / 10!important;
+    object-fit:cover!important;
+    background:#090b0d!important;
+}
+
+@media (max-width:768px){
+    html body.detail-page #localLightbox.image-lightbox {
+        padding:var(--rc-space-5)!important;
+    }
+    html body.detail-page #localLightboxImage {
+        width:calc(100vw - 24px)!important;
+        max-width:calc(100vw - 24px)!important;
+        max-height:calc(var(--app-height) - 88px)!important;
+        max-height:calc(var(--app-height-safe) - 88px)!important;
+        aspect-ratio:16 / 10!important;
+    }
+    html body.detail-page #localLightbox .lightbox-close {
+        top:18px!important;
+        right:18px !important;
+    }
+    html body.detail-page #localLightbox .local-lightbox-arrow.previous {
+        left:16px !important;
+    }
+    html body.detail-page #localLightbox .local-lightbox-arrow.next {
+        right:16px !important;
+    }
+}

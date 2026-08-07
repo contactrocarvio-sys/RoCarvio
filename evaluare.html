@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<style>html,body{background:#080808}</style>
+<title>Evaluare mașină - RoCarvio</title>
+<link href="assets/css/style.css?v=49656c6f34af" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+<link href="assets/css/components/valuation-combobox.css?v=83f2d0b315ea" rel="stylesheet"/>
+
+<link href="assets/css/components/searchable-number-controls.css?v=31f21578d2a4" rel="stylesheet"/>
+</head>
+<body class="valuation-page">
+<header>
+<div class="logo-brand"><a class="logo-link" href="index.html"><img alt="RoCarvio" class="logo" decoding="async" height="176" loading="eager" src="assets/img/Logo.webp?v=5b58abead1f0" width="180"/><h1 class="logo-text"><span class="ro">Ro</span><span class="carvio">Carvio</span></h1></a></div>
+<nav><a href="index.html">Acasă</a><a href="masini.html">Mașini</a><a href="despre noi.html">Despre noi</a><a href="contact.html">Contact</a></nav>
+<div class="header-buttons"><a class="favorites-link" href="masini.html?favorite=1">Favorite <span class="favorites-count">0</span></a><a class="messages-link" href="mesaje.html">Mesaje</a><a class="btn-publica" href="adauga.html">+ Publică anunț</a><a class="login-link" href="login.html">Login</a></div>
+</header>
+<main class="valuation-main">
+<section class="valuation-hero">
+<div><span>EVALUARE AUTO GRATUITĂ</span><h1>Cât valorează mașina ta?</h1><p>Completează câteva informații și primești imediat un interval estimativ de preț.</p></div>
+<div class="valuation-example"><small>EXEMPLU DE ESTIMARE</small><strong>26.100 € – 31.000 €</strong><span>Preț orientativ de vânzare</span></div>
+</section>
+<section class="valuation-layout">
+<form class="valuation-form" id="valuationForm">
+<div aria-label="Progres evaluare: pasul 1 din 2" class="valuation-progress">
+<div class="valuation-step active"><span>1</span><strong>Datele mașinii</strong></div>
+<i aria-hidden="true"></i>
+<div class="valuation-step"><span>2</span><strong>Estimarea ta</strong></div>
+</div>
+<div class="valuation-heading"><span>PASUL 1 DIN 2</span><h2>Spune-ne ce mașină ai</h2><p>Cu cât datele sunt mai exacte, cu atât estimarea este mai relevantă.</p></div>
+<div class="valuation-fields">
+<label for="marca">Marcă<select id="marca" name="marca" required=""><option value="">Alege marca</option></select></label>
+<label for="model">Model<input id="model" name="model" list="listingModelOptions" placeholder="Ex: A4, Seria 3" required=""/><datalist id="listingModelOptions"></datalist></label>
+<label for="an">An fabricație<select id="an" name="an" required=""><option value="">Alege anul</option></select></label>
+<label for="valuationEngine">Motor / capacitate (cm³)<input id="valuationEngine" name="valuationEngine" inputmode="numeric" pattern="[0-9. ]*" placeholder="Ex: 1.968" required="" type="text"/></label>
+<label for="valuationKm">Kilometraj<input id="valuationKm" name="valuationKm" inputmode="numeric" pattern="[0-9. ]*" placeholder="Ex: 120.000" required="" type="text"/></label>
+<label for="valuationEmission">Normă de poluare<select id="valuationEmission" name="valuationEmission" required=""><option value="">Alege norma Euro</option><option>Euro 1</option><option>Euro 2</option><option>Euro 3</option><option>Euro 4</option><option>Euro 5</option><option>Euro 6</option><option>Euro 6d-TEMP</option><option>Euro 6d</option></select></label>
+<label for="valuationFuel">Combustibil<select id="valuationFuel" name="valuationFuel" required=""><option value="">Alege</option><option>Benzină</option><option>Motorină</option><option>Hibrid</option><option>Plug-in hybrid</option><option>Electric</option><option>GPL</option></select></label>
+<label for="valuationGearbox">Cutie de viteze<select id="valuationGearbox" name="valuationGearbox" required=""><option value="">Alege</option><option>Manuală</option><option>Automată</option></select></label>
+<label for="valuationBody">Caroserie<select id="valuationBody" name="valuationBody" required=""><option value="">Alege</option><option>Berlină</option><option>Break</option><option>SUV</option><option>Hatchback</option><option>Coupe</option><option>Cabrio</option><option>Sportback</option><option>Monovolum</option></select></label>
+<label for="valuationCondition">Starea mașinii<select id="valuationCondition" name="valuationCondition" required=""><option value="">Alege</option><option value="excellent">Excelentă</option><option value="good">Bună</option><option value="average">Acceptabilă</option><option value="repairs">Necesită reparații</option></select></label>
+</div>
+<button class="valuation-submit" type="submit">Calculează valoarea →</button>
+<small class="valuation-disclaimer">Estimarea este orientativă și nu reprezintă o ofertă de cumpărare.</small>
+</form>
+<aside aria-hidden="true" class="valuation-form-visual" id="valuationFormVisual">
+<div><span>ROCARVIO EVALUARE AUTO</span><strong>Un preț corect începe cu informații corecte.</strong></div>
+</aside>
+<section aria-live="polite" class="valuation-result" hidden="" id="valuationResult">
+<span>ESTIMAREA ROCARVIO</span><h2 id="valuationCarName">Mașina ta</h2><p>Interval recomandat pentru publicarea anunțului:</p>
+<strong id="valuationRange">—</strong>
+<div class="valuation-price-line"><i><b id="valuationMarker"></b></i><div><span>Vânzare rapidă</span><span>Preț echilibrat</span><span>Preț maxim</span></div></div>
+<div class="valuation-summary" id="valuationSummary"></div>
+<p class="valuation-result-note">Estimarea este orientativă. Prețul final depinde de dotări, istoric, stare și cererea din piață.</p>
+<div class="valuation-actions"><a href="adauga.html">Publică anunțul</a><button id="valuationReset" type="button">Evaluează altă mașină</button></div>
+</section>
+</section>
+<section class="valuation-how">
+<div class="section-title"><div><span>CUM FUNCȚIONEAZĂ</span><h2>Stabilește prețul cu încredere</h2></div></div>
+<div><article><b>01</b><h3>Identificare</h3><p>Folosim datele esențiale ale mașinii.</p></article><article><b>02</b><h3>Analiză</h3><p>Aplicăm diferențele de vechime, kilometraj și stare.</p></article><article><b>03</b><h3>Calcul</h3><p>Îți oferim un interval realist, nu un singur preț fix.</p></article></div>
+</section>
+</main>
+<footer><div class="footer-grid"><div><h2><span style="color:#d4af37">Ro</span>Carvio</h2><p>Marketplace auto premium din România.</p></div><div><h3>Navigare</h3><a href="index.html">Acasă</a><a href="masini.html">Mașini</a><a href="adauga.html">Publică anunț</a></div><div><h3>Legal</h3><a href="termeni.html">Termeni și condiții</a><a href="confidentialitate.html">Confidențialitate</a><a href="cookie.html">Cookie-uri</a></div><div><h3>Contact</h3><a class="footer-contact-row" href="tel:+40753465511"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M6.6 2.8 9.4 2a1.4 1.4 0 0 1 1.7.8l1.3 3.1a1.4 1.4 0 0 1-.3 1.5l-1.6 1.7a14.7 14.7 0 0 0 4.4 4.4l1.7-1.6a1.4 1.4 0 0 1 1.5-.3l3.1 1.3a1.4 1.4 0 0 1 .8 1.7l-.8 2.8a3 3 0 0 1-2.9 2.2C10.1 19.6 4.4 13.9 4.4 6a3 3 0 0 1 2.2-3.2Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>0753 465 511</span></a><a class="footer-contact-row" href="mailto:contact.rocarvio@gmail.com"><svg aria-hidden="true" class="footer-contact-icon" focusable="false" viewbox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path><path d="m4.2 7.2 7.8 6.1 7.8-6.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg><span>contact.rocarvio@gmail.com</span></a></div></div><div class="copyright">© 2026 RoCarvio. Toate drepturile rezervate.</div></footer>
+<script src="assets/js/data/car-brands.js?v=779b2fc4939f"></script>
+<script src="assets/js/data/car-models.js?v=6c4bd9ebcbf3"></script>
+<script src="assets/js/pages/evaluare.js?v=8de904a2c3d3"></script>
+<script src="assets/js/components/valuation-combobox.js?v=44cc5e6ca3a3"></script>
+<script src="assets/js/services/favorites.js?v=3068fc5bf30a"></script>
+<script src="assets/js/core/cookie-consent.js?v=ceff18cbd3af"></script>
+<script src="assets/js/services/notifications.js?v=0a5439d2fe45"></script>
+<script src="assets/js/core/auth-state.js?v=0313f1c4d092"></script>
+<script src="assets/js/firebase/data-sync.js?v=434c32834f17" type="module"></script>
+<script src="assets/js/components/chatbot.js?v=2357c5c07795"></script>
+<script defer="" src="assets/js/core/mobile-nav.js?v=2a4d90e1ca16"></script>
+<script defer="" src="assets/js/components/mobile-filter-controls.js?v=d9f56ebacfcf"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+/*==========================
+          FOOTER
+==========================*/
+
+footer{
+    background:linear-gradient(135deg,#050505 0%,#0b0b0b 55%,#111111 100%);
+    padding:70px 8% var(--rc-space-11);
+    border-top:1px solid rgba(212,175,55,.28);
+    color:#fff;
+}
+
+.footer-grid{
+    display:grid;
+    gap:55px;
+    max-width:1600px;
+    margin:0 auto;
+    align-items:start;
+}
+
+.footer-grid > div:first-child h2{
+    font-size:30px;
+    margin-bottom:var(--rc-space-8);
+    color:#fff;
+}
+
+.footer-grid h3{
+    color:#fff;
+    font-size:var(--rc-text-title-sm);
+    margin-bottom:22px;
+    position:relative;
+    padding-bottom:var(--rc-space-5);
+}
+
+.footer-grid h3::after{
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:38px;
+    height:2px;
+    background:#d4af37;
+    border-radius:10px;
+}
+
+.footer-grid p{
+    color:#a9a9a9;
+    line-height:1.8;
+    margin-bottom:var(--rc-space-3);
+    font-size:var(--rc-text-lg);
+}
+
+.footer-grid a{
+    display:block;
+    width:max-content;
+    color:#bdbdbd;
+    margin-bottom:13px;
+    font-size:var(--rc-text-lg);
+    transition:.3s;
+}
+
+.footer-grid a:hover{
+    color:#d4af37;
+    transform:translateX(4px);
+}
+
+.copyright,
+.footer-bottom{
+    max-width:1600px;
+    margin:55px auto 0;
+    padding-top:var(--rc-space-10);
+    border-top:1px solid rgba(255,255,255,.09);
+    text-align:center;
+    color:#777;
+    font-size:var(--rc-text-md);
+}
+
+
+/* Contact footer: iconuri vectoriale cu geometrie stabilă pe toate platformele. */
+.footer-grid .footer-contact-row{
+    width:100%;
+    max-width:100%;
+    min-height:34px;
+    margin:0 0 var(--rc-space-3);
+    display:grid;
+    grid-template-columns:22px minmax(0,1fr);
+    align-items:center;
+    justify-content:start;
+    gap:var(--rc-space-4);
+    color:#a9a9a9;
+    text-align:left;
+    line-height:var(--rc-leading-loose);
+}
+.footer-grid .footer-contact-row:hover{color:#d4af37;transform:none}
+.footer-contact-icon{display:block;width:20px;height:20px;color:currentColor}
+.footer-grid .footer-contact-row > span:last-child{min-width:0;overflow-wrap:anywhere}
+.footer-grid .footer-contact-location{cursor:default}
+
+@media(max-width:1000px){
+    .footer-grid{
+        grid-template-columns:repeat(2,1fr);
+        gap:45px;
+    }
+}
+
+@media(max-width:600px){
+    footer{
+        padding:55px 7% 25px;
+    }
+
+    .footer-grid{
+        grid-template-columns:1fr;
+        text-align:center;
+        gap:38px;
+    }
+
+    .footer-grid h3::after{
+        left:50%;
+        transform:translateX(-50%);
+    }
+
+    .footer-grid a{
+        margin-left:auto;
+        margin-right:auto;
+    }
+}
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(40px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.hero-text,
+.hero-image,
+.card,
+.beneficiu,
+.stat-box{
+    animation:fadeUp .8s ease;
+}

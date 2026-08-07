@@ -1,0 +1,261 @@
+/*==========================
+      RESPONSIVE TABLETĂ
+==========================*/
+@media(max-width:1200px){
+
+header{
+    height:auto;
+    min-height:145px;
+    padding:15px 30px;
+
+    display:grid;
+    grid-template-columns:auto 1fr;
+    grid-template-areas:
+        "logo buttons"
+        "nav nav";
+
+    align-items:center;
+    column-gap:var(--rc-space-9);
+    row-gap:var(--rc-space-6);
+}
+
+.logo-brand{
+    grid-area:logo;
+}
+
+.logo{
+    width:65px;
+}
+
+.logo-text{
+    font-size:28px;
+}
+
+nav{
+    grid-area:nav;
+    width:100%;
+    justify-content:center;
+    gap:45px;
+}
+
+.header-buttons{
+    grid-area:buttons;
+    justify-content:flex-end;
+    gap:var(--rc-space-5);
+}
+
+.header-buttons a{
+    font-size:var(--rc-text-body);
+    white-space:nowrap;
+}
+
+.btn-publica{
+    padding:11px var(--rc-space-6);
+}
+
+
+
+.hero-content{
+    flex-direction:column;
+    text-align:center;
+}
+
+.hero-text{
+    max-width:100%;
+}
+
+.hero-text h2{
+    font-size:56px;
+    margin:auto;
+    margin-bottom:var(--rc-space-9);
+}
+
+.hero-text p{
+    margin:auto;
+    margin-bottom:35px;
+}
+
+.hero-buttons{
+    justify-content:center;
+}
+
+.hero-image{
+    justify-content:center;
+}
+
+.hero-image img{
+    width:90%;
+    max-width:700px;
+    transform:none;
+}
+
+.search-box{
+    grid-template-columns:repeat(2,1fr);
+}
+
+.cards{
+    grid-template-columns:repeat(2,1fr);
+}
+
+.beneficii{
+    grid-template-columns:repeat(2,1fr);
+}
+
+.stats{
+    grid-template-columns:repeat(2,1fr);
+}
+
+.newsletter-content{
+    flex-direction:column;
+    text-align:center;
+}
+
+.footer-grid{
+    grid-template-columns:repeat(2,1fr);
+}
+    .home-page .hero{
+        padding:80px 30px 120px;
+    }
+
+    .home-page .hero-image img,
+    .home-page .hero-image img:hover{
+        transform:none;
+    }
+
+}
+
+/*==========================
+      RESPONSIVE TELEFON
+==========================*/
+
+@media(max-width:768px){
+
+header{
+    flex-direction:column;
+    height:auto;
+    gap:var(--rc-space-9);
+}
+
+nav{
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:var(--rc-space-9);
+}
+
+.header-buttons{
+    flex-direction:column;
+    width:100%;
+}
+
+.btn-publica{
+    width:100%;
+    text-align:center;
+}
+
+.hero-buttons{
+    flex-direction:column;
+    grid-template-columns:1fr;
+}
+
+.hero-buttons .hero-action{
+    width:100%;
+}
+
+.hero-buttons .valuation-action{
+    grid-column:1;
+}
+
+.search-box{
+    grid-template-columns:1fr;
+    margin-top:-30px;
+}
+
+.cards{
+    grid-template-columns:1fr;
+}
+
+.beneficii{
+    grid-template-columns:1fr;
+}
+
+.stats{
+    grid-template-columns:1fr;
+}
+
+.newsletter-form{
+    flex-direction:column;
+}
+
+.newsletter-form input,
+.newsletter-form button{
+    width:100%;
+}
+
+.footer-grid{
+    grid-template-columns:1fr;
+    text-align:center;
+}
+    .home-page header{
+        gap:var(--rc-space-7);
+        padding:var(--rc-space-6) var(--rc-space-9) var(--rc-space-8);
+    }
+
+    .home-page .logo{
+        width:66px;
+    }
+
+    .home-page .logo-text{
+        font-size:28px;
+    }
+
+    .home-page .hero{
+        min-height:auto;
+        padding:60px var(--rc-space-9) 95px;
+    }
+
+    .home-page .hero-content{
+        gap:45px;
+    }
+
+    .home-page .hero-text h2{
+        font-size:clamp(36px, 10vw, 46px);
+        letter-spacing:-1px;
+    }
+
+    .home-page .hero-image img{
+        width:100%;
+    }
+
+    .home-page .search-box{
+        width:90%;
+        margin:-45px auto 70px;
+        padding:22px;
+    }
+
+    .home-page .section-title{
+        align-items:flex-start;
+        flex-direction:column;
+        gap:var(--rc-space-4);
+    }
+
+    .home-page .section-title h2{
+        font-size:32px;
+    }
+
+}
+
+/*==========================
+      FINAL
+==========================*/
+
+section{
+    position:relative;
+}
+
+/* Ajustări discrete pentru pagina principală */
+
+.container{
+    width:92%;
+    max-width:1600px;
+    margin:auto;
+}

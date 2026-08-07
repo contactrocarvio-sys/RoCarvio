@@ -1,0 +1,274 @@
+/* =========================================
+   MENIU MOBIL ROCARVIO - compact pe telefon
+========================================= */
+.mobile-menu-toggle,.mobile-menu-drawer,.mobile-menu-backdrop{display:none}
+
+@media (max-width:768px), (min-width:769px) and (max-width:1366px) and (pointer:coarse){
+  html{scroll-padding-top:96px}
+  body.mobile-menu-open{overscroll-behavior:none}
+  body > header,header{
+    min-height:86px !important;
+    padding:var(--rc-space-6) var(--rc-space-8)!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:var(--rc-space-5)!important;
+  }
+  header .logo-brand{flex:1;min-width:0}
+  header .logo-link{display:inline-flex;align-items:center;gap:9px}
+  header .logo{width:52px!important;height:52px!important;object-fit:contain}
+  header .logo-text{font-size:26px!important;line-height:1 !important;white-space:nowrap}
+  header > nav,header > .header-buttons{display:none!important}
+
+  .mobile-menu-toggle{
+    display:flex;
+    width:48px;
+    height:48px;
+    flex:0 0 48px;
+    padding:0;
+    border:1px solid #333;
+    border-radius:14px;
+    background:#171717;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:5px;
+    box-shadow:none;
+    z-index:1002;
+  }
+  .mobile-menu-toggle span{display:block;width:22px;height:2px;border-radius:2px;background:#fff}
+  .mobile-menu-toggle:hover{transform:none;box-shadow:none}
+
+  .mobile-menu-backdrop{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:9998;
+    background:rgba(0,0,0,.68);
+    opacity:0;
+    transition:opacity .25s ease;
+    backdrop-filter:blur(2px);
+  }
+  .mobile-menu-backdrop.open{opacity:1}
+
+  .mobile-menu-drawer{
+    display:flex;
+    position:fixed;
+    top:0;
+    right:0;
+    bottom:0;
+    z-index:9999;
+    width:min(86vw,360px);
+    padding:var(--rc-space-9) var(--rc-space-8) var(--rc-space-10);
+    border-left:1px solid #292929;
+    background:linear-gradient(180deg,#111 0%,#090909 100%);
+    color:#fff;
+    flex-direction:column;
+    transform:translateX(105%);
+    transition:transform .25s ease;
+    box-shadow:-22px 0 50px rgba(0,0,0,.42);
+    overflow-y:auto;
+  }
+  .mobile-menu-drawer.open{transform:translateX(0)}
+  .mobile-menu-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px var(--rc-space-8);border-bottom:1px solid #292929}
+  .mobile-menu-head strong{font-size:var(--rc-text-title-lg);letter-spacing:.2px}.mobile-menu-head strong span{color:#d4af37}
+  .mobile-menu-close{width:42px;height:42px;padding:0;border:1px solid #343434;border-radius:12px;background:#191919;color:#fff;font-size:30px;line-height:1}
+  .mobile-menu-links{display:flex!important;width:100%!important;margin:var(--rc-space-8) 0 0!important;gap:7px!important;flex-direction:column !important;align-items:stretch!important}
+  .mobile-menu-links a{
+    display:flex!important;
+    width:100%;
+    min-height:52px;
+    padding:var(--rc-space-4) 13px!important;
+    border:1px solid transparent;
+    border-radius:13px;
+    color:#f4f4f4!important;
+    font-size:var(--rc-text-base) !important;
+    font-weight:500;
+    align-items:center;
+    gap:13px;
+    text-decoration:none;
+  }
+  .mobile-menu-links a::after{display:none!important}
+  .mobile-menu-links a.active{border-color:#343434;background:#1a1a1a;color:#fff!important}
+  .mobile-menu-links a.mobile-menu-cta{margin:var(--rc-space-2) 0;background:#d4af37;color:#111!important;font-weight:700}
+  .mobile-menu-icon{display:grid;width:31px;height:31px;flex:0 0 31px;border:1px solid #3b3b3b;border-radius:9px;color:#d4af37;font-size:var(--rc-text-title);place-items:center}
+  .mobile-menu-count{min-width:24px;height:24px;margin-left:auto;padding:0 7px;border-radius:20px;background:#e53935;color:#fff;font-size:var(--rc-text-sm);font-weight:800;line-height:1;display:grid;place-items:center}
+  .mobile-menu-cta .mobile-menu-icon{border-color:rgba(0,0,0,.35);color:#111}
+  .mobile-menu-footer{margin-top:auto;padding:22px var(--rc-space-3) 2px;border-top:1px solid #292929;color:#aaa;font-size:var(--rc-text-body-sm);line-height:var(--rc-leading-loose)}
+  .mobile-menu-footer b{display:block;color:#d4af37;font-size:var(--rc-text-md)}
+}
+
+/* Dropdown propriu pentru modele - funcționează și în Safari/iPhone */
+.model-suggestions{
+  position:absolute;
+  z-index:2500;
+  left:0;
+  right:0;
+  top:calc(100% + 6px);
+  max-height:260px;
+  padding:var(--rc-space-2);
+  border:1px solid #3a3a3a;
+  border-radius:12px;
+  background:#151515;
+  box-shadow:0 18px 36px rgba(0,0,0,.38);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.model-suggestions[hidden]{display:none!important}
+.model-suggestions button{
+  display:block;
+  width:100%;
+  min-height:42px;
+  padding:9px 11px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#f3f3f3;
+  text-align:left;
+  font-size:var(--rc-text-md);
+  box-shadow:none;
+}
+.model-suggestions button:hover,.model-suggestions button:focus{background:#272727;color:#d4af37;transform:none;box-shadow:none}
+.model-suggestions-empty{padding:var(--rc-space-5);color:#aaa;font-size:var(--rc-text-body)}
+@media(max-width:768px){
+  .model-suggestions{
+    max-height:300px;
+    overscroll-behavior:contain;
+    touch-action:pan-y;
+  }
+  .model-suggestions button{
+    min-height:48px;
+    font-size:var(--rc-text-base);
+    touch-action:pan-y;
+  }
+}
+
+@media(max-width:600px){
+  .compare-container{
+    width:96%;
+    margin-top:-42px;
+  }
+  .compare-grid{
+    width:100%;
+    overflow:visible;
+  }
+  .compare-car-head{
+    min-width:0;
+  }
+  .compare-car-head img{
+    height:90px;
+  }
+  .compare-car-head h2{
+    overflow-wrap:anywhere;
+  }
+  .compare-label,
+  .compare-value{
+    min-width:0;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  .compare-label{
+    font-size:var(--rc-text-xs);
+  }
+}
+
+/* Corecție: overlay-ul meniului mobil nu mai blochează pagina când meniul este închis */
+.mobile-menu-backdrop[hidden]{display:none!important;pointer-events:none !important}
+.mobile-menu-backdrop:not(.open){pointer-events:none}
+.mobile-menu-backdrop.open{pointer-events:auto}
+.mobile-menu-drawer:not(.open){pointer-events:none}
+.mobile-menu-drawer.open{pointer-events:auto}
+
+/* Controale filtre mobile, toate în același stil gri închis */
+.mobile-select-trigger,.mobile-select-options{display:none}
+
+@media (max-width:768px){
+  .search-box .filtru select[data-mobile-enhanced="true"],
+  .listing-filters .filtru select[data-mobile-enhanced="true"]{
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    opacity:0 !important;
+    pointer-events:none !important;
+  }
+  .mobile-select-trigger{
+    display:flex;
+    width:100%;
+    padding:0 15px;
+    border:1px solid #3a3a3a;
+    border-radius:12px;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--rc-space-5);
+    font:inherit;
+    text-align:left;
+    box-shadow:none;
+  }
+  .mobile-select-trigger:hover{transform:none;box-shadow:none}
+  .mobile-select-trigger b{color:#d4af37;font-size:var(--rc-text-title);font-weight:500;transition:transform .18s ease}
+  .mobile-select.open .mobile-select-trigger b{transform:rotate(180deg)}
+  .mobile-select-options{
+    display:none;
+    position:absolute;
+    z-index:3600;
+    top:calc(100% + 6px);
+    left:0;
+    right:0;
+    max-height:260px;
+    padding:var(--rc-space-2);
+    border:1px solid #3a3a3a;
+    border-radius:12px;
+    background:#151515;
+    box-shadow:0 18px 36px rgba(0,0,0,.42);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .mobile-select.open .mobile-select-options{display:block}
+  .mobile-select-option,
+  .model-suggestions button,
+  .price-suggestions button{
+    display:block;
+    width:100%;
+    min-height:44px;
+    padding:var(--rc-space-4) var(--rc-space-5);
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:#eee;
+    font:inherit;
+    text-align:left;
+    box-shadow:none;
+  }
+  .mobile-select-option:hover,
+  .mobile-select-option.selected,
+  .model-suggestions button:hover,
+  .price-suggestions button:hover{background:#292929;color:#fff;transform:none}
+
+  .search-box input,
+  .listing-filters input,
+  .price-input-group input{
+    min-height:52px;
+    border-color:#3a3a3a!important;
+    border-radius:12px!important;
+    background:#151515!important;
+    color:#f2f2f2!important;
+  }
+  .price-suggestions-holder{position:relative}
+  .price-suggestions{
+    position:absolute;
+    z-index:3600;
+    top:calc(100% + 6px);
+    left:0;
+    min-width:calc(100% - 88px);
+    max-height:260px;
+    padding:var(--rc-space-2);
+    border:1px solid #3a3a3a;
+    border-radius:12px;
+    background:#151515;
+    box-shadow:0 18px 36px rgba(0,0,0,.42);
+    overflow-y:auto;
+  }
+  .price-suggestions[hidden]{display:none!important}
+  .model-suggestions{background:#151515!important;border-color:#3a3a3a !important;z-index:3600 !important}
+}

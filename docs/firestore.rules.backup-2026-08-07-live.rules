@@ -1,0 +1,167 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    function isListingOwner() {
+      return request.auth != null
+        && (
+          resource.data.get('ownerUid', '') == request.auth.uid
+          || resource.data.ownerEmail == request.auth.token.email
+        );
+    }
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.get('dealerVerified', false) == false;
+      allow update: if isAdmin() || (request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && (resource.data.get('adminChangedAccountTypeAt', null) == null
+          || request.resource.data.accountType == resource.data.accountType)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'dealerVerified', 'dealerVerifiedAt', 'dealerPlan',
+          'dealerPlanChangedAt', 'adminChangedAccountTypeAt'
+        ]));
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+    }
+    match /dealerBranding/{userId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && get(/databases/$(database)/documents/users/$(userId)).data.accountType == 'dealer'
+        && request.resource.data.get('dealerLogoUrl', '').size() <= 350000
+        && request.resource.data.get('dealerCoverUrl', '').size() <= 500000;
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+    }
+    match /listings/{listingId} {
+      allow read: if isAdmin() || resource.data.status in ['Activ', 'Rezervat']
+        || isListingOwner();
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail is string
+        && request.resource.data.ownerEmail.size() > 0
+        && request.resource.data.status in ['Activ', 'Rezervat', 'Arhivat'];
+      allow update: if isAdmin() || (isListingOwner()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == resource.data.ownerEmail
+        && request.resource.data.status in ['Activ', 'Rezervat', 'Arhivat', 'Vândut']);
+      allow delete: if isAdmin() || isListingOwner();
+    }
+    match /listingCards/{listingId} {
+      allow read: if isAdmin() || resource.data.status in ['Activ', 'Rezervat']
+        || isListingOwner();
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email;
+      allow update: if isAdmin() || (isListingOwner()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == resource.data.ownerEmail);
+      allow delete: if isAdmin() || isListingOwner();
+    }
+    match /favorites/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /userData/{userId} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow create, update: if isAdmin() || (request.auth != null
+        && request.auth.uid == userId
+        && (
+          get(/databases/$(database)/documents/users/$(userId)).data.accountType == 'dealer'
+          || get(/databases/$(database)/documents/users/$(userId)).data.get('adminChangedAccountTypeAt', null) == null
+          || request.resource.data.get('dealerSubscription', null) == null
+        ));
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+    }
+    match /blocks/{blockId} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockedUid is string;
+      allow update: if request.auth != null
+        && resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockerUid == resource.data.blockerUid
+        && request.resource.data.blockedUid == resource.data.blockedUid;
+      allow delete: if request.auth != null
+        && resource.data.blockerUid == request.auth.uid;
+    }
+    match /messages/{messageId} {
+      allow read: if request.auth != null
+        && request.auth.token.email in resource.data.participants;
+      allow create: if request.auth != null
+        && request.auth.token.email in request.resource.data.participants
+        && request.resource.data.participants is list
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.recipientUid is string
+        && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.recipientUid + "__" + request.auth.uid))
+        && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + "__" + request.resource.data.recipientUid));
+      allow update: if request.auth != null
+        && request.auth.token.email in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
+      allow delete: if false;
+    }
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.reviewerUid == request.auth.uid
+        && request.resource.data.reviewerEmail == request.auth.token.email;
+      allow update: if request.auth != null
+        && resource.data.reviewerUid == request.auth.uid
+        && request.resource.data.reviewerUid == request.auth.uid
+        && request.resource.data.reviewerEmail == resource.data.reviewerEmail;
+      allow delete: if request.auth != null
+        && resource.data.reviewerUid == request.auth.uid;
+    }
+    match /newsletterSubscriptions/{subscriptionId} {
+      allow create: if request.resource.data.email is string
+        && request.resource.data.email.size() >= 5
+        && request.resource.data.email.size() <= 160
+        && request.resource.data.consent == true;
+      allow read, update, delete: if isAdmin();
+    }
+    match /contactRequests/{requestId} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 5000;
+      allow read, update, delete: if isAdmin();
+    }
+    match /siteFeedback/{feedbackId} {
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 1500;
+      allow read, update, delete: if isAdmin();
+    }
+    match /analyticsEvents/{eventId} {
+      allow create: if request.resource.data.type in ['listing_view', 'phone_reveal', 'profile_view']
+        && request.resource.data.ownerEmail is string
+        && request.resource.data.ownerEmail.size() <= 160
+        && request.resource.data.day is string
+        && request.resource.data.deviceId is string;
+      allow read: if request.auth != null
+        && resource.data.ownerEmail == request.auth.token.email;
+      allow update, delete: if false;
+    }
+    match /transactions/{transactionId} {
+      allow read: if request.auth != null
+        && request.auth.token.email in resource.data.participants;
+      allow create: if request.auth != null
+        && request.auth.token.email in request.resource.data.participants
+        && request.resource.data.participants is list;
+      allow update: if request.auth != null
+        && request.auth.token.email in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
+      allow delete: if false;
+    }
+  }
+}

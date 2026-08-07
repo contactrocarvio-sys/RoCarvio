@@ -1,0 +1,210 @@
+/* =========================================================
+   ROCARVIO · CARDURI MAȘINI + PAȘI EVALUARE · 01.08.2026
+   ========================================================= */
+
+/* În pagina Mașini, fotografiile folosesc exact încadrarea cardurilor de pe Acasă. */
+.listing-page-body .listing-cards .card > img{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:16 / 10!important;
+    object-fit:cover!important;
+    object-position:center!important;
+    background:#0b0b0b!important;
+}
+
+/* Pașii evaluării rămân pe un singur rând, cu eticheta lângă număr. */
+.valuation-progress{
+    margin-bottom:25px;
+    display:grid;
+    grid-template-columns:auto minmax(20px,1fr) auto;
+    align-items:center;
+    gap:var(--rc-space-4);
+}
+.valuation-progress > i{
+    width:100%;
+    height:2px;
+    background:#333;
+}
+.valuation-step{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:var(--rc-space-3);
+}
+.valuation-step > span{
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+    border:1px solid #444;
+    border-radius:50%;
+    color:#777;
+    display:grid;
+    place-items:center;
+    font-size:var(--rc-text-xs);
+    font-weight:800;
+}
+.valuation-step.active > span{
+    border-color:#d4af37;
+    background:#d4af37;
+    color:#111;
+}
+.valuation-step > strong{
+    margin:0;
+    color:#929292;
+    font-size:var(--rc-text-xs);
+    font-weight:700;
+    line-height:1.25;
+    text-align:left;
+    white-space:nowrap;
+}
+
+@media (max-width:380px){
+    .valuation-progress{
+        gap:var(--rc-space-2);
+        grid-template-columns:auto minmax(12px,1fr) auto;
+    }
+    .valuation-step{gap:5px}
+    .valuation-step > span{
+        width:30px;
+        height:30px;
+        flex-basis:30px;
+    }
+    .valuation-step > strong{font-size:var(--rc-text-2xs)}
+}
+
+/* =========================================================
+   ROCARVIO · FOTOGRAFII AUTO UNIFORME + FILTRU MOBIL · 01.08.2026
+   ========================================================= */
+.publish-photo-preview > div{
+    height:auto!important;
+    aspect-ratio:16 / 10!important;
+    background:#090b0d;
+}
+.publish-photo-preview > div > img{
+    background:linear-gradient(180deg,#15191c,#080a0c);
+}
+.card > img.uniform-listing-image,
+.home-page .recomandate .card > img.uniform-listing-image,
+.home-page .recently-viewed-grid.cards .card > img.uniform-listing-image,
+.listing-page-body .listing-cards .card > img.uniform-listing-image{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:16 / 10!important;
+    object-fit:contain!important;
+    object-position:center!important;
+    background-color:#090b0d!important;
+    background-position:center!important;
+    background-repeat:no-repeat!important;
+    background-size:cover!important;
+}
+.detail-main-image,
+.detail-gallery .local-main-image{
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:16 / 10!important;
+}
+.detail-thumbnails button,
+.detail-gallery #localThumbnails button{
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:16 / 10!important;
+    background:#090b0d;
+}
+.detail-thumbnails img,
+.detail-gallery #localThumbnails img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:contain!important;
+    object-position:center!important;
+}
+
+@media(max-width:768px){
+  .listing-price-filter .price-input-group{
+    grid-template-columns:minmax(0,1fr) 94px !important;
+    gap:7px !important;
+  }
+  .listing-price-filter .mobile-select{
+    width:94px!important;
+    min-width:94px !important;
+  }
+  .listing-price-filter .mobile-select-trigger{
+    width:94px!important;
+    min-width:94px !important;
+    min-height:52px !important;
+    padding:0 9px !important;
+    gap:5px !important;
+    overflow:hidden;
+    font-size:var(--rc-text-body) !important;
+    white-space:nowrap;
+  }
+  .listing-price-filter .mobile-select-trigger span{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:clip;
+    white-space:nowrap;
+    letter-spacing:0 !important;
+    word-spacing:0 !important;
+  }
+  .listing-price-filter .mobile-select-trigger b{
+    flex:0 0 auto;
+    font-size:var(--rc-text-base) !important;
+  }
+  .listing-price-filter .mobile-select-options{
+    left:auto!important;
+    right:0!important;
+    min-width:112px!important;
+  }
+}
+@media(max-width:360px){
+  .listing-price-filter .price-input-group{
+    grid-template-columns:minmax(0,1fr) 88px !important;
+  }
+  .listing-price-filter .mobile-select,
+  .listing-price-filter .mobile-select-trigger{
+    width:88px!important;
+    min-width:88px !important;
+  }
+}
+
+
+/* Ajustări finale pentru butonul de reîncadrare și moneda filtrului. */
+#editProfilePhoto{
+    border-color:#d4af37!important;
+    background:rgba(212,175,55,.07)!important;
+    color:#d4af37!important;
+}
+#editProfilePhoto:hover{
+    border-color:#d4af37!important;
+    background:#d4af37!important;
+    color:#111!important;
+}
+.listing-price-filter .price-input-group{
+    grid-template-columns:minmax(0,1fr) 94px !important;
+}
+.listing-price-filter .mobile-select,
+.listing-price-filter .mobile-select-trigger{
+    width:94px!important;
+    min-width:94px !important;
+}
+.listing-price-filter .mobile-select-trigger{
+    padding-left:9px !important;
+    padding-right:9px !important;
+    gap:5px !important;
+    overflow:hidden;
+    white-space:nowrap;
+}
+.listing-price-filter .mobile-select-trigger span{
+    min-width:0;
+    overflow:hidden;
+    white-space:nowrap;
+    word-spacing:0 !important;
+    letter-spacing:0 !important;
+}
+.listing-price-filter .mobile-select-trigger b{
+    flex:0 0 auto;
+}
