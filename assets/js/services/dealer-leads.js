@@ -33,8 +33,6 @@ if (root) {
   applyMobileState();
   const normalize = (value) => String(value || "").trim().toLowerCase();
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || "null") || fallback; } catch { return fallback; } };
-  const profileFor = (email) => read("rocarvioLocalProfiles", []).find((item) => normalize(item.email) === normalize(email)) || read("rocarvioLocalProfile", {});
-  const planFor = (email) => profileFor(email)?.dealerPlan || read("rocarvioDealerSubscriptions", {})[email]?.plan || "Start";
   const esc = (value) => String(value || "").replace(/[&<>'"]/g, (character) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", '"':"&quot;" }[character]));
   const feedback = document.getElementById("dealerLeadFeedback");
   const showFeedback = (message, type = "") => {
@@ -271,7 +269,17 @@ if (root) {
     if (!user) return;
     currentUser = user;
     currentEmail = normalize(user.email);
-    const plan = planFor(user.email || "");
+    let plan = "Start";
+    try {
+      const profileSnapshot = await getDoc(doc(firebaseDb, "users", user.uid));
+      const profile = profileSnapshot.exists() ? profileSnapshot.data() : {};
+      if (
+        profile.accountType === "dealer" &&
+        ["Start", "Pro", "Business"].includes(profile.dealerPlan)
+      ) plan = profile.dealerPlan;
+    } catch (error) {
+      console.error("RoCarvio dealer entitlement:", error);
+    }
     enabled = ["Pro", "Business"].includes(plan);
     document.getElementById("dealerLeadsLock").hidden = enabled;
     document.getElementById("dealerLeadsContent").hidden = !enabled;

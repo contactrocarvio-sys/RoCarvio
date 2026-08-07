@@ -1,4 +1,4 @@
-import { deleteField, doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { deleteField, doc, getDoc, serverTimestamp, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { updateProfile } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { firebaseAuth, firebaseDb } from "../firebase/config.js";
 import { observeAnalyticsForOwner } from "../firebase/analytics.js?v=20260729-1";
@@ -69,21 +69,10 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         Boolean(String(profile.companyName || "").trim()) &&
         validCompanyCui(profile.companyCui) &&
         profile.dealerProfessionalConfirmed === true;
-    const readPendingDealerPlans = () => {
-        try {
-            return JSON.parse(localStorage.getItem("rocarvioPendingDealerPlans") || "{}");
-        } catch {
-            return {};
-        }
-    };
-    const writePendingDealerPlans = (plans) =>
-        localStorage.setItem("rocarvioPendingDealerPlans", JSON.stringify(plans));
     const dealerUpgradePanel = document.getElementById("upgrade-dealer");
-    const pendingDealerPlans = readPendingDealerPlans();
     const requestedDealerPlan = new URLSearchParams(window.location.search).get("plan");
     const pendingDealerUpgradePlan =
         (dealerPlanLimits[requestedDealerPlan] ? requestedDealerPlan : "") ||
-        pendingDealerPlans[profile.email] ||
         sessionStorage.getItem("rocarvioPendingDealerPlan");
     const showDealerUpgrade = profile.accountType !== "dealer" &&
         Boolean(dealerPlanLimits[pendingDealerUpgradePlan]) &&
@@ -99,10 +88,6 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             profile.companyCui || "";
         document.getElementById("dealerUpgradeProfessionalConfirmation").checked =
             profile.dealerProfessionalConfirmed === true;
-        if (pendingDealerPlans[profile.email] !== pendingDealerUpgradePlan) {
-            pendingDealerPlans[profile.email] = pendingDealerUpgradePlan;
-            writePendingDealerPlans(pendingDealerPlans);
-        }
         sessionStorage.setItem("rocarvioPendingDealerPlan", pendingDealerUpgradePlan);
         if (window.location.hash === "#upgrade-dealer") {
             requestAnimationFrame(() =>
@@ -110,9 +95,6 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         }
     }
     document.getElementById("cancelDealerUpgrade").addEventListener("click", () => {
-        const plans = readPendingDealerPlans();
-        delete plans[profile.email];
-        writePendingDealerPlans(plans);
         sessionStorage.removeItem("rocarvioPendingDealerPlan");
         dealerUpgradePanel.hidden = true;
         history.replaceState(null, "", "cont.html");
@@ -120,7 +102,6 @@ import { confirmSiteAction } from "../core/site-dialog.js";
     document.getElementById("confirmDealerUpgrade").addEventListener("click", async (event) => {
         const plan =
             (dealerPlanLimits[requestedDealerPlan] ? requestedDealerPlan : "") ||
-            readPendingDealerPlans()[profile.email] ||
             sessionStorage.getItem("rocarvioPendingDealerPlan");
         if (!dealerPlanLimits[plan] || plan === "Fără pachet") return;
         const companyName =
@@ -143,54 +124,31 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         upgradeError.hidden = true;
         const button = event.currentTarget;
         button.disabled = true;
-        button.textContent = "Se activează...";
-        profile.accountType = "dealer";
-        profile.companyName = companyName;
-        profile.companyCui = companyCui;
-        profile.dealerProfessionalConfirmed = true;
-        profile.dealerProfessionalConfirmedAt = new Date().toISOString();
-        profile.updatedAt = new Date().toISOString();
-        const profileIndex = profiles.findIndex((item) => item.email === profile.email);
-        if (profileIndex !== -1) profiles[profileIndex] = profile;
-        localStorage.setItem("rocarvioLocalProfiles", JSON.stringify(profiles));
-        localStorage.setItem("rocarvioLocalProfile", JSON.stringify(profile));
-        const subscriptions = JSON.parse(localStorage.getItem("rocarvioDealerSubscriptions") || "{}");
-        const subscription = {
-            plan,
-            price: dealerPlanLimits[plan].launchPrice,
-            standardPrice: dealerPlanLimits[plan].standardPrice,
-            currency: "RON",
-            billingPeriodDays: 30,
-            priceType: "launch",
-            promotionsUsed: 0,
-            periodStart: new Date().toISOString(),
-            changedAt: new Date().toISOString(),
-            demo: true
-        };
-        subscriptions[profile.email] = subscription;
-        localStorage.setItem("rocarvioDealerSubscriptions", JSON.stringify(subscriptions));
-        const plans = readPendingDealerPlans();
-        delete plans[profile.email];
-        writePendingDealerPlans(plans);
-        sessionStorage.removeItem("rocarvioPendingDealerPlan");
+        button.textContent = "Se trimite cererea...";
         try {
             const user = firebaseAuth.currentUser;
             if (!user) throw new Error("Sesiunea Firebase nu este activă.");
-            await Promise.all([
-                setDoc(doc(firebaseDb, "users", user.uid), {
-                    accountType: "dealer",
-                    companyName,
-                    companyCui,
-                    dealerProfessionalConfirmed: true,
-                    dealerProfessionalConfirmedAt: profile.dealerProfessionalConfirmedAt,
-                    updatedAt: serverTimestamp()
-                }, { merge: true }),
-                setDoc(doc(firebaseDb, "userData", user.uid), {
-                    dealerSubscription: subscription,
-                    pendingDealerPlan: null,
-                    updatedAt: serverTimestamp()
-                }, { merge: true })
-            ]);
+            const timestamp = serverTimestamp();
+            const batch = writeBatch(firebaseDb);
+            batch.set(doc(firebaseDb, "users", user.uid), {
+                companyName,
+                companyCui,
+                dealerProfessionalConfirmed: true,
+                dealerProfessionalConfirmedAt: timestamp,
+                updatedAt: timestamp
+            }, { merge: true });
+            batch.set(doc(firebaseDb, "dealerRequests", user.uid), {
+                uid: user.uid,
+                email: user.email,
+                requestType: "upgrade",
+                requestedPlan: plan,
+                status: "pending",
+                companyName,
+                companyCui,
+                createdAt: timestamp,
+                updatedAt: timestamp
+            });
+            await batch.commit();
         } catch (error) {
             console.error("RoCarvio dealer upgrade:", error);
             button.disabled = false;
@@ -202,7 +160,11 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             }
             return;
         }
-        window.location.href = "cont.html#dealerAccountPanel";
+        sessionStorage.removeItem("rocarvioPendingDealerPlan");
+        button.textContent = "Cerere trimisă";
+        upgradeError.hidden = false;
+        upgradeError.textContent =
+            "Cererea a fost trimisă. Planul devine activ numai după aprobarea administratorului.";
     });
 
     const renderProfileVerificationBadge = () => {
@@ -428,16 +390,14 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             if (!snapshot.exists()) return;
             const data = snapshot.data();
             const storedPhoto = data.profilePhoto || null;
-            const legacyPhotoData = data.profilePhotoData || "";
-            if (!storedPhoto?.data && !legacyPhotoData) return;
-            const record = storedPhoto?.data ? storedPhoto : {
-                data: legacyPhotoData,
-                originalData: data.profilePhotoOriginalData || legacyPhotoData,
-                settings: data.profilePhotoCrop || { zoom: 1, x: 0, y: 0 },
-                cropped: data.profilePhotoCropped !== false
-            };
-            savePhotoRecord(record.data, record.settings, record.originalData, record.cropped);
-            showProfilePhoto(record.data, record);
+            if (!storedPhoto?.data) return;
+            savePhotoRecord(
+                storedPhoto.data,
+                storedPhoto.settings,
+                storedPhoto.originalData,
+                storedPhoto.cropped
+            );
+            showProfilePhoto(storedPhoto.data, storedPhoto);
         } catch (error) {
             console.warn("RoCarvio profile photo load:", error);
         }
@@ -748,10 +708,6 @@ import { confirmSiteAction } from "../core/site-dialog.js";
                 try {
                     await setDoc(doc(firebaseDb, "userData", user.uid), {
                         profilePhoto: record,
-                        profilePhotoData: deleteField(),
-                        profilePhotoOriginalData: deleteField(),
-                        profilePhotoCrop: deleteField(),
-                        profilePhotoCropped: deleteField(),
                         profilePhotoUpdatedAt: serverTimestamp()
                     }, { merge: true });
                     synced = true;
@@ -911,78 +867,21 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             });
         }, Math.max(0, nextExpiry - Date.now() + 50));
     };
-    const readDealerSubscriptions = () => {
-        try {
-            return JSON.parse(localStorage.getItem("rocarvioDealerSubscriptions") || "{}");
-        } catch {
-            return {};
-        }
-    };
-    const writeDealerSubscriptions = (subscriptions) =>
-        localStorage.setItem("rocarvioDealerSubscriptions", JSON.stringify(subscriptions));
-    const currentDealerSubscription = () => {
+    const currentDealerEntitlement = () => {
         if (profile.accountType !== "dealer") return null;
-        const subscriptions = readDealerSubscriptions();
-        let subscription = subscriptions[profile.email];
         const assignedPlan = ["Start", "Pro", "Business"].includes(profile.dealerPlan)
             ? profile.dealerPlan
-            : "";
-        if (assignedPlan && subscription?.plan !== assignedPlan) {
-            const pricing = dealerPlanLimits[assignedPlan];
-            subscription = {
-                ...(subscription || {}),
-                plan: assignedPlan,
-                price: pricing.launchPrice,
-                standardPrice: pricing.standardPrice,
-                currency: "RON",
-                billingPeriodDays: 30,
-                priceType: "admin",
-                promotionsUsed: 0,
-                periodStart: new Date().toISOString(),
-                changedAt: new Date().toISOString()
-            };
-            subscriptions[profile.email] = subscription;
-            writeDealerSubscriptions(subscriptions);
-        }
-        if (!subscription) {
-            subscription = {
-                plan: "Fără pachet",
-                promotionsUsed: 0,
-                periodStart: new Date().toISOString(),
-                demo: true,
-            };
-            subscriptions[profile.email] = subscription;
-            writeDealerSubscriptions(subscriptions);
-        }
-        if (subscription.demo && subscription.plan === "Start" && !subscription.changedAt) {
-            subscription.plan = "Fără pachet";
-            subscription.promotionsUsed = 0;
-            subscriptions[profile.email] = subscription;
-            writeDealerSubscriptions(subscriptions);
-        }
-        const currentLimits = dealerPlanLimits[subscription.plan];
-        if (
-            currentLimits?.launchPrice &&
-            ![currentLimits.launchPrice, currentLimits.standardPrice].includes(
-                Number(subscription.price || 0)
-            )
-        ) {
-            subscription.plan = "Fără pachet";
-            subscription.price = 0;
-            subscription.standardPrice = 0;
-            subscription.promotionsUsed = 0;
-            subscription.periodStart = new Date().toISOString();
-            subscription.changedAt = new Date().toISOString();
-            subscriptions[profile.email] = subscription;
-            writeDealerSubscriptions(subscriptions);
-        }
-        if (Date.now() - new Date(subscription.periodStart).getTime() >= 30 * DAY) {
-            subscription.promotionsUsed = 0;
-            subscription.periodStart = new Date().toISOString();
-            subscriptions[profile.email] = subscription;
-            writeDealerSubscriptions(subscriptions);
-        }
-        return subscription;
+            : "Fără pachet";
+        const pricing = dealerPlanLimits[assignedPlan] || dealerPlanLimits["Fără pachet"];
+        return {
+            plan: assignedPlan,
+            price: pricing.launchPrice || 0,
+            standardPrice: pricing.standardPrice || 0,
+            currency: "RON",
+            billingPeriodDays: 30,
+            priceType: "canonical",
+            promotionsUsed: 0
+        };
     };
     const renderDealerPanel = () => {
         const panel = document.getElementById("dealerAccountPanel");
@@ -1040,7 +939,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         syncDealerHeroBranding();
         requestAnimationFrame(() =>
             document.documentElement.classList.remove("dealer-preload"));
-        const subscription = currentDealerSubscription();
+        const subscription = currentDealerEntitlement();
         const limits = dealerPlanLimits[subscription.plan] || dealerPlanLimits["Fără pachet"];
         const activeListings = readListings().filter((listing) =>
             ["Activ", "Rezervat"].includes(listingState(listing))).length;
@@ -1169,34 +1068,21 @@ import { confirmSiteAction } from "../core/site-dialog.js";
                 return;
             }
             const plan = button.closest("[data-dealer-plan]").dataset.dealerPlan;
-            const subscriptions = readDealerSubscriptions();
-            const previous = currentDealerSubscription();
-            subscriptions[profile.email] = {
-                ...previous,
-                plan,
-                price: dealerPlanLimits[plan].launchPrice,
-                standardPrice: dealerPlanLimits[plan].standardPrice,
-                currency: "RON",
-                billingPeriodDays: 30,
-                priceType: "launch",
-                changedAt: new Date().toISOString(),
-                demo: true,
-            };
-            writeDealerSubscriptions(subscriptions);
             button.disabled = true;
             try {
                 const user = firebaseAuth.currentUser;
                 if (!user) throw new Error("Sesiunea Firebase nu este activă.");
-                await Promise.all([
-                    setDoc(doc(firebaseDb, "users", user.uid), {
-                        accountType: "dealer",
-                        updatedAt: serverTimestamp()
-                    }, { merge: true }),
-                    setDoc(doc(firebaseDb, "userData", user.uid), {
-                        dealerSubscription: subscriptions[profile.email],
-                        updatedAt: serverTimestamp()
-                    }, { merge: true })
-                ]);
+                await setDoc(doc(firebaseDb, "dealerRequests", user.uid), {
+                    uid: user.uid,
+                    email: user.email,
+                    requestType: "change",
+                    requestedPlan: plan,
+                    status: "pending",
+                    companyName: profile.companyName || "",
+                    companyCui: profile.companyCui || "",
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
             } catch (error) {
                 console.error("RoCarvio dealer plan:", error);
                 feedback.hidden = false;
@@ -1208,10 +1094,9 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             feedback.hidden = false;
             feedback.className = "dealer-account-feedback success";
             feedback.textContent =
-                `Planul ${dealerPlanNames[plan]} a fost activat la prețul de lansare de ${dealerPlanLimits[plan].launchPrice} lei / 30 zile.`;
+                `Cererea pentru planul ${dealerPlanNames[plan]} a fost trimisă administratorului.`;
             plansChooser.hidden = true;
             document.getElementById("toggleDealerPlans").textContent = "Schimbă pachetul";
-            renderDealerPanel();
         });
     });
     const dealerCompanyForm = document.getElementById("dealerCompanyForm");
@@ -1302,20 +1187,23 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             { title: "Revii la cont normal?", confirmLabel: "Revino la cont normal" }
         );
         if (!confirmed) return;
-        profile.accountType = "normal";
-        profile.updatedAt = new Date().toISOString();
-        const profileIndex = profiles.findIndex((item) => item.email === profile.email);
-        if (profileIndex !== -1) profiles[profileIndex] = profile;
-        localStorage.setItem("rocarvioLocalProfiles", JSON.stringify(profiles));
-        localStorage.setItem("rocarvioLocalProfile", JSON.stringify(profile));
-        const subscriptions = readDealerSubscriptions();
-        delete subscriptions[profile.email];
-        writeDealerSubscriptions(subscriptions);
-        const pendingPlans = readPendingDealerPlans();
-        delete pendingPlans[profile.email];
-        writePendingDealerPlans(pendingPlans);
-        sessionStorage.removeItem("rocarvioPendingDealerPlan");
-        window.location.href = "cont.html";
+        const user = firebaseAuth.currentUser;
+        if (!user) return;
+        await setDoc(doc(firebaseDb, "dealerRequests", user.uid), {
+            uid: user.uid,
+            email: user.email,
+            requestType: "downgrade",
+            requestedPlan: null,
+            status: "pending",
+            companyName: profile.companyName || "",
+            companyCui: profile.companyCui || "",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        });
+        const feedback = document.getElementById("dealerAccountFeedback");
+        feedback.hidden = false;
+        feedback.className = "dealer-account-feedback success";
+        feedback.textContent = "Cererea de revenire la cont normal a fost trimisă administratorului.";
     });
 
     listingsTabs.forEach((tab) => {
@@ -1372,7 +1260,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
         const nextListingsRenderSignature = JSON.stringify({
             view: listingsView,
             accountType: profile.accountType,
-            dealerSubscription: currentDealerSubscription(),
+            dealerEntitlement: currentDealerEntitlement(),
             ownerAnalyticsLoaded,
             ownerAnalytics: ownerAnalyticsEvents
                 .map((event) => [
@@ -1551,7 +1439,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
                 promote.disabled = true;
                 promote.title = "Această mașină are deja o promovare activă.";
             } else if (profile.accountType === "dealer") {
-                const subscription = currentDealerSubscription();
+                const subscription = currentDealerEntitlement();
                 const limits = dealerPlanLimits[subscription.plan] || dealerPlanLimits["Fără pachet"];
                 const remaining = Math.max(0, limits.promotions - (subscription.promotionsUsed || 0));
                 promote.textContent = remaining
@@ -1794,16 +1682,13 @@ import { confirmSiteAction } from "../core/site-dialog.js";
                 });
                 return;
             }
-            const subscriptions = readDealerSubscriptions();
-            const subscription = currentDealerSubscription();
+            const subscription = currentDealerEntitlement();
             const limits = dealerPlanLimits[subscription.plan] || dealerPlanLimits["Fără pachet"];
             const remaining = Math.max(0, limits.promotions - (subscription.promotionsUsed || 0));
             if (remaining > 0) {
                 void activatePromotion(listingId, 30, true).then((activated) => {
                     if (!activated) return;
                     subscription.promotionsUsed = (subscription.promotionsUsed || 0) + 1;
-                    subscriptions[profile.email] = subscription;
-                    writeDealerSubscriptions(subscriptions);
                 }).catch((error) => {
                     console.error("RoCarvio dealer promotion:", error);
                     const feedback = document.getElementById("accountActionFeedback");
@@ -2024,10 +1909,6 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             try {
                 await setDoc(doc(firebaseDb, "userData", user.uid), {
                     profilePhoto: deleteField(),
-                    profilePhotoData: deleteField(),
-                    profilePhotoOriginalData: deleteField(),
-                    profilePhotoCrop: deleteField(),
-                    profilePhotoCropped: deleteField(),
                     profilePhotoUpdatedAt: serverTimestamp()
                 }, { merge: true });
             } catch (error) {
@@ -2345,6 +2226,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             }
             await Promise.all([
                 deleteDoc(doc(firebaseDb, "userData", user.uid)),
+                deleteDoc(doc(firebaseDb, "dealerRequests", user.uid)),
                 deleteDoc(doc(firebaseDb, "users", user.uid)),
                 deleteDoc(doc(firebaseDb, "publicProfiles", user.uid))
             ]);

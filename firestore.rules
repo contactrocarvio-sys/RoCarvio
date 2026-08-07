@@ -23,39 +23,83 @@ service cloud.firestore {
         && resource.data.get('ownerUid', '') == request.auth.uid;
     }
 
-    function hasNoSelfGrantedPrivileges(data) {
-      return !data.keys().hasAny([
-        'admin', 'isAdmin', 'role', 'roles',
-        'dealerVerified', 'dealerVerifiedAt',
+    function userHasOnlyCanonicalFields(data) {
+      return data.keys().hasOnly([
+        'uid', 'email', 'emailVerified', 'firstName', 'lastName',
+        'accountType',
+        'companyName', 'companyCui', 'companyPhone', 'companyWebsite',
+        'companyAddress', 'companyDescription',
+        'dealerProfessionalConfirmed', 'dealerProfessionalConfirmedAt',
         'dealerPlan', 'dealerPlanChangedAt',
-        'adminChangedAccountTypeAt'
-      ]);
-    }
-
-    function protectedUserFieldsAreUnchanged() {
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'uid', 'email', 'accountType',
-        'admin', 'isAdmin', 'role', 'roles',
         'dealerVerified', 'dealerVerifiedAt',
-        'dealerPlan', 'dealerPlanChangedAt',
-        'adminChangedAccountTypeAt'
+        'adminChangedAccountTypeAt',
+        'dealerLogoUrl', 'dealerLogoCrop', 'dealerCoverUrl', 'dealerCoverCrop',
+        'profilePhoto', 'deactivated', 'deactivatedAt',
+        'createdAt', 'updatedAt', 'localDemo'
       ]);
     }
 
-    function hasNoSelfGrantedUserDataPrivileges(data) {
-      return !data.keys().hasAny([
-        'admin', 'isAdmin', 'role', 'roles',
-        'dealerVerified', 'dealerPlan',
-        'dealerSubscription', 'pendingDealerPlan'
+    function normalUserChangesAreAllowed() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'emailVerified', 'firstName', 'lastName',
+        'companyName', 'companyCui', 'companyPhone', 'companyWebsite',
+        'companyAddress', 'companyDescription',
+        'dealerProfessionalConfirmed', 'dealerProfessionalConfirmedAt',
+        'profilePhoto', 'deactivated', 'deactivatedAt', 'updatedAt'
       ]);
     }
 
-    function protectedUserDataFieldsAreUnchanged() {
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'admin', 'isAdmin', 'role', 'roles',
-        'dealerVerified', 'dealerPlan',
-        'dealerSubscription', 'pendingDealerPlan'
+    function userDataHasOnlyNormalFields(data) {
+      return data.keys().hasOnly([
+        'email', 'favorites', 'savedSearches', 'priceAlerts',
+        'recentlyViewed', 'accountPreferences',
+        'notificationRead', 'notificationDismissals',
+        'conversationReads', 'deletedMessages', 'blockedUsers',
+        'listingFeedback', 'conversationReports', 'compareCars',
+        'profilePhoto', 'profilePhotoUpdatedAt',
+        'dealerLeads', 'dealerLeadsUpdatedAt', 'updatedAt'
       ]);
+    }
+
+    function userDataIdentityIsValid(data) {
+      return data.get('email', request.auth.token.email) == request.auth.token.email;
+    }
+
+    function dealerLeadEntitlementIsValid(userId) {
+      let profile = get(/databases/$(database)/documents/users/$(userId)).data;
+      return profile.get('accountType', '') == 'dealer'
+        && profile.get('dealerPlan', '') in ['Pro', 'Business'];
+    }
+
+    function dealerLeadCreateIsAllowed(data, userId) {
+      return !data.keys().hasAny(['dealerLeads', 'dealerLeadsUpdatedAt'])
+        || dealerLeadEntitlementIsValid(userId);
+    }
+
+    function dealerLeadUpdateIsAllowed(userId) {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['dealerLeads', 'dealerLeadsUpdatedAt'])
+        || dealerLeadEntitlementIsValid(userId);
+    }
+
+    function dealerRequestHasOnlyCanonicalFields(data) {
+      return data.keys().hasOnly([
+        'uid', 'email', 'requestType', 'requestedPlan', 'status',
+        'companyName', 'companyCui', 'createdAt', 'updatedAt',
+        'reviewedAt', 'reviewedBy'
+      ]);
+    }
+
+    function dealerRequestIsValidForOwner(userId) {
+      return request.resource.data.get('uid', '') == userId
+        && request.resource.data.get('email', '') == request.auth.token.email
+        && request.resource.data.get('requestType', '') in ['upgrade', 'change', 'downgrade']
+        && (
+          request.resource.data.requestType == 'downgrade'
+          || request.resource.data.get('requestedPlan', '') in ['Start', 'Pro', 'Business']
+        )
+        && request.resource.data.get('status', '') == 'pending'
+        && !request.resource.data.keys().hasAny(['reviewedAt', 'reviewedBy']);
     }
 
     function publicProfileHasOnlyPublicFields(data) {
@@ -216,16 +260,20 @@ service cloud.firestore {
         && request.auth.uid == userId
         && request.resource.data.get('uid', '') == userId
         && request.resource.data.get('email', '') == request.auth.token.email
-        && request.resource.data.get('accountType', 'normal') in ['normal', 'dealer']
-        && hasNoSelfGrantedPrivileges(request.resource.data);
+        && request.resource.data.get('accountType', 'normal') == 'normal'
+        && request.resource.data.get('emailVerified', request.auth.token.email_verified)
+          == request.auth.token.email_verified
+        && userHasOnlyCanonicalFields(request.resource.data);
 
-      allow update: if isAdmin() || (
-        signedIn()
+      allow update: if userHasOnlyCanonicalFields(request.resource.data)
+        && (isAdmin() || (signedIn()
         && request.auth.uid == userId
         && request.resource.data.get('uid', '') == resource.data.get('uid', '')
         && request.resource.data.get('email', '') == resource.data.get('email', '')
-        && protectedUserFieldsAreUnchanged()
-      );
+        && request.resource.data.get('emailVerified', request.auth.token.email_verified)
+          == request.auth.token.email_verified
+        && normalUserChangesAreAllowed()
+      ));
 
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
     }
@@ -330,14 +378,50 @@ service cloud.firestore {
       allow create: if isAdmin() || (
         signedIn()
         && request.auth.uid == userId
-        && hasNoSelfGrantedUserDataPrivileges(request.resource.data)
+        && userDataHasOnlyNormalFields(request.resource.data)
+        && userDataIdentityIsValid(request.resource.data)
+        && dealerLeadCreateIsAllowed(request.resource.data, userId)
       );
 
       allow update: if isAdmin() || (
         signedIn()
         && request.auth.uid == userId
-        && protectedUserDataFieldsAreUnchanged()
+        && userDataHasOnlyNormalFields(request.resource.data)
+        && userDataIdentityIsValid(request.resource.data)
+        && dealerLeadUpdateIsAllowed(userId)
       );
+
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
+    }
+
+    match /dealerRequests/{userId} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      allow list: if isAdmin();
+
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && dealerRequestHasOnlyCanonicalFields(request.resource.data)
+        && dealerRequestIsValidForOwner(userId);
+
+      allow update: if dealerRequestHasOnlyCanonicalFields(request.resource.data)
+        && request.resource.data.get('uid', '') == resource.data.get('uid', '')
+        && request.resource.data.get('email', '') == resource.data.get('email', '')
+        && (
+          (
+            isAdmin()
+            && request.resource.data.get('requestType', '')
+              == resource.data.get('requestType', '')
+            && request.resource.data.get('requestedPlan', null)
+              == resource.data.get('requestedPlan', null)
+            && request.resource.data.get('status', '') in ['pending', 'approved', 'rejected']
+          )
+          || (
+            signedIn()
+            && request.auth.uid == userId
+            && resource.data.get('status', '') == 'pending'
+            && dealerRequestIsValidForOwner(userId)
+          )
+        );
 
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == userId);
     }

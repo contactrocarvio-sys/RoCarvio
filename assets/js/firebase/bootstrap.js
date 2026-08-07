@@ -137,7 +137,7 @@ const loadUser = async (user) => {
         email: user.email,
         firstName: profileSnapshot.data()?.firstName || email.split("@")[0],
         lastName: profileSnapshot.data()?.lastName || "",
-        accountType: profileSnapshot.data()?.accountType || "both",
+        accountType: profileSnapshot.data()?.accountType || "normal",
         localDemo: false
     };
     writeCache("rocarvioLocalProfiles", [profile]);

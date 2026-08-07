@@ -56,17 +56,6 @@ const parse = (key, fallback) => {
 };
 const writeLocal = (key, value) => nativeSetItem.call(localStorage, key, JSON.stringify(value));
 const normalizeEmail = (value) => String(value || "").trim().toLowerCase();
-const clearLocalDealerState = (emailValue) => {
-    const email = normalizeEmail(emailValue);
-    ["rocarvioDealerSubscriptions", "rocarvioPendingDealerPlans"].forEach((key) => {
-        const stored = parse(key, {});
-        Object.keys(stored).forEach((owner) => {
-            if (normalizeEmail(owner) === email) delete stored[owner];
-        });
-        writeLocal(key, stored);
-    });
-    sessionStorage.removeItem("rocarvioPendingDealerPlan");
-};
 const sameValue = (first, second) => JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
 const sellerContextFromPage = () => {
     const params = new URLSearchParams(window.location.search);
@@ -132,8 +121,6 @@ const PRIVATE_CACHE_KEYS = [
     "rocarvioPriceAlerts",
     "rocarvioRecentlyViewedByUser",
     "rocarvioAccountPreferences",
-    "rocarvioDealerSubscriptions",
-    "rocarvioPendingDealerPlans",
     "rocarvioNotificationReads",
     "rocarvioConversationReads",
     "rocarvioDeletedMessagesByUser",
@@ -156,7 +143,7 @@ const hydrateSessionProfile = async () => {
         email: currentUser.email,
         firstName: remote.firstName || currentUser.email.split("@")[0],
         lastName: remote.lastName || "",
-        accountType: remote.accountType || "both",
+        accountType: remote.accountType || "normal",
         localDemo: false
     };
     const previousSession = parse("rocarvioLocalSession", null);
@@ -173,7 +160,6 @@ const hydrateSessionProfile = async () => {
         startedAt: previousSession?.startedAt || new Date().toISOString(),
         localDemo: false
     });
-    if (profile.accountType !== "dealer") clearLocalDealerState(currentUser.email);
     applyingRemote = false;
     return changed;
 };
@@ -510,7 +496,6 @@ const observeCurrentUserProfile = () => {
             applyingRemote = true;
             writeLocal("rocarvioLocalProfiles", updated);
             writeLocal("rocarvioLocalProfile", next);
-            if (next.accountType !== "dealer") clearLocalDealerState(email);
             applyingRemote = false;
             window.dispatchEvent(new CustomEvent("rocarviofirebasechange", {
                 detail: { resource: "profile", changed: !sameValue(previous, next) }

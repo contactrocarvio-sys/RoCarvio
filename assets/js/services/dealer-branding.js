@@ -135,7 +135,7 @@ if (root) {
   const companyName = () => String(remoteProfile.companyName || remoteProfile.displayName || "Parcul tău auto").trim();
   const companyInitials = () => companyName().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "RC";
   const currentPlan = () => {
-    const plan = remoteProfile.dealerSubscription?.plan || remoteProfile.dealerPlan || "Start";
+    const plan = remoteProfile.dealerPlan || "Start";
     return planNames[plan] || planNames.Start;
   };
 
@@ -608,14 +608,12 @@ if (root) {
     currentUser = user;
     document.getElementById("dealerBrandingProfileLink").href = `profil-vanzator.html?seller=${encodeURIComponent(user.uid)}`;
     try {
-      const [profileSnapshot, dataSnapshot, brandingSnapshot] = await Promise.all([
+      const [profileSnapshot, brandingSnapshot] = await Promise.all([
         getDoc(doc(firebaseDb, "users", user.uid)),
-        getDoc(doc(firebaseDb, "userData", user.uid)),
         getDoc(doc(firebaseDb, "dealerBranding", user.uid))
       ]);
       remoteProfile = {
         ...(profileSnapshot.exists() ? profileSnapshot.data() : {}),
-        ...(dataSnapshot.exists() ? dataSnapshot.data() : {}),
         ...(brandingSnapshot.exists() ? brandingSnapshot.data() : {})
       };
       root.hidden = remoteProfile.accountType !== "dealer";

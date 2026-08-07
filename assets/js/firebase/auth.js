@@ -200,11 +200,14 @@ registerForm?.addEventListener("submit", async (event) => {
     event.stopImmediatePropagation();
     const feedback = document.getElementById("registerFeedback");
     const password = document.getElementById("registerPassword").value;
+    const requestedAccountType = registerForm.querySelector(
+        'input[name="accountType"]:checked'
+    )?.value || "normal";
     const profile = {
         firstName: document.getElementById("registerFirstName").value.trim(),
         lastName: document.getElementById("registerLastName").value.trim(),
         email: document.getElementById("registerEmail").value.trim().toLowerCase(),
-        accountType: registerForm.querySelector('input[name="accountType"]:checked')?.value || "both",
+        accountType: "normal",
         localDemo: false
     };
     const selectedDealerPlan = document.getElementById("registerDealerPlan")?.value || "";
@@ -215,14 +218,14 @@ registerForm?.addEventListener("submit", async (event) => {
     const dealerDeclaration = Boolean(
         document.getElementById("registerDealerDeclaration")?.checked
     );
-    if (profile.accountType === "dealer" && !DEALER_PLAN_LIMITS[selectedDealerPlan]) {
+    if (requestedAccountType === "dealer" && !DEALER_PLAN_LIMITS[selectedDealerPlan]) {
         feedback.hidden = false;
         feedback.className = "auth-feedback error";
         feedback.textContent = "Alege un abonament pentru a crea un cont dealer.";
         return;
     }
     if (
-        profile.accountType === "dealer" &&
+        requestedAccountType === "dealer" &&
         (!dealerCompanyName || !validCompanyCui(dealerCompanyCui) || !dealerDeclaration)
     ) {
         feedback.hidden = false;
@@ -231,7 +234,7 @@ registerForm?.addEventListener("submit", async (event) => {
             "Pentru contul dealer completează denumirea firmei sau a parcului, un CUI/CIF valid și confirmă activitatea profesională.";
         return;
     }
-    if (profile.accountType === "dealer") {
+    if (requestedAccountType === "dealer") {
         profile.companyName = dealerCompanyName;
         profile.companyCui = dealerCompanyCui;
         profile.dealerProfessionalConfirmed = true;
@@ -256,28 +259,20 @@ registerForm?.addEventListener("submit", async (event) => {
             doc(firebaseDb, "publicProfiles", credential.user.uid),
             publicProfilePayload(profile, credential.user.uid, timestamp)
         );
-        await batch.commit();
-        if (profile.accountType === "dealer") {
-            const subscriptions = JSON.parse(
-                localStorage.getItem("rocarvioDealerSubscriptions") || "{}"
-            );
-            const pricing = DEALER_PLAN_LIMITS[selectedDealerPlan];
-            subscriptions[profile.email] = {
-                plan: selectedDealerPlan,
-                price: pricing.launchPrice,
-                standardPrice: pricing.standardPrice,
-                currency: "RON",
-                billingPeriodDays: 30,
-                priceType: "launch",
-                promotionsUsed: 0,
-                periodStart: new Date().toISOString(),
-                changedAt: new Date().toISOString()
-            };
-            localStorage.setItem(
-                "rocarvioDealerSubscriptions",
-                JSON.stringify(subscriptions)
-            );
+        if (requestedAccountType === "dealer") {
+            batch.set(doc(firebaseDb, "dealerRequests", credential.user.uid), {
+                uid: credential.user.uid,
+                email: profile.email,
+                requestType: "upgrade",
+                requestedPlan: selectedDealerPlan,
+                status: "pending",
+                companyName: dealerCompanyName,
+                companyCui: dealerCompanyCui,
+                createdAt: timestamp,
+                updatedAt: timestamp
+            });
         }
+        await batch.commit();
         try {
             const idToken = await credential.user.getIdToken(true);
             await sendAuthEmailRequest({
@@ -342,7 +337,7 @@ loginForm?.addEventListener("submit", async (event) => {
         const snapshot = await getDoc(doc(firebaseDb, "users", credential.user.uid));
         const profile = snapshot.exists()
             ? { ...snapshot.data(), uid: credential.user.uid, email: credential.user.email, emailVerified: true, localDemo: false }
-            : { uid: credential.user.uid, email: credential.user.email, emailVerified: true, firstName: credential.user.email.split("@")[0], lastName: "", accountType: "both", localDemo: false };
+            : { uid: credential.user.uid, email: credential.user.email, emailVerified: true, firstName: credential.user.email.split("@")[0], lastName: "", accountType: "normal", localDemo: false };
         const timestamp = serverTimestamp();
         const batch = writeBatch(firebaseDb);
         batch.set(doc(firebaseDb, "users", credential.user.uid), {

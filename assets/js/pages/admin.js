@@ -1,5 +1,5 @@
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { collection, doc, getDocs, serverTimestamp, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, serverTimestamp, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { firebaseAuth, firebaseDb } from "../firebase/config.js";
 import { removeListing, updateListingStatus } from "../firebase/bridge.js";
 import { confirmSiteAction } from "../core/site-dialog.js";
@@ -253,12 +253,11 @@ $("usersTable").addEventListener("change",async(event)=>{
     const changes={updatedAt:serverTimestamp()};
     const batch=writeBatch(firebaseDb);
     const userRef=doc(firebaseDb,"users",id);
-    const userDataRef=doc(firebaseDb,"userData",id);
+    const current=state.users.find((user)=>user.id===id);
     if(isTypeChange){
       changes.accountType=accountType;
       changes.adminChangedAccountTypeAt=serverTimestamp();
       if(accountType==="dealer"){
-        const current=state.users.find((user)=>user.id===id);
         changes.dealerPlan=["Start","Pro","Business"].includes(current?.dealerPlan)?current.dealerPlan:"Start";
       }else{
         changes.dealerPlan=null;
@@ -270,12 +269,30 @@ $("usersTable").addEventListener("change",async(event)=>{
     if(isPackageChange){changes.accountType="dealer";changes.dealerPlan=dealerPlan;changes.dealerPlanChangedAt=serverTimestamp();}
     if(isVerifiedChange){changes.dealerVerified=dealerVerified;changes.dealerVerifiedAt=dealerVerified?serverTimestamp():null;}
     batch.update(userRef,changes);
-    if(isTypeChange&&accountType==="normal"){
-      batch.set(userDataRef,{
-        dealerSubscription:null,
-        pendingDealerPlan:null,
-        updatedAt:serverTimestamp()
-      },{merge:true});
+    const nextAccountType=changes.accountType ?? current?.accountType ?? "normal";
+    const nextDealerPlan=nextAccountType==="dealer"
+      ? (changes.dealerPlan ?? current?.dealerPlan ?? "Start")
+      : null;
+    const nextDealerVerified=nextAccountType==="dealer"
+      ? (changes.dealerVerified ?? current?.dealerVerified ?? false)
+      : false;
+    batch.set(doc(firebaseDb,"publicProfiles",id),{
+      accountType:nextAccountType,
+      dealerPlan:nextDealerPlan,
+      dealerVerified:nextDealerVerified,
+      updatedAt:serverTimestamp()
+    },{merge:true});
+    if(isTypeChange||isPackageChange){
+      const requestRef=doc(firebaseDb,"dealerRequests",id);
+      const requestSnapshot=await getDoc(requestRef);
+      if(requestSnapshot.exists()){
+        batch.update(requestRef,{
+          status:"approved",
+          reviewedAt:serverTimestamp(),
+          reviewedBy:firebaseAuth.currentUser.uid,
+          updatedAt:serverTimestamp()
+        });
+      }
     }
     await batch.commit();
     if(firebaseAuth.currentUser?.uid===id){
@@ -289,16 +306,6 @@ $("usersTable").addEventListener("change",async(event)=>{
         } catch(error){console.error(error);}
       };
       updateLocal("rocarvioLocalProfiles"); updateLocal("rocarvioLocalProfile");
-      if(isTypeChange&&accountType==="normal"){
-        ["rocarvioDealerSubscriptions","rocarvioPendingDealerPlans"].forEach((key)=>{
-          try{
-            const values=JSON.parse(localStorage.getItem(key)||"{}");
-            Object.keys(values).forEach((owner)=>{if(owner.toLowerCase()===String(firebaseAuth.currentUser.email||"").toLowerCase())delete values[owner];});
-            localStorage.setItem(key,JSON.stringify(values));
-          }catch(error){console.error(error);}
-        });
-        sessionStorage.removeItem("rocarvioPendingDealerPlan");
-      }
     }
     await loadData();
     if(isTypeChange)showNotice(accountType==="dealer"?"Contul este acum Dealer cu planul RoCarvio Essential.":"Contul este acum simplu.");
@@ -316,11 +323,17 @@ $("usersTable").addEventListener("click",async(event)=>{
   const dealerVerified=!item.dealerVerified;
   event.target.disabled=true;
   try {
-    await updateDoc(doc(firebaseDb,"users",id),{
+    const batch=writeBatch(firebaseDb);
+    batch.update(doc(firebaseDb,"users",id),{
       dealerVerified,
       dealerVerifiedAt:dealerVerified?serverTimestamp():null,
       updatedAt:serverTimestamp()
     });
+    batch.set(doc(firebaseDb,"publicProfiles",id),{
+      dealerVerified,
+      updatedAt:serverTimestamp()
+    },{merge:true});
+    await batch.commit();
     if(firebaseAuth.currentUser?.uid===id){
       ["rocarvioLocalProfiles","rocarvioLocalProfile"].forEach((key)=>{
         try {

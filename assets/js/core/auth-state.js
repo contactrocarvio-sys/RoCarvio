@@ -9,6 +9,8 @@
             .forEach((key) => sessionStorage.removeItem(key));
         localStorage.setItem("rocarvioDataResetVersion", dataResetVersion);
     }
+    localStorage.removeItem("rocarvioDealerSubscriptions");
+    localStorage.removeItem("rocarvioPendingDealerPlans");
 
     let session = null;
     let profiles = [];
@@ -47,7 +49,7 @@
             firstName: parts[0] ? parts[0][0].toUpperCase() + parts[0].slice(1) : "Utilizator",
             lastName: parts.slice(1).join(" "),
             email,
-            accountType: "both",
+            accountType: "normal",
             createdAt: listing?.createdAt || new Date().toISOString(),
             localDemo: true,
             recovered: true,
