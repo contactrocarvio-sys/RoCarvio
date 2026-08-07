@@ -179,7 +179,7 @@ const loadUser = async (user) => {
     const needsAuxiliaryData = new Set(["cont.html", "mesaje.html"]).has(currentPage);
     if (!needsAuxiliaryData) return;
     Promise.all([
-        getQuerySnapshot(query(collection(firebaseDb, "messages"), where("participants", "array-contains", email), limit(40))),
+        getQuerySnapshot(query(collection(firebaseDb, "messages"), where("participantUids", "array-contains", user.uid), limit(40))),
         getQuerySnapshot(query(collection(firebaseDb, "reviews"), where("sellerEmail", "==", email), limit(40))),
         getQuerySnapshot(query(collection(firebaseDb, "reviews"), where("reviewerEmail", "==", email), limit(40))),
         getQuerySnapshot(query(collection(firebaseDb, "transactions"), where("participants", "array-contains", email), limit(40)))

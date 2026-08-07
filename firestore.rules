@@ -385,15 +385,40 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['reviewedAt', 'reviewedBy']);
     }
 
-    function isParticipant(data) {
+    function isEmailParticipant(data) {
       return signedIn()
         && request.auth.token.email in data.get('participants', []);
     }
 
-    function canCreateMessage() {
+    function isMessageParticipant(data) {
       return signedIn()
+        && request.auth.uid in data.get('participantUids', []);
+    }
+
+    function messageHasOnlyCanonicalFields(data) {
+      return data.keys().hasOnly([
+        'id', 'carId', 'carName', 'carImage',
+        'sellerEmail', 'sellerName', 'sellerUid',
+        'buyerEmail', 'buyerName', 'buyerUid',
+        'senderEmail', 'senderUid', 'senderName',
+        'recipientEmail', 'recipientUid',
+        'participants', 'participantUids', 'text', 'createdAt',
+        'firebaseUpdatedAt'
+      ]);
+    }
+
+    function canCreateMessage(messageId) {
+      return signedIn()
+        && messageHasOnlyCanonicalFields(request.resource.data)
+        && request.resource.data.get('id', '') == messageId
         && request.resource.data.get('participants', []) is list
         && request.resource.data.participants.size() == 2
+        && request.resource.data.participants[0] == request.auth.token.email
+        && request.resource.data.participants[1] == request.resource.data.get('recipientEmail', '')
+        && request.resource.data.get('participantUids', []) is list
+        && request.resource.data.participantUids.size() == 2
+        && request.resource.data.participantUids[0] == request.auth.uid
+        && request.resource.data.participantUids[1] == request.resource.data.get('recipientUid', '')
         && request.resource.data.get('senderUid', '') == request.auth.uid
         && request.resource.data.get('senderEmail', '') == request.auth.token.email
         && request.resource.data.get('recipientUid', '') is string
@@ -401,10 +426,22 @@ service cloud.firestore {
         && request.resource.data.recipientUid != request.auth.uid
         && request.resource.data.get('recipientEmail', '') is string
         && request.resource.data.recipientEmail.size() > 0
-        && request.auth.token.email in request.resource.data.participants
-        && request.resource.data.recipientEmail in request.resource.data.participants
         && get(/databases/$(database)/documents/users/$(request.resource.data.recipientUid))
           .data.get('email', '') == request.resource.data.recipientEmail
+        && request.resource.data.get('sellerUid', '') is string
+        && request.resource.data.get('sellerUid', '') in request.resource.data.participantUids
+        && request.resource.data.sellerUid != request.resource.data.get('buyerUid', '')
+        && request.resource.data.get('sellerEmail', '') is string
+        && get(/databases/$(database)/documents/users/$(request.resource.data.sellerUid))
+          .data.get('email', '') == request.resource.data.sellerEmail
+        && request.resource.data.get('buyerUid', '') is string
+        && request.resource.data.get('buyerUid', '') in request.resource.data.participantUids
+        && request.resource.data.get('buyerEmail', '') is string
+        && get(/databases/$(database)/documents/users/$(request.resource.data.buyerUid))
+          .data.get('email', '') == request.resource.data.buyerEmail
+        && request.resource.data.get('text', '') is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 5000
         && !exists(
           /databases/$(database)/documents/blocks/$(request.resource.data.recipientUid + "__" + request.auth.uid)
         )
@@ -652,15 +689,14 @@ service cloud.firestore {
 
     match /blocks/{blockId} {
       allow get: if signedIn()
-        && (
-          resource.data.get('blockerUid', '') == request.auth.uid
-          || resource.data.get('blockedUid', '') == request.auth.uid
-          || blockIdIncludesCurrentUser(blockId)
-        );
+        && blockIdIncludesCurrentUser(blockId);
 
       allow list: if false;
 
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'blockerUid', 'blockedUid', 'active', 'createdAt', 'updatedAt'
+        ])
         && request.resource.data.get('blockerUid', '') == request.auth.uid
         && request.resource.data.get('blockedUid', '') is string
         && request.resource.data.blockedUid.size() > 0
@@ -669,21 +705,25 @@ service cloud.firestore {
         && request.resource.data.get('active', false) == true;
 
       allow update: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'blockerUid', 'blockedUid', 'active', 'createdAt', 'updatedAt'
+        ])
         && resource.data.get('blockerUid', '') == request.auth.uid
         && request.resource.data.get('blockerUid', '') == resource.data.get('blockerUid', '')
         && request.resource.data.get('blockedUid', '') == resource.data.get('blockedUid', '')
-        && request.resource.data.get('active', false) == true;
+        && request.resource.data.get('active', false) == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt']);
 
       allow delete: if signedIn()
         && resource.data.get('blockerUid', '') == request.auth.uid;
     }
 
     match /messages/{messageId} {
-      allow read: if isParticipant(resource.data);
+      allow read: if isMessageParticipant(resource.data);
 
-      allow create: if canCreateMessage();
+      allow create: if canCreateMessage(messageId);
 
-      allow update: if isParticipant(resource.data)
+      allow update: if isMessageParticipant(resource.data)
         && resource.data.get('senderUid', '') == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['firebaseUpdatedAt']);
@@ -752,13 +792,13 @@ service cloud.firestore {
     }
 
     match /transactions/{transactionId} {
-      allow read: if isParticipant(resource.data);
+      allow read: if isEmailParticipant(resource.data);
 
       allow create: if signedIn()
         && request.resource.data.get('participants', []) is list
         && request.auth.token.email in request.resource.data.participants;
 
-      allow update: if isParticipant(resource.data)
+      allow update: if isEmailParticipant(resource.data)
         && request.resource.data.get('participants', []) == resource.data.get('participants', []);
 
       allow delete: if false;

@@ -91,6 +91,18 @@ for (const rel of JSON.parse(readFileSync(join(cssDir, 'bundle.manifest.json'), 
 const rules = readFileSync(join(root, 'firestore.rules'), 'utf8');
 assert(rules.includes('match /listingCards/{listingId}'), 'Regulile listingCards trebuie păstrate');
 
+const dataSync = readFileSync(join(root, 'assets/js/firebase/data-sync.js'), 'utf8');
+const bootstrap = readFileSync(join(root, 'assets/js/firebase/bootstrap.js'), 'utf8');
+const messagesPage = readFileSync(join(root, 'assets/js/pages/mesaje.js'), 'utf8');
+const listingPage = readFileSync(join(root, 'assets/js/pages/anunt-local.js'), 'utf8');
+assert(rules.includes('function isMessageParticipant(data)') && rules.includes("request.auth.uid in data.get('participantUids', [])"), 'Messages must be authorized with participant UIDs');
+assert(rules.includes('messageHasOnlyCanonicalFields') && rules.includes("hasOnly(['firebaseUpdatedAt'])"), 'Messages must have a strict schema and immutable content');
+assert(rules.includes('blockIdIncludesCurrentUser(blockId)') && rules.includes("'blockerUid', 'blockedUid', 'active', 'createdAt', 'updatedAt'"), 'Blocks must be private and minimal');
+assert(dataSync.includes('where("participantUids", "array-contains", currentUser.uid)') && dataSync.includes('const messagePayload = (message) =>'), 'Message sync must use UID queries and canonical payloads');
+assert(bootstrap.includes('collection(firebaseDb, "messages"), where("participantUids", "array-contains", user.uid)'), 'Bootstrap must use the same UID message query as the rules');
+assert(messagesPage.includes('participantUids: [currentUid, otherUid]') && !messagesPage.includes('blockerEmail:'), 'Messages page must not write contact data into blocks');
+assert(listingPage.includes('participantUids: [currentUid, sellerUid]') && listingPage.includes('Starea de blocare nu a putut fi verificată.'), 'Listing contact must stop when the block state cannot be checked');
+
 if (failures.length) {
   console.error(failures.map((item) => `FAIL: ${item}`).join('\n'));
   process.exit(1);

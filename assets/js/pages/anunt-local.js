@@ -506,9 +506,13 @@ import { promptSiteAction } from "../core/site-dialog.js";
         const currentUid = firebaseAuth.currentUser?.uid || "";
         const sellerUid = await resolveSellerUid();
         if (!currentUid || !sellerUid) return { blocked: false, sellerUid };
-        const snapshot = await getDoc(doc(firebaseDb, "blocks", `${sellerUid}__${currentUid}`));
+        const [sellerBlockSnapshot, buyerBlockSnapshot] = await Promise.all([
+            getDoc(doc(firebaseDb, "blocks", `${sellerUid}__${currentUid}`)),
+            getDoc(doc(firebaseDb, "blocks", `${currentUid}__${sellerUid}`))
+        ]);
         return {
-            blocked: snapshot.exists() && snapshot.data()?.active !== false,
+            blocked: (sellerBlockSnapshot.exists() && sellerBlockSnapshot.data()?.active !== false)
+                || (buyerBlockSnapshot.exists() && buyerBlockSnapshot.data()?.active !== false),
             sellerUid
         };
     };
@@ -547,13 +551,16 @@ import { promptSiteAction } from "../core/site-dialog.js";
             return;
         }
         try {
-            const blockState = await (sellerBlockCheck || readSellerBlockState());
+            const blockState = await readSellerBlockState();
             if (blockState.blocked) {
                 showSellerBlockState(blockState);
                 return;
             }
         } catch (blockError) {
             console.error("RoCarvio seller block check:", blockError);
+            messageFeedback.hidden = false;
+            messageFeedback.textContent = "Starea de blocare nu a putut fi verificată. Mesajul nu a fost trimis.";
+            return;
         }
         let savedMessages = [];
         try {
@@ -563,6 +570,9 @@ import { promptSiteAction } from "../core/site-dialog.js";
         }
         const currentUid = firebaseAuth.currentUser?.uid || "";
         const sellerUid = await resolveSellerUid();
+        if (!currentUid || !sellerUid) {
+            throw new Error("Participanții mesajului nu au identificatori Firebase valizi.");
+        }
         savedMessages.push({
             id: `message-${Date.now()}`,
             carId: listing.id,
@@ -581,6 +591,7 @@ import { promptSiteAction } from "../core/site-dialog.js";
             senderName: `${localProfile.firstName} ${localProfile.lastName}`,
             recipientEmail: normalizeEmail(sellerEmail),
             recipientUid: sellerUid,
+            participantUids: [currentUid, sellerUid],
             text: buyerMessageInput.value.trim(),
             createdAt: new Date().toISOString(),
         });

@@ -17,7 +17,7 @@ ok(accountPage.includes('const renderProfileSummary = () =>')&&accountPage.inclu
 ok(cookieConsent.includes('name="cookieAnalytics"')&&cookieConsent.includes('name="cookieMarketing"'), 'Preferintele cookie generate nu au name');
 ok(siteDialog.includes('id="siteDialogDetails" name="details"'), 'Modalul canonic nu identifica campul de detalii');
 ok(dealerLeads.includes('name="leadStatus"')&&dealerLeads.includes('name="leadFollowUp"')&&dealerLeads.includes('name="leadNotes"'), 'Campurile dinamice ale clientilor dealer nu au identificatori stabili');
-ok(rules.includes('function blockIdIncludesCurrentUser(blockId)')&&rules.includes('|| blockIdIncludesCurrentUser(blockId)'), 'Citirea stării de blocare pentru o pereche proprie poate fi refuzată când documentul nu există');
+ok(rules.includes('function blockIdIncludesCurrentUser(blockId)')&&rules.includes('&& blockIdIncludesCurrentUser(blockId);'), 'Citirea stării de blocare pentru o pereche proprie poate fi refuzată când documentul nu există');
 ok(dataSync.includes('const SYNCABLE_USER_STATE_KEYS')&&!dataSync.includes('dealerSubscription')&&!dataSync.includes('pendingDealerPlan'), 'Sincronizarea generală userData mai include câmpuri dealer privilegiate');
 ok(valuationCombobox.includes('input.id = inputId')&&valuationCombobox.includes("input.name = `${select.name || select.id}Search`"), 'Câmpurile de căutare din evaluare nu au identificatori stabili');
 ok(mobileFilters.includes('searchInput.id = searchInputId')&&mobileFilters.includes('input.id = inputId'), 'Câmpurile de filtrare generate nu au identificatori stabili');

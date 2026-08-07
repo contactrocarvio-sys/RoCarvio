@@ -305,6 +305,50 @@ const transactionIdFor = (transaction) => String(
     ].map((part) => encodeURIComponent(part)).join("--")
 );
 
+const messagePayload = (message) => {
+    const id = String(message?.id || "").trim();
+    const senderEmail = normalizeEmail(message?.senderEmail);
+    const recipientEmail = normalizeEmail(message?.recipientEmail);
+    const senderUid = String(message?.senderUid || "").trim();
+    const recipientUid = String(message?.recipientUid || "").trim();
+    const sellerEmail = normalizeEmail(message?.sellerEmail);
+    const buyerEmail = normalizeEmail(message?.buyerEmail);
+    const sellerUid = String(
+        message?.sellerUid || (sellerEmail === senderEmail ? senderUid : recipientUid)
+    ).trim();
+    const buyerUid = String(
+        message?.buyerUid || (buyerEmail === senderEmail ? senderUid : recipientUid)
+    ).trim();
+
+    if (!id || !senderEmail || !recipientEmail || !senderUid || !recipientUid ||
+        senderUid === recipientUid || !sellerEmail || !buyerEmail || !sellerUid || !buyerUid) {
+        throw new Error("Mesajul nu are participanți Firebase valizi.");
+    }
+
+    return {
+        id,
+        carId: String(message.carId || ""),
+        carName: String(message.carName || ""),
+        carImage: String(message.carImage || ""),
+        sellerEmail,
+        sellerName: String(message.sellerName || ""),
+        sellerUid,
+        buyerEmail,
+        buyerName: String(message.buyerName || ""),
+        buyerUid,
+        senderEmail,
+        senderUid,
+        senderName: String(message.senderName || ""),
+        recipientEmail,
+        recipientUid,
+        participants: [senderEmail, recipientEmail],
+        participantUids: [senderUid, recipientUid],
+        text: String(message.text || ""),
+        createdAt: message.createdAt || new Date().toISOString(),
+        firebaseUpdatedAt: serverTimestamp()
+    };
+};
+
 const pushMessages = async () => {
     if (!currentUser || applyingRemote) return;
     const email = normalizeEmail(currentUser.email);
@@ -314,27 +358,19 @@ const pushMessages = async () => {
     if (!messages.length) return;
     const batch = writeBatch(firebaseDb);
     messages.forEach((message) => {
-        batch.set(doc(firebaseDb, "messages", String(message.id)), {
+        batch.set(doc(firebaseDb, "messages", String(message.id)), messagePayload({
             ...message,
-            participants: [...new Set([
-                normalizeEmail(message.buyerEmail),
-                normalizeEmail(message.sellerEmail),
-                normalizeEmail(message.senderEmail),
-                normalizeEmail(message.recipientEmail)
-            ].filter(Boolean))],
-            senderUid: normalizeEmail(message.senderEmail) === email ? currentUser.uid : (message.senderUid || null),
-            firebaseUpdatedAt: serverTimestamp()
-        }, { merge: true });
+            senderUid: currentUser.uid
+        }), { merge: true });
     });
     await batch.commit();
 };
 
 const hydrateMessages = async () => {
     if (!currentUser) return;
-    const email = normalizeEmail(currentUser.email);
     const snapshot = await getDocs(query(
         collection(firebaseDb, "messages"),
-        where("participants", "array-contains", email),
+        where("participantUids", "array-contains", currentUser.uid),
         limit(AUXILIARY_LIMIT)
     ));
     if (snapshot.empty) {
@@ -555,9 +591,8 @@ const observeUserState = () => {
 
 const observeMessages = () => {
     if (!currentUser) return;
-    const email = normalizeEmail(currentUser.email);
     unsubscribers.push(onSnapshot(
-        query(collection(firebaseDb, "messages"), where("participants", "array-contains", email), limit(AUXILIARY_LIMIT)),
+        query(collection(firebaseDb, "messages"), where("participantUids", "array-contains", currentUser.uid), limit(AUXILIARY_LIMIT)),
         (snapshot) => {
             const remote = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
             const changed = !sameValue(parse(MESSAGE_KEY, []), remote);

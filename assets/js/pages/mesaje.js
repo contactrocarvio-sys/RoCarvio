@@ -395,9 +395,10 @@ import { confirmSiteAction } from "../core/site-dialog.js";
     blockButton.addEventListener("click", async () => {
         if (!session?.email || !activePersonEmail || !firebaseAuth.currentUser?.uid) return;
         blockButton.disabled = true;
-        const shouldBlock = !blockedByMeLocally(activePersonEmail);
         try {
-            const otherUid = activePersonUid || await resolveUserUid(activePersonEmail);
+            const currentBlockState = await readRemoteBlockState(activePersonEmail);
+            const shouldBlock = !currentBlockState.blockedByMe;
+            const otherUid = activePersonUid || currentBlockState.otherUid || await resolveUserUid(activePersonEmail);
             if (!otherUid) throw new Error("Contul persoanei nu a putut fi identificat.");
             const reference = doc(
                 firebaseDb,
@@ -408,10 +409,6 @@ import { confirmSiteAction } from "../core/site-dialog.js";
                 await setDoc(reference, {
                     blockerUid: firebaseAuth.currentUser.uid,
                     blockedUid: otherUid,
-                    blockerEmail: normalizeEmail(session.email),
-                    blockedEmail: activePersonEmail,
-                    blockerName: profile ? `${profile.firstName || ""} ${profile.lastName || ""}`.trim() : "Utilizator RoCarvio",
-                    blockedName: activePersonName || activePersonEmail,
                     active: true,
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
@@ -529,6 +526,7 @@ import { confirmSiteAction } from "../core/site-dialog.js";
             senderName: profile ? `${profile.firstName || ""} ${profile.lastName || ""}`.trim() : "Utilizator RoCarvio",
             recipientEmail: activePersonEmail,
             recipientUid: otherUid,
+            participantUids: [currentUid, otherUid],
             text,
             createdAt: new Date().toISOString(),
         });
