@@ -184,7 +184,7 @@ import { isPublicListing } from "../services/listing-lifecycle.js";
         }
     };
     const renderReviews = () => {
-        const reviews = readAllReviews().filter((review) => review.sellerEmail === sellerEmail);
+        const reviews = readAllReviews().filter((review) => review.sellerUid === sellerUid);
         reviewsContainer.replaceChildren();
         if (!reviews.length) {
             const empty = document.createElement("p");
@@ -250,11 +250,13 @@ import { isPublicListing } from "../services/listing-lifecycle.js";
         if (!viewerProfile || !transactionConfirmed) return;
         const allReviews = readAllReviews();
         const existingIndex = allReviews.findIndex((review) =>
-            review.sellerEmail === sellerEmail &&
-            review.reviewerEmail === viewerProfile.email &&
+            review.sellerUid === sellerUid &&
+            review.reviewerUid === session?.uid &&
             review.listingId === sourceListingId);
         const review = {
+            sellerUid,
             sellerEmail,
+            reviewerUid: session?.uid || "",
             reviewerEmail: viewerProfile.email,
             reviewerName: `${viewerProfile.firstName} ${viewerProfile.lastName}`.trim(),
             listingId: sourceListingId,

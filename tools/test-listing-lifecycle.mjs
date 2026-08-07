@@ -37,6 +37,13 @@ const checks = [
     'publishing derives public projections from the canonical listing'
   ],
   [
+    bridge.includes('const cardMainPhoto = await createListingThumbnail(photos[0]);')
+      && rules.includes("card.get('title', '') == request.resource.data.get('title', '')")
+      && rules.includes("card.get('mainPhoto', '') == request.resource.data.get('cardMainPhoto', '')")
+      && rules.includes('listingProjectionsWereDeletedAfter(listingId)'),
+    'listingCards remains a fully verified derived index'
+  ],
+  [
     rules.includes('match /listingDetails/{listingId}')
       && rules.includes('match /listingContacts/{listingId}')
       && rules.includes('function listingHasPublicMirrors(listingId)')

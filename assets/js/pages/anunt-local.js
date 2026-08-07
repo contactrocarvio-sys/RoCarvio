@@ -615,7 +615,7 @@ import { promptSiteAction } from "../core/site-dialog.js";
         }
     };
     const renderReviews = () => {
-        const sellerReviews = readReviews().filter((review) => review.sellerEmail === sellerEmail);
+        const sellerReviews = readReviews().filter((review) => review.sellerUid === sellerUid);
         reviewsContainer.replaceChildren();
         if (!sellerReviews.length) {
             const empty = document.createElement("p");
@@ -687,11 +687,13 @@ import { promptSiteAction } from "../core/site-dialog.js";
         if (!reviewerIsLoggedIn || localProfile.email === sellerEmail || !reviewTransactionConfirmed) return;
         const allReviews = readReviews();
         const existingIndex = allReviews.findIndex((review) =>
-            review.sellerEmail === sellerEmail &&
-            review.reviewerEmail === localProfile.email &&
+            review.sellerUid === sellerUid &&
+            review.reviewerUid === firebaseAuth.currentUser?.uid &&
             review.listingId === listing.id);
         const review = {
+            sellerUid,
             sellerEmail,
+            reviewerUid: firebaseAuth.currentUser?.uid || "",
             reviewerEmail: localProfile.email,
             reviewerName: `${localProfile.firstName} ${localProfile.lastName}`,
             listingId: listing.id,

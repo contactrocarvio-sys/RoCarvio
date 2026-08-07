@@ -95,6 +95,7 @@ const dataSync = readFileSync(join(root, 'assets/js/firebase/data-sync.js'), 'ut
 const bootstrap = readFileSync(join(root, 'assets/js/firebase/bootstrap.js'), 'utf8');
 const messagesPage = readFileSync(join(root, 'assets/js/pages/mesaje.js'), 'utf8');
 const listingPage = readFileSync(join(root, 'assets/js/pages/anunt-local.js'), 'utf8');
+const sellerPage = readFileSync(join(root, 'assets/js/pages/profil-vanzator.js'), 'utf8');
 assert(rules.includes('function isMessageParticipant(data)') && rules.includes("request.auth.uid in data.get('participantUids', [])"), 'Messages must be authorized with participant UIDs');
 assert(rules.includes('messageHasOnlyCanonicalFields') && rules.includes("hasOnly(['firebaseUpdatedAt'])"), 'Messages must have a strict schema and immutable content');
 assert(rules.includes('blockIdIncludesCurrentUser(blockId)') && rules.includes("'blockerUid', 'blockedUid', 'active', 'createdAt', 'updatedAt'"), 'Blocks must be private and minimal');
@@ -102,6 +103,9 @@ assert(dataSync.includes('where("participantUids", "array-contains", currentUser
 assert(bootstrap.includes('collection(firebaseDb, "messages"), where("participantUids", "array-contains", user.uid)'), 'Bootstrap must use the same UID message query as the rules');
 assert(messagesPage.includes('participantUids: [currentUid, otherUid]') && !messagesPage.includes('blockerEmail:'), 'Messages page must not write contact data into blocks');
 assert(listingPage.includes('participantUids: [currentUid, sellerUid]') && listingPage.includes('Starea de blocare nu a putut fi verificată.'), 'Listing contact must stop when the block state cannot be checked');
+assert(rules.includes('match /reviewCards/{reviewId}') && rules.includes('reviewHasOnlyCanonicalFields') && !rules.includes('match /reviews/{reviewId} {\n      allow read: if true;'), 'Reviews must separate private source data from public cards');
+assert(dataSync.includes('collection(firebaseDb, "reviewCards")') && dataSync.includes('where("sellerUid", "==", sellerUid)'), 'Public reviews must load only minimal cards by seller UID');
+assert(listingPage.includes('sellerUid,') && sellerPage.includes('review.sellerUid === sellerUid'), 'Review producers and renderers must use seller UIDs');
 
 if (failures.length) {
   console.error(failures.map((item) => `FAIL: ${item}`).join('\n'));

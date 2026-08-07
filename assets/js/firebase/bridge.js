@@ -450,7 +450,9 @@ const pickListingFields = (source, fields) => Object.fromEntries(
 );
 
 const listingCardPayload = async (listing, photos) => {
-    const thumbnail = await createListingThumbnail(photos[0]);
+    const thumbnail = String(
+        listing.cardMainPhoto || await createListingThumbnail(photos[0])
+    );
     return {
         id: String(listing.id || ""),
         ownerUid: String(listing.ownerUid || ""),
@@ -545,6 +547,7 @@ const saveListing = async (listing) => {
     }
 
     const now = new Date().toISOString();
+    const cardMainPhoto = await createListingThumbnail(photos[0]);
     const remoteListing = {
         ...pickListingFields(listing, LISTING_EDITABLE_FIELDS),
         id: String(listing.id),
@@ -552,6 +555,7 @@ const saveListing = async (listing) => {
         ownerEmail: authenticatedEmail,
         email: authenticatedEmail,
         photos,
+        cardMainPhoto,
         // Salvăm separat și fotografia principală în Firestore. Astfel ea nu
         // depinde de cache-ul browserului și rămâne aceeași pe toate dispozitivele.
         mainPhoto: photos[0],

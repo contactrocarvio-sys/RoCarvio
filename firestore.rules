@@ -156,7 +156,7 @@ service cloud.firestore {
         'title', 'brand', 'model', 'year', 'mileage', 'fuel', 'transmission',
         'power', 'engineCapacity', 'emissionStandard', 'body', 'color', 'vin',
         'equipment', 'otherEquipment', 'tuning', 'price', 'currency',
-        'county', 'city', 'description', 'photos', 'mainPhoto', 'mainPhotoIndex',
+        'county', 'city', 'description', 'photos', 'mainPhoto', 'cardMainPhoto', 'mainPhotoIndex',
         'status', 'createdAt', 'updatedAt', 'firebaseUpdatedAt', 'expiresAt',
         'archivedAt', 'soldAt', 'exitReason', 'renewedAt',
         'promotedUntil', 'promotedAt', 'promotionDemo', 'promotionPlan',
@@ -238,7 +238,23 @@ service cloud.firestore {
         /databases/$(database)/documents/listings/$(listingId)
       ).data;
 
-      return request.resource.data.get('ownerUid', '') == listing.get('ownerUid', '')
+      return request.resource.data.get('id', '') == listing.get('id', '')
+        && request.resource.data.get('ownerUid', '') == listing.get('ownerUid', '')
+        && request.resource.data.get('ownerName', '') == listing.get('ownerName', '')
+        && request.resource.data.get('title', '') == listing.get('title', '')
+        && request.resource.data.get('brand', '') == listing.get('brand', '')
+        && request.resource.data.get('model', '') == listing.get('model', '')
+        && request.resource.data.get('year', 0) == listing.get('year', 0)
+        && request.resource.data.get('mileage', 0) == listing.get('mileage', 0)
+        && request.resource.data.get('fuel', '') == listing.get('fuel', '')
+        && request.resource.data.get('transmission', '') == listing.get('transmission', '')
+        && request.resource.data.get('power', 0) == listing.get('power', 0)
+        && request.resource.data.get('body', '') == listing.get('body', '')
+        && request.resource.data.get('color', '') == listing.get('color', '')
+        && request.resource.data.get('price', 0) == listing.get('price', 0)
+        && request.resource.data.get('currency', '') == listing.get('currency', '')
+        && request.resource.data.get('county', '') == listing.get('county', '')
+        && request.resource.data.get('city', '') == listing.get('city', '')
         && request.resource.data.get('status', '') == listing.get('status', '')
         && sameCardLifecycleValue(
           request.resource.data.get('createdAt', ''),
@@ -252,7 +268,9 @@ service cloud.firestore {
           request.resource.data.get('expiresAt', ''),
           listing.get('expiresAt', '')
         )
-        && request.resource.data.get('promotedUntil', null) == listing.get('promotedUntil', null);
+        && request.resource.data.get('promotedUntil', null) == listing.get('promotedUntil', null)
+        && request.resource.data.get('mainPhoto', '') == listing.get('cardMainPhoto', '')
+        && request.resource.data.get('photoCount', 0) == listing.get('photos', []).size();
     }
 
     function listingHasCardMirror(listingId) {
@@ -260,7 +278,23 @@ service cloud.firestore {
         /databases/$(database)/documents/listingCards/$(listingId)
       ).data;
 
-      return card.get('ownerUid', '') == request.resource.data.get('ownerUid', '')
+      return card.get('id', '') == request.resource.data.get('id', '')
+        && card.get('ownerUid', '') == request.resource.data.get('ownerUid', '')
+        && card.get('ownerName', '') == request.resource.data.get('ownerName', '')
+        && card.get('title', '') == request.resource.data.get('title', '')
+        && card.get('brand', '') == request.resource.data.get('brand', '')
+        && card.get('model', '') == request.resource.data.get('model', '')
+        && card.get('year', 0) == request.resource.data.get('year', 0)
+        && card.get('mileage', 0) == request.resource.data.get('mileage', 0)
+        && card.get('fuel', '') == request.resource.data.get('fuel', '')
+        && card.get('transmission', '') == request.resource.data.get('transmission', '')
+        && card.get('power', 0) == request.resource.data.get('power', 0)
+        && card.get('body', '') == request.resource.data.get('body', '')
+        && card.get('color', '') == request.resource.data.get('color', '')
+        && card.get('price', 0) == request.resource.data.get('price', 0)
+        && card.get('currency', '') == request.resource.data.get('currency', '')
+        && card.get('county', '') == request.resource.data.get('county', '')
+        && card.get('city', '') == request.resource.data.get('city', '')
         && card.get('status', '') == request.resource.data.get('status', '')
         && sameCardLifecycleValue(
           card.get('createdAt', ''),
@@ -274,7 +308,9 @@ service cloud.firestore {
           card.get('expiresAt', ''),
           request.resource.data.get('expiresAt', '')
         )
-        && card.get('promotedUntil', null) == request.resource.data.get('promotedUntil', null);
+        && card.get('promotedUntil', null) == request.resource.data.get('promotedUntil', null)
+        && card.get('mainPhoto', '') == request.resource.data.get('cardMainPhoto', '')
+        && card.get('photoCount', 0) == request.resource.data.get('photos', []).size();
     }
 
     function listingDetailsMirrorListing(listingId) {
@@ -330,7 +366,33 @@ service cloud.firestore {
       let details = getAfter(
         /databases/$(database)/documents/listingDetails/$(listingId)
       ).data;
-      return details.get('ownerUid', '') == request.resource.data.get('ownerUid', '')
+      return details.get('id', '') == request.resource.data.get('id', '')
+        && details.get('ownerUid', '') == request.resource.data.get('ownerUid', '')
+        && details.get('ownerName', '') == request.resource.data.get('ownerName', '')
+        && details.get('title', '') == request.resource.data.get('title', '')
+        && details.get('brand', '') == request.resource.data.get('brand', '')
+        && details.get('model', '') == request.resource.data.get('model', '')
+        && details.get('year', 0) == request.resource.data.get('year', 0)
+        && details.get('mileage', 0) == request.resource.data.get('mileage', 0)
+        && details.get('fuel', '') == request.resource.data.get('fuel', '')
+        && details.get('transmission', '') == request.resource.data.get('transmission', '')
+        && details.get('power', 0) == request.resource.data.get('power', 0)
+        && details.get('engineCapacity', null) == request.resource.data.get('engineCapacity', null)
+        && details.get('emissionStandard', '') == request.resource.data.get('emissionStandard', '')
+        && details.get('body', '') == request.resource.data.get('body', '')
+        && details.get('color', '') == request.resource.data.get('color', '')
+        && details.get('vin', '') == request.resource.data.get('vin', '')
+        && details.get('equipment', []) == request.resource.data.get('equipment', [])
+        && details.get('otherEquipment', '') == request.resource.data.get('otherEquipment', '')
+        && details.get('tuning', null) == request.resource.data.get('tuning', null)
+        && details.get('price', 0) == request.resource.data.get('price', 0)
+        && details.get('currency', '') == request.resource.data.get('currency', '')
+        && details.get('county', '') == request.resource.data.get('county', '')
+        && details.get('city', '') == request.resource.data.get('city', '')
+        && details.get('description', '') == request.resource.data.get('description', '')
+        && details.get('photos', []) == request.resource.data.get('photos', [])
+        && details.get('mainPhoto', '') == request.resource.data.get('mainPhoto', '')
+        && details.get('mainPhotoIndex', 0) == request.resource.data.get('mainPhotoIndex', 0)
         && details.get('status', '') == request.resource.data.get('status', '')
         && details.get('updatedAt', '') == request.resource.data.get('updatedAt', '')
         && details.get('promotedUntil', null) == request.resource.data.get('promotedUntil', null);
@@ -351,6 +413,24 @@ service cloud.firestore {
       return listingHasCardMirror(listingId)
         && listingHasDetailsMirror(listingId)
         && listingHasContactsMirror(listingId);
+    }
+
+    function listingWasDeletedAfter(listingId) {
+      return !existsAfter(
+        /databases/$(database)/documents/listings/$(listingId)
+      );
+    }
+
+    function listingProjectionsWereDeletedAfter(listingId) {
+      return !existsAfter(
+        /databases/$(database)/documents/listingCards/$(listingId)
+      )
+        && !existsAfter(
+          /databases/$(database)/documents/listingDetails/$(listingId)
+        )
+        && !existsAfter(
+          /databases/$(database)/documents/listingContacts/$(listingId)
+        );
     }
 
     function promotionRequestHasOnlyFields(data) {
@@ -450,6 +530,73 @@ service cloud.firestore {
         );
     }
 
+    function reviewHasOnlyCanonicalFields(data) {
+      return data.keys().hasOnly([
+        'id', 'sellerUid', 'sellerEmail', 'reviewerUid', 'reviewerEmail',
+        'reviewerName', 'listingId', 'verifiedTransaction', 'rating', 'comment',
+        'createdAt', 'firebaseUpdatedAt'
+      ]);
+    }
+
+    function reviewCardHasOnlyPublicFields(data) {
+      return data.keys().hasOnly([
+        'id', 'sellerUid', 'reviewerName', 'listingId', 'verifiedTransaction',
+        'rating', 'comment', 'createdAt'
+      ]);
+    }
+
+    function reviewCardMirrorsReview(reviewId) {
+      let review = getAfter(/databases/$(database)/documents/reviews/$(reviewId)).data;
+      return request.resource.data.get('id', '') == review.get('id', '')
+        && request.resource.data.get('sellerUid', '') == review.get('sellerUid', '')
+        && request.resource.data.get('reviewerName', '') == review.get('reviewerName', '')
+        && request.resource.data.get('listingId', '') == review.get('listingId', '')
+        && request.resource.data.get('verifiedTransaction', false) == review.get('verifiedTransaction', false)
+        && request.resource.data.get('rating', 0) == review.get('rating', 0)
+        && request.resource.data.get('comment', '') == review.get('comment', '')
+        && request.resource.data.get('createdAt', '') == review.get('createdAt', '');
+    }
+
+    function reviewHasCardMirror(reviewId) {
+      let card = getAfter(/databases/$(database)/documents/reviewCards/$(reviewId)).data;
+      return card.get('id', '') == request.resource.data.get('id', '')
+        && card.get('sellerUid', '') == request.resource.data.get('sellerUid', '')
+        && card.get('reviewerName', '') == request.resource.data.get('reviewerName', '')
+        && card.get('listingId', '') == request.resource.data.get('listingId', '')
+        && card.get('verifiedTransaction', false) == request.resource.data.get('verifiedTransaction', false)
+        && card.get('rating', 0) == request.resource.data.get('rating', 0)
+        && card.get('comment', '') == request.resource.data.get('comment', '')
+        && card.get('createdAt', '') == request.resource.data.get('createdAt', '');
+    }
+
+    function isReviewParticipant(data) {
+      return isAdmin() || (signedIn() && request.auth.uid in [
+        data.get('sellerUid', ''), data.get('reviewerUid', '')
+      ]);
+    }
+
+    function reviewIdentityIsUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'id', 'sellerUid', 'sellerEmail', 'reviewerUid', 'reviewerEmail',
+        'listingId', 'createdAt'
+      ]);
+    }
+
+    function reviewIsValidForReviewer(reviewId) {
+      return request.resource.data.get('id', '') == reviewId
+        && request.resource.data.get('reviewerUid', '') == request.auth.uid
+        && request.resource.data.get('reviewerEmail', '') == request.auth.token.email
+        && request.resource.data.get('sellerUid', '') is string
+        && request.resource.data.sellerUid.size() > 0
+        && request.resource.data.sellerUid != request.auth.uid
+        && request.resource.data.get('sellerEmail', '') is string
+        && get(/databases/$(database)/documents/users/$(request.resource.data.sellerUid))
+          .data.get('email', '') == request.resource.data.sellerEmail
+        && request.resource.data.get('rating', 0) in [1, 2, 3, 4, 5]
+        && request.resource.data.get('comment', '') is string
+        && request.resource.data.comment.size() <= 3000;
+    }
+
     match /users/{userId} {
       allow get: if isAdmin() || (signedIn() && request.auth.uid == userId);
       allow list: if isAdmin();
@@ -537,7 +684,8 @@ service cloud.firestore {
         && (isAdmin() || (isListingOwner() && listingPromotionFieldsAreUnchanged()))
         && listingHasPublicMirrors(listingId);
 
-      allow delete: if isAdmin() || isListingOwner();
+      allow delete: if (isAdmin() || isListingOwner())
+        && listingProjectionsWereDeletedAfter(listingId);
     }
 
     match /listingCards/{listingId} {
@@ -561,7 +709,8 @@ service cloud.firestore {
         )
       ) && listingCardMirrorsListing(listingId);
 
-      allow delete: if isAdmin() || isListingCardOwner();
+      allow delete: if (isAdmin() || isListingCardOwner())
+        && listingWasDeletedAfter(listingId);
     }
 
     match /listingDetails/{listingId} {
@@ -579,7 +728,8 @@ service cloud.firestore {
         && (isAdmin() || isListingCardOwner())
         && listingDetailsMirrorListing(listingId);
 
-      allow delete: if isAdmin() || isListingCardOwner();
+      allow delete: if (isAdmin() || isListingCardOwner())
+        && listingWasDeletedAfter(listingId);
     }
 
     match /listingContacts/{listingId} {
@@ -597,7 +747,8 @@ service cloud.firestore {
         && (isAdmin() || isListingCardOwner())
         && listingContactsMirrorListing(listingId);
 
-      allow delete: if isAdmin() || isListingCardOwner();
+      allow delete: if (isAdmin() || isListingCardOwner())
+        && listingWasDeletedAfter(listingId);
     }
 
     match /promotionRequests/{requestId} {
@@ -732,19 +883,51 @@ service cloud.firestore {
     }
 
     match /reviews/{reviewId} {
+      allow read: if isReviewParticipant(resource.data);
+
+      allow create: if signedIn()
+        && reviewHasOnlyCanonicalFields(request.resource.data)
+        && reviewIsValidForReviewer(reviewId)
+        && reviewHasCardMirror(reviewId);
+
+      allow update: if reviewHasOnlyCanonicalFields(request.resource.data)
+        && reviewIdentityIsUnchanged()
+        && (isAdmin() || (
+          signedIn()
+          && resource.data.get('reviewerUid', '') == request.auth.uid
+          && reviewIsValidForReviewer(reviewId)
+        ))
+        && reviewHasCardMirror(reviewId);
+
+      allow delete: if (isAdmin() || (
+        signedIn() && resource.data.get('reviewerUid', '') == request.auth.uid
+      )) && !existsAfter(
+        /databases/$(database)/documents/reviewCards/$(reviewId)
+      );
+    }
+
+    match /reviewCards/{reviewId} {
       allow read: if true;
 
       allow create: if signedIn()
-        && request.resource.data.get('reviewerUid', '') == request.auth.uid
-        && request.resource.data.get('reviewerEmail', '') == request.auth.token.email;
+        && reviewCardHasOnlyPublicFields(request.resource.data)
+        && reviewCardMirrorsReview(reviewId);
 
-      allow update: if signedIn()
-        && resource.data.get('reviewerUid', '') == request.auth.uid
-        && request.resource.data.get('reviewerUid', '') == request.auth.uid
-        && request.resource.data.get('reviewerEmail', '') == resource.data.get('reviewerEmail', '');
+      allow update: if reviewCardHasOnlyPublicFields(request.resource.data)
+        && reviewCardMirrorsReview(reviewId)
+        && (isAdmin() || (
+          signedIn()
+          && getAfter(/databases/$(database)/documents/reviews/$(reviewId))
+            .data.get('reviewerUid', '') == request.auth.uid
+        ));
 
-      allow delete: if signedIn()
-        && resource.data.get('reviewerUid', '') == request.auth.uid;
+      allow delete: if (isAdmin() || (
+        signedIn()
+        && get(/databases/$(database)/documents/reviews/$(reviewId))
+          .data.get('reviewerUid', '') == request.auth.uid
+      )) && !existsAfter(
+        /databases/$(database)/documents/reviews/$(reviewId)
+      );
     }
 
     match /newsletterSubscriptions/{subscriptionId} {

@@ -290,8 +290,8 @@ const messageBelongsToUser = (message, email) =>
 const reviewIdFor = (review) => String(
     review.id || [
         "review",
-        normalizeEmail(review.sellerEmail),
-        normalizeEmail(review.reviewerEmail),
+        String(review.sellerUid || ""),
+        String(review.reviewerUid || ""),
         review.listingId || "general"
     ].map((part) => encodeURIComponent(part)).join("--")
 );
@@ -394,22 +394,46 @@ const pushReviews = async () => {
     const batch = writeBatch(firebaseDb);
     reviews.forEach((review) => {
         const reviewId = reviewIdFor(review);
-        batch.set(doc(firebaseDb, "reviews", reviewId), {
-            ...review,
+        const sellerUid = String(review.sellerUid || "").trim();
+        const reviewerUid = currentUser.uid;
+        if (!sellerUid || sellerUid === reviewerUid) {
+            throw new Error("Recenzia nu are un vânzător Firebase valid.");
+        }
+        const canonicalReview = {
             id: reviewId,
-            reviewerUid: normalizeEmail(review.reviewerEmail) === email ? currentUser.uid : (review.reviewerUid || null),
+            sellerUid,
+            sellerEmail: normalizeEmail(review.sellerEmail),
+            reviewerUid,
+            reviewerEmail: email,
+            reviewerName: String(review.reviewerName || ""),
+            listingId: String(review.listingId || ""),
+            verifiedTransaction: review.verifiedTransaction === true,
+            rating: Number(review.rating) || 0,
+            comment: String(review.comment || ""),
+            createdAt: review.createdAt || new Date().toISOString(),
             firebaseUpdatedAt: serverTimestamp()
-        }, { merge: true });
+        };
+        const reviewCard = {
+            id: canonicalReview.id,
+            sellerUid: canonicalReview.sellerUid,
+            reviewerName: canonicalReview.reviewerName,
+            listingId: canonicalReview.listingId,
+            verifiedTransaction: canonicalReview.verifiedTransaction,
+            rating: canonicalReview.rating,
+            comment: canonicalReview.comment,
+            createdAt: canonicalReview.createdAt
+        };
+        batch.set(doc(firebaseDb, "reviews", reviewId), canonicalReview, { merge: true });
+        batch.set(doc(firebaseDb, "reviewCards", reviewId), reviewCard);
     });
     await batch.commit();
 };
 
 const hydrateReviews = async () => {
     if (!currentUser) return;
-    const email = normalizeEmail(currentUser.email);
     const [received, written] = await Promise.all([
-        getDocs(query(collection(firebaseDb, "reviews"), where("sellerEmail", "==", email), limit(AUXILIARY_LIMIT))),
-        getDocs(query(collection(firebaseDb, "reviews"), where("reviewerEmail", "==", email), limit(AUXILIARY_LIMIT)))
+        getDocs(query(collection(firebaseDb, "reviews"), where("sellerUid", "==", currentUser.uid), limit(AUXILIARY_LIMIT))),
+        getDocs(query(collection(firebaseDb, "reviews"), where("reviewerUid", "==", currentUser.uid), limit(AUXILIARY_LIMIT)))
     ]);
     const byId = new Map(parse(REVIEW_KEY, []).map((item) => [String(item.id), item]));
     [...received.docs, ...written.docs].forEach((item) =>
@@ -465,17 +489,17 @@ const hydrateTransactions = async () => {
 };
 
 const hydratePublicReviewsFromPage = async () => {
-    const { sellerEmail } = sellerContextFromPage();
-    if (!sellerEmail) return;
+    const { sellerUid } = sellerContextFromPage();
+    if (!sellerUid) return;
 
     const snapshot = await getDocs(query(
-        collection(firebaseDb, "reviews"),
-        where("sellerEmail", "==", sellerEmail),
+        collection(firebaseDb, "reviewCards"),
+        where("sellerUid", "==", sellerUid),
         limit(AUXILIARY_LIMIT)
     ));
     const remote = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
     const signature = JSON.stringify(remote.map((item) => [item.id, item.updatedAt || item.createdAt || ""]));
-    const signatureKey = `${PUBLIC_REVIEW_SIGNATURE_KEY}:${sellerEmail}`;
+    const signatureKey = `${PUBLIC_REVIEW_SIGNATURE_KEY}:${sellerUid}`;
     if (sessionStorage.getItem(signatureKey) === signature) return;
 
     const byId = new Map(parse(REVIEW_KEY, []).map((item) => [reviewIdFor(item), item]));
